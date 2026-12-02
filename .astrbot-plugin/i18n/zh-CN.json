@@ -518,6 +518,12 @@
       }
     }
   },
+  "views": {
+    "dashboard": {
+      "title": "Self Learning Dashboard",
+      "description": "Self Learning 插件的内嵌管理面板。"
+    }
+  },
   "pages": {
     "dashboard": {
       "title": "Self Learning Dashboard",

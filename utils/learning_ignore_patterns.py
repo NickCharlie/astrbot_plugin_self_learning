@@ -14,7 +14,12 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable, List, Tuple
 
-from astrbot.api import logger
+try:
+    from .logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 _LOGGER = logger
 

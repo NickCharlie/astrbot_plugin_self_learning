@@ -24,7 +24,12 @@ from typing import Any, Callable, Dict, List, Optional
 
 import aiohttp
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 from ...utils.json_utils import safe_parse_llm_json

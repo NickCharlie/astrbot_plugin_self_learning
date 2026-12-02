@@ -15,11 +15,18 @@ from astrbot.api.event import AstrMessageEvent
 from astrbot.api.event import filter
 import astrbot.api.star as star
 from astrbot.api.star import Context, StarTools
-from astrbot.api import logger, AstrBotConfig
+from astrbot.api import AstrBotConfig
 try:  # 公开 API 未提供 AstrBot 数据根（仅 StarTools.get_data_dir 给插件目录），仅作回退与旧目录迁移
     from astrbot.core.utils.astrbot_path import get_astrbot_data_path
 except ImportError:  # 内部路径变动时由 StarTools 推导数据根，不阻断插件加载
     get_astrbot_data_path = None
+
+try:
+    from .utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from .config import DEFAULT_DATA_DIR, PluginConfig, normalize_identifier_list, split_learning_blacklist
 from .core.plugin_lifecycle import PluginLifecycle

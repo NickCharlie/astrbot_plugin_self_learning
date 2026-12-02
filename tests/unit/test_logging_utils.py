@@ -1,13 +1,22 @@
 import io
 import importlib
+import sys
+from pathlib import Path
 
-from utils.logging_utils import TRACE_LEVEL, get_astrbot_logger, normalize_log_level
+# 与其余单测一致：通过 self_learning_EterU 包路径导入，而不是依赖 cwd。
+sys.path.insert(0, str(Path(__file__).resolve().parents[2].parent))
+
+from self_learning_EterU.utils.logging_utils import (  # noqa: E402
+    TRACE_LEVEL,
+    get_astrbot_logger,
+    normalize_log_level,
+)
 
 _logging = importlib.import_module("logging")
 
 
 def test_child_logger_records_include_astrbot_formatter_fields():
-    test_logger = get_astrbot_logger("self_learning.config")
+    test_logger = get_astrbot_logger("config")
     stream = io.StringIO()
     handler = _logging.StreamHandler(stream)
     handler.setFormatter(
@@ -33,7 +42,7 @@ def test_child_logger_records_include_astrbot_formatter_fields():
 
 
 def test_trace_log_level_is_supported():
-    test_logger = get_astrbot_logger("self_learning.trace_test")
+    test_logger = get_astrbot_logger("trace_test")
     stream = io.StringIO()
     handler = _logging.StreamHandler(stream)
     handler.setFormatter(_logging.Formatter("%(levelname)s %(is_trace)s %(message)s"))

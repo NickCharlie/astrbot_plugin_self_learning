@@ -2,7 +2,12 @@
 黑话管理蓝图 - 处理黑话学习相关路由
 """
 from ..compat import Blueprint, request, jsonify
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ..dependencies import get_container
 from ..services.jargon_service import JargonService

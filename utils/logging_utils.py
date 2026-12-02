@@ -5,14 +5,23 @@ from __future__ import annotations
 import importlib
 from typing import Any, Optional
 
-from astrbot.api import logger as astrbot_logger
-
 
 _logging = importlib.import_module("logging")
 TRACE_LEVEL = 5
-_PLUGIN_LOGGER_NAME = "self_learning"
+_PLUGIN_LOGGER_NAME = "astrbot_plugin_self_learning"
 _PLUGIN_TAG = "[Plug]"
 _FILTER_FLAG = "_self_learning_log_record_defaults"
+
+# AstrBot 给每个插件准备的名字为 ``astrbot.plugin.<插件名>`` 的 logger，WebUI
+# 日志页的「插件」筛选和每插件日志等级都按这个前缀（core/log.py 的
+# PLUGIN_LOGGER_PREFIX）。这里直接按 metadata.yaml 的 name 取 logger，而不是
+# 走 ``astrbot.api.logger`` 的调用方推断：那个推断按 ``star_map`` 的包前缀
+# 匹配，任何插件往 star_map 写错一个前缀键（实测
+# astrbot_plugin_irmia_devkit 就把 ``data.plugins.astrbot_plugin_irmia_devkit``
+# 当键写入），本插件日志就会被算到对方名下。用固定名字后归属只取决于本插件。
+_PLUGIN_LOGGER_FULL_NAME = f"astrbot.plugin.{_PLUGIN_LOGGER_NAME}"
+_LEGACY_LOGGER_NAME = "self_learning"
+"""Pre-5.0 child-logger prefix, still accepted by ``get_astrbot_logger``."""
 
 
 def _trace(self: Any, message, *args, **kwargs) -> None:
@@ -118,19 +127,37 @@ def apply_astrbot_log_level(
         debug_mode=debug_mode,
         fallback=fallback,
     )
-    astrbot_logger.getChild(_PLUGIN_LOGGER_NAME).setLevel(_LOG_LEVELS[normalized])
+    _logging.getLogger(_PLUGIN_LOGGER_FULL_NAME).setLevel(_LOG_LEVELS[normalized])
     return normalized
 
 
 def get_astrbot_logger(name: Optional[str] = None) -> Any:
-    """Create a child logger under the AstrBot root logger."""
-    if not name:
-        return _ensure_record_defaults(astrbot_logger.getChild(_PLUGIN_LOGGER_NAME))
+    """Return a logger under AstrBot's per-plugin namespace.
 
-    logger_name = name.strip(".")
-    if logger_name == _PLUGIN_LOGGER_NAME or logger_name.startswith(f"{_PLUGIN_LOGGER_NAME}."):
-        return _ensure_record_defaults(astrbot_logger.getChild(logger_name))
-    return _ensure_record_defaults(astrbot_logger.getChild(f"{_PLUGIN_LOGGER_NAME}.{logger_name}"))
+    The logger is always ``astrbot.plugin.astrbot_plugin_self_learning`` with
+    *name* appended as a child suffix. That prefix is what the framework tags
+    as this plugin's records, it still propagates to the root ``astrbot``
+    handlers on older releases, and it keeps the plugin's own level setting
+    isolated from other plugins.
+
+    Args:
+        name: Optional child suffix, e.g. ``"monitoring.trace"``. A leading
+            plugin name (``astrbot_plugin_self_learning.``) or the legacy
+            ``self_learning.`` prefix is stripped, so existing call sites keep
+            working unchanged.
+    """
+    logger_name = _PLUGIN_LOGGER_FULL_NAME
+    suffix = str(name or "").strip(".")
+    for prefix in (_PLUGIN_LOGGER_NAME, _LEGACY_LOGGER_NAME):
+        if suffix == prefix:
+            suffix = ""
+            break
+        if suffix.startswith(f"{prefix}."):
+            suffix = suffix[len(prefix) + 1 :]
+            break
+    if suffix:
+        logger_name = f"{_PLUGIN_LOGGER_FULL_NAME}.{suffix}"
+    return _ensure_record_defaults(_logging.getLogger(logger_name))
 
 
 __all__ = [

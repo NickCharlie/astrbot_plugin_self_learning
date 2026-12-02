@@ -2,6 +2,27 @@
 
 所有重要更改都将记录在此文件中。
 
+## [5.0.0] - 2026-12-02
+
+### 适配 AstrBot 4.30
+
+本轮针对 AstrBot v4.30.0（2026-12-01 发布）做兼容与能力接入。插件仍保留 `astrbot_version: ">=4.11.4"`，新逻辑都在运行时探测框架能力，旧版行为不变。
+
+- **日志归属修正**：插件日志此前被 AstrBot 归到别的插件名下。根因在框架的调用方推断：`astrbot.api.logger` 按 `star_map` 的包前缀匹配调用方，而 `astrbot_plugin_irmia_devkit` 把 `data.plugins.astrbot_plugin_irmia_devkit` 这个**前缀**（而非模块全名）写进了 `star_map`，于是所有 `data.plugins.*` 模块的日志都被算到它头上。本插件改用框架约定的 `astrbot.plugin.astrbot_plugin_self_learning` logger，归属只取决于自己；WebUI 日志页的插件筛选与「每插件日志等级」也随之正确生效。
+- **命令回复跟随会话语言**：接入 v4.30 新增的 `Context.get_locale(umo)`，`/learning_status`、`/affection_status`、`/set_mood`、`/remember`、`/clean_rag_cache` 等命令的输出按会话语言在中文/英文之间切换。框架没有该接口（4.30 之前）或查询失败时回落到中文，命令不会因为语言解析失败而报错。
+- **页面声明与文案**：`metadata.yaml` 新增 `views` 声明（v4.30 起按 `ViewSpec` 严格校验）与 `category: ai_context`；`.astrbot-plugin/i18n` 同时提供 `views.dashboard` 与 `pages.dashboard`，因为 v4.30 的服务端序列化把页面标题的 i18n 键从 `pages.*` 换成了 `views.*`，只写旧键会让内嵌页标题退化成目录名 `dashboard`。
+- 内嵌页 API（`/astrbot_plugin_self_learning/page/*`）在 v4.30 的 `plugin_scope` 机制下实测正常，无需改动。
+
+### 工程
+
+- 新增 `utils/reply_locale.py`：集中管理用户可见文案的中英两版，`render()` 对未知 key、未知语言、缺参数都做降级，不会在命令处理里抛异常。
+- `utils/framework_compat.py` 增加能力探测（`supports_plugin_locale` / `resolve_locale` / `resolves_page_title_i18n`），把版本判断收敛到一处。
+- 测试：`test_reply_locale.py` 覆盖语言切换、数值格式化、降级路径与 logger 命名；`test_framework_compat.py` 补充 4.30 能力探测的边界。
+
+### 版本
+
+- 版本号由 4.9.9 提升至 **5.0.0**（框架级兼容改造 + 新增会话语言能力）。
+
 ## [4.9.9] - 2026-11-27
 
 ### 修复：黑话联网释义「跟随 AstrBot 配置」永远读不到全局搜索密钥（issue #324）

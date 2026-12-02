@@ -3,7 +3,12 @@
 直接使用 db_manager 方法获取数据（与旧 webui 保持一致）
 """
 from typing import Dict, Any, List, Tuple, Optional
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 
 class SocialService:

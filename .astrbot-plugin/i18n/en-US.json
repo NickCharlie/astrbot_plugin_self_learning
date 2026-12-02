@@ -518,6 +518,12 @@
       }
     }
   },
+  "views": {
+    "dashboard": {
+      "title": "Self Learning Dashboard",
+      "description": "Embedded management panel for the Self Learning plugin."
+    }
+  },
   "pages": {
     "dashboard": {
       "title": "Self Learning Dashboard",

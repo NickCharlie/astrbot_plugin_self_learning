@@ -8,7 +8,12 @@ from functools import wraps
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 from ..compat import jsonify, request
 
 from ..dependencies import get_container

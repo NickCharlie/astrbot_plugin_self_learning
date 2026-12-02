@@ -2,7 +2,12 @@
 数据管理蓝图 — 各功能模块数据统计与一键清空
 """
 from ..compat import Blueprint, jsonify
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ..dependencies import get_container
 from ..services.data_management_service import DataManagementService

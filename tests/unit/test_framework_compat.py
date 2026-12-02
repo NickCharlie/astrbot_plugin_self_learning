@@ -72,3 +72,59 @@ def test_view_dir_names_follow_astrbot_version():
         assert framework_compat.plugin_view_dir_names() == ("pages",)
     with _with_astrbot_version("not-a-version"):
         assert framework_compat.plugin_view_dir_names() == ("pages",)
+
+
+# --- v4.30 适配 -----------------------------------------------------------
+# 4.30 新增 Context.get_locale() 和严格的 views 声明；探测必须两者都命中，
+# 否则旧版会被误判为支持而拿到不存在的接口。
+
+
+def test_locale_and_views_require_4_30_and_real_api():
+    class WithLocale:
+        async def get_locale(self, umo=None):
+            return "en-US"
+
+    class WithoutLocale:
+        pass
+
+    # 有 API 才视为支持：即使版本号是 4.30，缺少 get_locale 也不能宣称支持
+    assert framework_compat.supports_plugin_locale(WithLocale()) is True
+    assert framework_compat.supports_plugin_locale(WithoutLocale()) is False
+
+    # 页面标题的 views.* 解析由 4.30 的服务端序列化引入，按版本门控
+    with _with_astrbot_version("4.30.0"):
+        assert framework_compat.resolves_page_title_i18n() is True
+    with _with_astrbot_version("4.29.4"):
+        assert framework_compat.resolves_page_title_i18n() is False
+
+
+async def _resolve(context, umo=None):
+    return await framework_compat.resolve_locale(context, umo)
+
+
+def test_resolve_locale_falls_back_quietly():
+    """旧版框架、异常 getter、空返回值都必须回落到 zh-CN，不能让命令崩。"""
+    import asyncio
+
+    class NoLocale:
+        pass
+
+    assert asyncio.run(_resolve(NoLocale())) == "zh-CN"
+
+    class Broken:
+        async def get_locale(self, umo=None):
+            raise RuntimeError("boom")
+
+    assert asyncio.run(_resolve(Broken())) == "zh-CN"
+
+    class Empty:
+        async def get_locale(self, umo=None):
+            return ""
+
+    assert asyncio.run(_resolve(Empty())) == "zh-CN"
+
+    class English:
+        async def get_locale(self, umo=None):
+            return "en-US"
+
+    assert asyncio.run(_resolve(English(), "aiocqhttp:x:y")) == "en-US"

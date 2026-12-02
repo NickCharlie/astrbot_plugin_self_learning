@@ -2,7 +2,8 @@ name: "astrbot_plugin_self_learning"
 author: "NickMo, EterUltimate"
 display_name: "self-learning"
 description: "SELF LEARNING 自主学习插件 — 让 AI 聊天机器人自主学习对话风格、理解群组黑话、管理社交关系与好感度、自适应人格演化，像真人一样自然对话。(使用前必须手动备份人格数据)"
-version: "4.9.9"
+short_desc: "让 AI 自主学习对话风格、群组黑话、社交关系与人格演化。"
+version: "5.0.0"
 repo: "https://github.com/NickCharlie/astrbot_plugin_self_learning"
 tags:
   - "自学习"
@@ -13,10 +14,16 @@ tags:
 homepage: ""
 license: "AGPL-3.0"
 astrbot_version: ">=4.11.4"
+category: "ai_context"
 support_platforms:
   - "aiocqhttp"
   - "qq_official"
   - "telegram"
+views:
+  - name: "dashboard"
+    target: "plugin_page"
+    title: "Self Learning"
+    description: "自主学习插件的内嵌管理面板。"
 features:
   - "智能消息抓取和筛选"
   - "双层LLM模型分析（弱模型筛选 + 强模型提炼）"

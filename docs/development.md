@@ -233,6 +233,26 @@ python -m pytest tests/integration/test_webui_static_assets.py
 
 提交前至少运行与改动相关的测试。
 
+## 框架兼容
+
+插件声明 `astrbot_version: ">=4.11.4"`，因此依赖新框架能力的代码都必须能在旧版上降级运行。当前已知差异集中在 `utils/framework_compat.py`：
+
+| 能力 | 起始版本 | 探测方式 | 缺失时行为 |
+| --- | --- | --- | --- |
+| 插件页路由 `#/plugin-view` | 4.29 | `plugin_page_hash_prefix()` | 退回 `#/plugin-page` |
+| `views/` 目录发现 | 4.29 | `plugin_view_dir_names()` | 只认 `pages/` |
+| `Context.get_locale(umo)` | 4.30 | `supports_plugin_locale()` | 命令回复固定中文 |
+| 页面标题读 `views.*` i18n | 4.30 | `resolves_page_title_i18n()` | 仍提供 `pages.*` 键 |
+
+新增框架能力时按同样方式处理：优先探测真实 API（`hasattr` / `iscoroutinefunction`），再决定行为，不要把版本号比较散落到各处。
+
+### 日志归属
+
+插件日志统一通过 `utils/logging_utils.get_astrbot_logger()` 获取，名字固定为 `astrbot.plugin.astrbot_plugin_self_learning[.<子模块>]`。不要改用 `astrbot.api.logger` 或裸 `logging.getLogger(__name__)`：
+
+- 前者按调用方模块推断归属，而该推断按 `star_map` 的包前缀匹配；任何插件写错 `star_map` 键都会让别的插件日志串到自己名下；
+- 后者不带 `plugin_tag`，WebUI 日志页无法按插件筛选。
+
 ## 常见开发坑
 
 ### 相对导入
