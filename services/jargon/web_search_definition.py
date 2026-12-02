@@ -283,8 +283,12 @@ class WebSearchClient:
     def _warn_search_failure(self, provider: str, exc: Exception) -> None:
         """Log a failure visibly, at most once per interval per provider."""
         now = time.monotonic()
-        last = self._last_failure_warn_ts.get(provider, 0.0)
-        if now - last < _SEARCH_FAILURE_WARN_INTERVAL_SECONDS:
+        # ``time.monotonic()`` is not wall-clock time: on Linux it counts from
+        # boot, so a freshly started container reports a value smaller than the
+        # throttle window. Treat "no previous record" as missing instead of
+        # 0.0, otherwise the very first failure is swallowed as if throttled.
+        last = self._last_failure_warn_ts.get(provider)
+        if last is not None and now - last < _SEARCH_FAILURE_WARN_INTERVAL_SECONDS:
             logger.debug(f"[黑话联网释义] 搜索失败 ({provider}): {exc}")
             return
         self._last_failure_warn_ts[provider] = now
