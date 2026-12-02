@@ -11,6 +11,7 @@ except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
 
 logger = get_astrbot_logger()
 
+
 from .interfaces import (
     IServiceFactory, ILearningStrategy,
     IAsyncService, ServiceLifecycle, LearningStrategyType,

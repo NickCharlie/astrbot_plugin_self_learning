@@ -6,13 +6,14 @@ import asyncio
 import functools
 import json # 导入json模块，因为MessageFilter中使用了
 
-from astrbot.api.star import Context
 try:
     from ..utils.logging_utils import get_astrbot_logger
 except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
     from utils.logging_utils import get_astrbot_logger
 
 logger = get_astrbot_logger()
+
+from astrbot.api.star import Context
 
 from .interfaces import (
     IServiceFactory, IMessageCollector, IStyleAnalyzer, ILearningStrategy,
