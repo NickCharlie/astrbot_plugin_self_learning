@@ -9,7 +9,6 @@ from typing import Dict, List, Optional, Any
 
 from sqlalchemy import select, and_, func, desc, or_, case
 from sqlalchemy.exc import IntegrityError
-from astrbot.api import logger
 
 from ._base import BaseFacade
 try:

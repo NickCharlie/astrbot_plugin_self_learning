@@ -8,7 +8,6 @@ import time
 import json
 from typing import Dict, List, Optional, Any, Tuple
 
-from astrbot.api import logger
 
 from ...config import PluginConfig
 from ...core.patterns import AsyncServiceBase

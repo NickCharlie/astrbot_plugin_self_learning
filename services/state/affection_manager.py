@@ -10,7 +10,6 @@ from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from enum import Enum
 
-from astrbot.api import logger
 
 from ...config import PluginConfig
 

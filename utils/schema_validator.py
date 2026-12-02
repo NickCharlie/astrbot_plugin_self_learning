@@ -16,7 +16,12 @@ from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
-from astrbot.api import logger
+try:
+    from .logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ..models.orm import Base
 

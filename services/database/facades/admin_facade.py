@@ -3,7 +3,6 @@
 """
 from typing import Dict, List, Optional, Any
 
-from astrbot.api import logger
 
 from ._base import BaseFacade
 from sqlalchemy import delete as sa_delete, select, func

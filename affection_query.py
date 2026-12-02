@@ -5,7 +5,12 @@ import time
 
 from sqlalchemy import func, select
 
-from astrbot.api import logger
+try:
+    from .utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 from astrbot.api.platform import MessageType
 
 try:  # astrbot.api 未导出 AiocqhttpMessageEvent（截至 v4.29），只能引用内部路径

@@ -8,7 +8,12 @@ to the plugin's own dataclass to avoid tight coupling.
 
 from typing import List, Optional
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 try:  # astrbot.api.provider 未导出 RerankProvider/RerankResult（截至 v4.29），只能引用内部路径
     from astrbot.core.provider.provider import RerankProvider as FrameworkRerankProvider
     from astrbot.core.provider.entities import RerankResult as FrameworkRerankResult

@@ -24,7 +24,12 @@ from typing import Any, Callable, Dict, List, Optional
 
 import aiohttp
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 from ...utils.json_utils import safe_parse_llm_json
@@ -278,8 +283,12 @@ class WebSearchClient:
     def _warn_search_failure(self, provider: str, exc: Exception) -> None:
         """Log a failure visibly, at most once per interval per provider."""
         now = time.monotonic()
-        last = self._last_failure_warn_ts.get(provider, 0.0)
-        if now - last < _SEARCH_FAILURE_WARN_INTERVAL_SECONDS:
+        # ``time.monotonic()`` is not wall-clock time: on Linux it counts from
+        # boot, so a freshly started container reports a value smaller than the
+        # throttle window. Treat "no previous record" as missing instead of
+        # 0.0, otherwise the very first failure is swallowed as if throttled.
+        last = self._last_failure_warn_ts.get(provider)
+        if last is not None and now - last < _SEARCH_FAILURE_WARN_INTERVAL_SECONDS:
             logger.debug(f"[黑话联网释义] 搜索失败 ({provider}): {exc}")
             return
         self._last_failure_warn_ts[provider] = now

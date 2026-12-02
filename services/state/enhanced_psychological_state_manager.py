@@ -8,7 +8,6 @@ import random
 from typing import Dict, List, Optional, Any
 from datetime import datetime
 
-from astrbot.api import logger
 
 from ...config import PluginConfig
 from ...core.patterns import AsyncServiceBase

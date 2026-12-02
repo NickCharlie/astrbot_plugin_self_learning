@@ -4,7 +4,13 @@ from typing import Dict, List, Optional, Any, Type
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from astrbot.api import logger # 导入 logger
+try:
+    from ..utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
+
 
 from .interfaces import (
     IServiceFactory, ILearningStrategy,

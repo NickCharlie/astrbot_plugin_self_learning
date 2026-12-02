@@ -31,6 +31,12 @@ async def get_using_provider_compat(context: Any):
 
 _PLUGIN_VIEW_MIN_VERSION = (4, 29, 0)
 
+# AstrBot v4.30 changed how plugins may interact with the framework. The
+# probes below check the API itself wherever possible, so they stay meaningful
+# rather than mirroring a version number.
+PLUGIN_VIEW_SPEC_MIN_VERSION = (4, 30, 0)
+"""``metadata.yaml`` views are validated as strict ``ViewSpec`` from v4.30."""
+
 
 def _parse_version_tuple(version: Any) -> Optional[tuple[int, ...]]:
     """Parse a leading dotted version string into an int tuple.
@@ -50,6 +56,15 @@ def _parse_version_tuple(version: Any) -> Optional[tuple[int, ...]]:
     return tuple(parts) or None
 
 
+def _framework_version() -> Optional[tuple[int, ...]]:
+    """Return the running AstrBot version as an int tuple, or None."""
+    try:
+        from astrbot import __version__
+    except Exception:
+        return None
+    return _parse_version_tuple(__version__)
+
+
 def plugin_page_hash_prefix() -> str:
     """Hash-router prefix of the AstrBot plugin view (formerly page) entry.
 
@@ -59,11 +74,7 @@ def plugin_page_hash_prefix() -> str:
     new prefix on v4.29+ and keep the legacy one elsewhere — it resolves on
     every version this plugin supports.
     """
-    try:
-        from astrbot import __version__
-    except Exception:
-        return "#/plugin-page"
-    parsed = _parse_version_tuple(__version__)
+    parsed = _framework_version()
     if parsed and parsed >= _PLUGIN_VIEW_MIN_VERSION:
         return "#/plugin-view"
     return "#/plugin-page"
@@ -87,11 +98,61 @@ def plugin_view_dir_names() -> tuple[str, ...]:
     versions only discover ``pages/``, so advertising view-directory pages
     there would produce dead official-page links.
     """
-    try:
-        from astrbot import __version__
-    except Exception:
-        return ("pages",)
-    parsed = _parse_version_tuple(__version__)
+    parsed = _framework_version()
     if parsed and parsed >= _PLUGIN_VIEW_MIN_VERSION:
         return ("views", "pages")
     return ("pages",)
+
+
+def resolves_page_title_i18n() -> bool:
+    """Whether the dashboard resolves view labels from ``views.*`` i18n keys.
+
+    AstrBot v4.30 switched plugin page serialization to the ``views.<name>``
+    key prefix (``serialize_plugin_page`` emits ``i18n_key="views.<name>"``)
+    while the frontend keeps ``pages.*`` as an alias. Plugins that only ship
+    the legacy key therefore lose the localized page title on v4.30+ shells,
+    so the plugin writes both prefixes when this returns True.
+    """
+    parsed = _framework_version()
+    return bool(parsed and parsed >= PLUGIN_VIEW_SPEC_MIN_VERSION)
+
+
+async def resolve_locale(context: Any, umo: str | None = None) -> str:
+    """Resolve the session reply language, defaulting to ``zh-CN``.
+
+    Args:
+        context: The plugin ``Context`` (or any compatible object).
+        umo: Unified message origin of the session. None asks the framework
+            for the active message's session, or the default profile.
+
+    Returns:
+        ``zh-CN`` or ``en-US``. Frameworks without ``Context.get_locale()``
+        and failed lookups always yield ``zh-CN``, so callers never need a
+        second fallback branch.
+    """
+    getter = getattr(context, "get_locale", None)
+    if getter is None or not inspect.iscoroutinefunction(getter):
+        return "zh-CN"
+    try:
+        locale = await getter(umo)
+    except Exception:
+        return "zh-CN"
+    return locale if isinstance(locale, str) and locale else "zh-CN"
+
+
+def supports_plugin_locale(context: Any = None) -> bool:
+    """Whether the running AstrBot exposes per-session reply locale.
+
+    Args:
+        context: Optional instance to probe; the ``Context`` class is used
+            when omitted.
+    """
+    target = context
+    if target is None:
+        try:
+            from astrbot.api.star import Context
+
+            target = Context
+        except Exception:
+            return False
+    return inspect.iscoroutinefunction(getattr(target, "get_locale", None))

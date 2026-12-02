@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 from collections import defaultdict, deque
 from dataclasses import dataclass, asdict
 
-from astrbot.api import logger
 
 from ...config import PluginConfig
 

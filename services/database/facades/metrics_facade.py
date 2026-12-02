@@ -4,7 +4,6 @@
 import time
 from typing import Dict, List, Optional, Any
 
-from astrbot.api import logger
 
 from ._base import BaseFacade
 from sqlalchemy import and_, func, select

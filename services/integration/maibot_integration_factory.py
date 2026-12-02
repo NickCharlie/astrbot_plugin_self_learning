@@ -3,7 +3,12 @@ MaiBot功能集成工厂 - 提供统一的外部接口
 简化MaiBot增强功能的使用和集成
 """
 from typing import Optional, Dict, Any, List
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ...core.interfaces import MessageData
 from ...config import PluginConfig

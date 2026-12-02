@@ -10,7 +10,12 @@ import time
 from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ...core.interfaces import ServiceLifecycle
 from ...config import PluginConfig

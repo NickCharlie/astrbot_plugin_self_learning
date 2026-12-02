@@ -865,3 +865,40 @@ async def test_search_failure_is_warned_once_per_window(monkeypatch, caplog):
     assert len(warnings) == 1
     assert "401" in warnings[0]
     assert "specstream" in warnings[0]
+
+
+@pytest.mark.asyncio
+async def test_first_failure_warns_even_right_after_boot(monkeypatch):
+    """time.monotonic() 在 Linux 从开机计秒，容器刚启动时可能小于节流窗口。
+
+    首条告警不能被误判为“已节流过”：缺失记录用 None 判断，而不是 0.0。
+    """
+    warnings = []
+
+    class _Recorder:
+        def debug(self, msg, *args, **kwargs):
+            pass
+
+        def warning(self, msg, *args, **kwargs):
+            warnings.append(str(msg))
+
+    monkeypatch.setattr(jwf, "logger", _Recorder())
+
+    client = WebSearchClient(
+        lambda: _settings(),
+        override_provider="specstream",
+        override_api_key="bad-key",
+    )
+
+    async def failing_fetch(*args, **kwargs):
+        raise RuntimeError("search provider returned 401: unauthorized")
+
+    client._fetch_json = failing_fetch
+
+    # 模拟刚开机的 monotonic：远小于 _SEARCH_FAILURE_WARN_INTERVAL_SECONDS
+    monkeypatch.setattr(
+        "time.monotonic", lambda: 12.5, raising=False
+    )
+
+    assert await client.search("任意查询") == []
+    assert len(warnings) == 1

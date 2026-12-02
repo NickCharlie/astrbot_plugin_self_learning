@@ -9,7 +9,12 @@ import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from astrbot.api import logger
+try:
+    from ...utils.logging_utils import get_astrbot_logger
+except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
+    from utils.logging_utils import get_astrbot_logger
+
+logger = get_astrbot_logger()
 
 from ...constants import UPDATE_TYPE_PROGRESSIVE_PERSONA_LEARNING
 from ...utils.json_utils import clean_llm_json_response, safe_parse_llm_json
