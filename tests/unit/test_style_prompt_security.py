@@ -139,13 +139,17 @@ async def test_progressive_style_filter_excludes_bot_target_but_preserves_source
 
 @pytest.mark.unit
 @pytest.mark.asyncio
-@pytest.mark.parametrize("chat_type", ["FriendMessage", None])
-async def test_private_chat_rows_ignore_stale_bot_target_flag(chat_type):
+@pytest.mark.parametrize("chat_type, group_id", [
+    ("FriendMessage", "direct-session-987"),  # chat_type must override the ID guess
+    (None, "alice"),                          # legacy fallback: group_id == sender_id
+])
+async def test_private_chat_rows_ignore_stale_bot_target_flag(chat_type, group_id):
     """A private row marked ``is_bot_target=True`` is never a group boundary.
 
-    The UMO-derived ``chat_type`` is authoritative when stored. Rows collected
-    before the column existed keep their stale wake-derived flag and are
-    identified by the legacy ``group_id == sender_id`` convention.
+    The UMO-derived ``chat_type`` is authoritative when stored, including when
+    the stored group id differs from the sender id. Rows collected before the
+    column existed keep their stale wake-derived flag and are identified by the
+    legacy ``group_id == sender_id`` convention.
     """
     service = ProgressiveLearningService.__new__(ProgressiveLearningService)
     service.config = SimpleNamespace(target_blacklist=[], target_qq_list=[])
@@ -154,7 +158,7 @@ async def test_private_chat_rows_ignore_stale_bot_target_flag(chat_type):
             "id": index,
             "sender_id": "alice",
             "message": f"A private message {index}",
-            "group_id": "alice",
+            "group_id": group_id,
             "chat_type": chat_type,
             "is_bot_target": True,
         }

@@ -305,6 +305,7 @@ class HubService:
             "platform": self._text(payload.get("platform") or "hub_api"),
             "message_id": payload.get("message_id"),
             "reply_to": payload.get("reply_to"),
+            "chat_type": payload.get("chat_type"),
             "metadata": payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {},
         }
 
@@ -357,6 +358,7 @@ class HubService:
                             platform=message_data["platform"],
                             message_id=message_data.get("message_id"),
                             reply_to=message_data.get("reply_to"),
+                            chat_type=message_data.get("chat_type"),
                         )
                     )
                 )
@@ -379,6 +381,7 @@ class HubService:
                     platform=message_data["platform"],
                     message_id=message_data.get("message_id"),
                     reply_to=message_data.get("reply_to"),
+                    chat_type=message_data.get("chat_type"),
                 )
                 v2_result = await v2.process_message(v2_message, group_id)
                 v2_result = self._serialize(v2_result)

@@ -245,9 +245,12 @@ POST /api/hub/v1/messages/ingest
   "platform": "companion_plugin",
   "message_id": "optional",
   "reply_to": "optional",
+  "chat_type": "FriendMessage",
   "process_v2": true
 }
 ```
+
+`chat_type` 可选，取值 `GroupMessage` / `FriendMessage`。私聊调用方应显式传入：Hub 没有 AstrBot UMO，无法自行推断；缺省时按 `group_id == sender_id` 的旧约定回退。
 
 Hub 会优先复用插件运行态的 `message_collector`，否则回退到数据库 `save_raw_message`。`process_v2=true` 时还会把标准 `MessageData` 交给 V2 学习集成。
 
