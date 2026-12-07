@@ -15,9 +15,11 @@ logger = get_astrbot_logger()
 from .base_repository import BaseRepository
 try:
     from ..models.orm.message import RawMessage
+    from ..utils.learning_scope import normalize_chat_type
     from ..utils.text_utils import clean_db_text, truncate_for_db
 except ImportError:
     from models.orm.message import RawMessage
+    from utils.learning_scope import normalize_chat_type
     from utils.text_utils import clean_db_text, truncate_for_db
 
 
@@ -51,6 +53,7 @@ class RawMessageRepository(BaseRepository[RawMessage]):
                 reply_to=clean_db_text(message_data.get('reply_to')),
                 is_bot_target=message_data.get('is_bot_target') is True,
                 is_style_context=message_data.get('is_style_context') is True,
+                chat_type=normalize_chat_type(message_data.get('chat_type')),
                 created_at=now,
                 processed=False,
             )

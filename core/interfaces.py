@@ -33,6 +33,7 @@ class MessageData:
     reply_to: Optional[str] = None
     is_bot_target: bool = False
     is_style_context: bool = False
+    chat_type: Optional[str] = None
 
 
 @dataclass

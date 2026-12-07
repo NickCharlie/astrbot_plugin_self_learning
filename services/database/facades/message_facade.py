@@ -15,7 +15,9 @@ try:
     from ....models.orm.message import BotMessage, FilteredMessage, RawMessage
     from ....models.orm.social_relation import SocialRelation
     from ....utils.text_utils import clean_db_text
-    from ....utils.learning_scope import mark_style_context_messages, mask_blacklisted_messages
+    from ....utils.learning_scope import (
+        mark_style_context_messages, mask_blacklisted_messages, normalize_chat_type,
+    )
 except ImportError:
     from models.orm.memory import Memory
     from repositories.raw_message_repository import RawMessageRepository
@@ -24,7 +26,9 @@ except ImportError:
     from models.orm.message import BotMessage, FilteredMessage, RawMessage
     from models.orm.social_relation import SocialRelation
     from utils.text_utils import clean_db_text
-    from utils.learning_scope import mark_style_context_messages, mask_blacklisted_messages
+    from utils.learning_scope import (
+        mark_style_context_messages, mask_blacklisted_messages, normalize_chat_type,
+    )
 
 
 class MessageFacade(BaseFacade):
@@ -61,6 +65,7 @@ class MessageFacade(BaseFacade):
                     reply_to=clean_db_text(data.get('reply_to')),
                     is_bot_target=data.get('is_bot_target') is True,
                     is_style_context=data.get('is_style_context') is True,
+                    chat_type=normalize_chat_type(data.get('chat_type')),
                     created_at=int(time.time()),
                     processed=False,
                 )
@@ -126,6 +131,7 @@ class MessageFacade(BaseFacade):
                         'reply_to': msg.reply_to, 'created_at': msg.created_at,
                         'is_bot_target': msg.is_bot_target,
                         'is_style_context': msg.is_style_context,
+                        'chat_type': msg.chat_type,
                         'processed': msg.processed,
                     }
                     for msg in messages
@@ -162,6 +168,7 @@ class MessageFacade(BaseFacade):
                         'message_id': msg.message_id, 'reply_to': msg.reply_to,
                         'is_bot_target': msg.is_bot_target,
                         'is_style_context': msg.is_style_context,
+                        'chat_type': msg.chat_type,
                     }
                     for msg in messages
                 ]

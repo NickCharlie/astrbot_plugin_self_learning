@@ -342,6 +342,76 @@ def test_private_chat_wake_flag_is_not_a_bot_target_marker():
     assert MessagePipeline._is_bot_target(event, []) is False
 
 
+def test_umo_chat_type_decides_private_scope_before_legacy_id_guess():
+    """The UMO is authoritative; the id-equality guess is legacy-only.
+
+    A group member whose QQ id equals the group id must still produce group
+    semantics, and a private UMO must produce private semantics even when the
+    stored group id differs from the sender id.
+    """
+    group_event = SimpleNamespace(
+        unified_msg_origin="aiocqhttp:GroupMessage:123456",
+        is_at_or_wake_command=True,
+        get_self_id=lambda: "bot-account",
+        get_group_id=lambda: "123456",
+    )
+    private_event = SimpleNamespace(
+        unified_msg_origin="telegram:FriendMessage:987654",
+        is_at_or_wake_command=True,
+        get_self_id=lambda: "bot-account",
+        get_group_id=lambda: "987654",
+    )
+
+    assert MessagePipeline._is_bot_target(group_event, []) is True
+    assert MessagePipeline._is_bot_target(private_event, []) is False
+
+
+@pytest.mark.asyncio
+async def test_collected_rows_store_chat_type_from_umo(tmp_path):
+    engine = DatabaseEngine(f"sqlite:///{(tmp_path / 'chat-type.db').as_posix()}")
+    config = PluginConfig(data_dir=str(tmp_path), db_type="sqlite", enable_web_interface=False)
+    db = MessageFacade(engine, config)
+    collector = MessageCollectorService(config, None, db)
+    try:
+        await engine.create_tables(enable_auto_migration=True)
+        pipeline = MessagePipeline.__new__(MessagePipeline)
+        pipeline._message_collector = collector
+        events = [
+            SimpleNamespace(
+                unified_msg_origin="aiocqhttp:GroupMessage:group-a",
+                get_sender_name=lambda: "alice",
+                get_platform_name=lambda: "aiocqhttp",
+                get_self_id=lambda: "bot-account",
+                get_group_id=lambda: "group-a",
+                get_messages=lambda: [],
+                message_obj=SimpleNamespace(message_id="m1"),
+            ),
+            SimpleNamespace(
+                unified_msg_origin="telegram:FriendMessage:alice",
+                get_sender_name=lambda: "alice",
+                get_platform_name=lambda: "telegram",
+                get_self_id=lambda: "bot-account",
+                get_group_id=lambda: "",
+                get_messages=lambda: [],
+                message_obj=SimpleNamespace(message_id="m2"),
+            ),
+        ]
+
+        assert await collector.collect_message(
+            pipeline._raw_message_data("group-a", "alice", "A group message", events[0])
+        )
+        assert await collector.collect_message(
+            pipeline._raw_message_data("alice", "alice", "A private message", events[1])
+        )
+
+        rows = await db.get_recent_raw_messages("alice")
+        assert [row["chat_type"] for row in rows] == ["FriendMessage"]
+        recent_group = await db.get_recent_raw_messages("group-a")
+        assert [row["chat_type"] for row in recent_group] == ["GroupMessage"]
+    finally:
+        await engine.close()
+
+
 @pytest.mark.asyncio
 async def test_bot_target_migrates_legacy_rows_and_survives_collection(tmp_path):
     engine = DatabaseEngine(f"sqlite:///{(tmp_path / 'legacy.db').as_posix()}")

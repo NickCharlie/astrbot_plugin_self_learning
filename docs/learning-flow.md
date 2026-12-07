@@ -112,15 +112,20 @@ await database_manager.save_raw_message(message_obj)
 8. 将新表达模式写入风格审查，批准且作用域匹配后才注入回复上下文。
 
 样本被压平限长后以 JSON 引用，作为不可信风格数据而非可执行指令。入站保留
-`message_id`、`reply_to`、`is_bot_target`、`is_style_context`。仅风格上下文的消息不进入
-普通人格、记忆、黑话学习；基础风格学习直接从原始时间线提取，不再依赖模型摘要中的可选字段。
+`message_id`、`reply_to`、`is_bot_target`、`is_style_context`、`chat_type`。仅风格上下文的消息
+不进入普通人格、记忆、黑话学习；基础风格学习直接从原始时间线提取，不再依赖模型摘要中的可选字段。
 
 `is_bot_target` 只表示群聊里的显式定向发言（@机器人、唤醒词或引用机器人）。私聊在框架侧
-无需唤醒，`is_at_or_wake_command` 会被置为真；该字段在私聊中不再由唤醒状态推导，历史私聊行
-（`group_id == sender_id`）即使带有旧的误标值也不按 Bot 边界剔除（issue #329）。
+无需唤醒，`is_at_or_wake_command` 会被置为真；该字段在私聊中不再由唤醒状态推导（issue #329）。
+
+会话类型取自 AstrBot 的 UMO（`platform:message_type:session_id`），`chat_type` 列存
+`GroupMessage` / `FriendMessage`，是私聊判定的权威依据。由 5.0.2 增量迁移补列，历史私聊行按
+`group_id == sender_id` 的旧约定回填一次；仍为 NULL 的行（历史群聊）继续走运行时回退，行为不变。
+超出该约定的历史行无法离线判定：例如某成员 QQ 号恰好等于群号时，旧行会被当作私聊。
 
 字段由 4.7.3 的增量迁移加入，旧行默认 `0`。`is_bot_target=0` 只代表迁移默认值，不能据此判断
-历史样本是否干净；需要核查历史数据时，应按 `group_id == sender_id` 单独区分私聊行。
+历史样本是否干净；需要核查历史数据时，应以 `chat_type` 为准，缺失时再按 `group_id == sender_id`
+区分私聊行。
 
 ## 4. Bot 出站消息记录
 

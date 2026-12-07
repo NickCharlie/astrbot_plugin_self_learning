@@ -304,6 +304,7 @@ class DatabaseEngine:
 
             if enable_auto_migration:
                 await self._auto_add_missing_columns()
+                await self._backfill_raw_message_chat_type()
 
         except Exception as e:
             error_msg = str(e).lower()
@@ -426,6 +427,37 @@ class DatabaseEngine:
 
         except Exception as e:
             logger.warning(f"[DatabaseEngine] 自动列迁移检测失败（不影响运行）: {e}")
+
+    async def _backfill_raw_message_chat_type(self):
+        """Backfill legacy ``raw_messages.chat_type`` rows exactly once.
+
+        Rows written before the column existed have no UMO, so the only safe
+        signal is the legacy private-chat storage convention
+        (``group_id == sender_id``). Rows that do not match stay NULL and keep
+        using the runtime fallback; the predicate is idempotent, so re-running
+        it never rewrites rows that already have a value.
+        """
+        try:
+            from sqlalchemy import text
+
+            async with self.engine.begin() as conn:
+                result = await conn.execute(text(
+                    """
+                    UPDATE raw_messages
+                    SET chat_type = 'FriendMessage'
+                    WHERE chat_type IS NULL
+                      AND group_id IS NOT NULL AND group_id <> ''
+                      AND sender_id IS NOT NULL AND sender_id <> ''
+                      AND group_id = sender_id
+                    """
+                ))
+                backfilled = result.rowcount or 0
+            if backfilled:
+                logger.info(
+                    f"[DatabaseEngine] 回填 {backfilled} 条历史私聊消息的 chat_type"
+                )
+        except Exception as e:
+            logger.warning(f"[DatabaseEngine] 回填 chat_type 失败（不影响运行）: {e}")
 
     async def _prepare_unique_index_data(
         self,

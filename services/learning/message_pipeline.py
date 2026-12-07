@@ -13,6 +13,10 @@ from astrbot.api.message_components import At, Reply
 
 from ...core.interfaces import MessageData
 from ...statics.messages import LogMessages
+from ...utils.learning_scope import (
+    CHAT_TYPE_FRIEND,
+    chat_type_from_event,
+)
 from ...utils.text_utils import clean_db_text
 from ..monitoring.instrumentation import monitored
 from .jargon_learning import JargonLearningModule
@@ -80,6 +84,9 @@ class MessagePipeline:
     @staticmethod
     def _is_private_chat(event: Any) -> bool:
         """Return whether the event is a direct conversation with the bot."""
+        resolved = chat_type_from_event(event)
+        if resolved:
+            return resolved == CHAT_TYPE_FRIEND
         is_private_chat = getattr(event, "is_private_chat", None)
         if callable(is_private_chat):
             try:
@@ -176,6 +183,7 @@ class MessagePipeline:
             "reply_to": reply_to,
             "is_bot_target": self._is_bot_target(event, components),
             "is_style_context": is_style_context,
+            "chat_type": chat_type_from_event(event),
             **extract_learning_event_metadata(event),
         }
 
