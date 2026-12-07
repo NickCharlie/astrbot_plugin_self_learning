@@ -912,9 +912,8 @@ class ProgressiveLearningService:
             messages = kept
 
         incoming_count = len(messages or [])
-        messages = filter_learning_messages(messages)
         messages = [
-            message for message in messages
+            message for message in filter_learning_messages(messages)
             if not is_bot_target_boundary(message)
         ]
 
@@ -923,8 +922,8 @@ class ProgressiveLearningService:
         if not messages and incoming_count:
             # issue #329：过滤后为空时不能只留 debug，否则用户只看到批次静默停摆。
             logger.warning(
-                f"对话风格学习批次没有可学习样本："
-                f"原始 {incoming_count} 条消息全部被过滤"
+                f"对话风格学习批次没有可学习样本：原始 {incoming_count} 条消息"
+                "全部被命令/系统模板/群聊 Bot 定向发言过滤"
             )
 
         # 为每条消息添加默认的相关性评分
