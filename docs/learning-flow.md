@@ -115,6 +115,10 @@ await database_manager.save_raw_message(message_obj)
 `message_id`、`reply_to`、`is_bot_target`、`is_style_context`。仅风格上下文的消息不进入
 普通人格、记忆、黑话学习；基础风格学习直接从原始时间线提取，不再依赖模型摘要中的可选字段。
 
+`is_bot_target` 只表示群聊里的显式定向发言（@机器人、唤醒词或引用机器人）。私聊在框架侧
+无需唤醒，`is_at_or_wake_command` 会被置为真；该字段在私聊中不再由唤醒状态推导，历史私聊行
+（`group_id == sender_id`）即使带有旧的误标值也不按 Bot 边界剔除（issue #329）。
+
 ## 4. Bot 出站消息记录
 
 入口: `main.py::on_bot_message_sent`

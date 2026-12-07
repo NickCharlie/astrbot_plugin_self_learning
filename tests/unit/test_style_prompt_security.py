@@ -135,3 +135,29 @@ async def test_progressive_style_filter_excludes_bot_target_but_preserves_source
     assert [message["id"] for message in analyzer_messages] == [1, 3, 4, 5]
     assert source_timeline[1] == original_bot_turn
     assert [message["id"] for message in source_timeline] == [1, 2, 3, 4, 5]
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_private_chat_rows_ignore_stale_bot_target_flag():
+    """Rows collected before the issue #329 fix keep their stale flag.
+
+    Private chats use the sender id as group_id, so a private row marked
+    ``is_bot_target=True`` must not be dropped as a group bot-target boundary.
+    """
+    service = ProgressiveLearningService.__new__(ProgressiveLearningService)
+    service.config = SimpleNamespace(target_blacklist=[], target_qq_list=[])
+    private_rows = [
+        {
+            "id": index,
+            "sender_id": "alice",
+            "message": f"A private message {index}",
+            "group_id": "alice",
+            "is_bot_target": True,
+        }
+        for index in range(1, 4)
+    ]
+
+    analyzer_messages = await service._filter_messages_with_context(private_rows)
+
+    assert [message["id"] for message in analyzer_messages] == [1, 2, 3]

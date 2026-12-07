@@ -66,6 +66,35 @@ def human_dialog_timeline(messages: Iterable[Any]) -> List[Any]:
     return ordered
 
 
+def is_private_learning_scope(group_id: Any, sender_id: Any) -> bool:
+    """Return whether a collected row belongs to a direct conversation.
+
+    Private chats are stored under the sender's id as ``group_id`` (see
+    ``main.py``), so ``group_id == sender_id`` is the only scope marker
+    available for rows collected before the write-side fix in issue #329.
+    Those rows were also marked ``is_bot_target`` by the old wake-flag
+    heuristic; the flag is meaningless in a direct conversation and must not
+    turn every human turn into a bot-addressed boundary.
+    """
+    scope = str(group_id or "").strip()
+    sender = str(sender_id or "").strip()
+    return bool(scope and sender and scope == sender)
+
+
+def is_bot_target_boundary(message: Any, group_id: Any = None) -> bool:
+    """Return whether the row is a bot-addressed turn in a group chat.
+
+    ``group_id`` defaults to the row's stored scope. Private conversations are
+    stored under the sender id, and their legacy ``is_bot_target`` flag came
+    from the framework wake state rather than an explicit mention (issue #329).
+    """
+    if message_value(message, "is_bot_target", False) is not True:
+        return False
+    scope = group_id if group_id is not None else message_value(message, "group_id", "")
+    sender = message_value(message, "sender_id", "")
+    return not is_private_learning_scope(scope, sender)
+
+
 def is_human_learning_message(message: Any, group_id: str) -> bool:
     """Reject bot, cross-group, command, and non-chat messages."""
     sender = str(message_value(message, "sender_id", "") or "").strip()
@@ -74,15 +103,19 @@ def is_human_learning_message(message: Any, group_id: str) -> bool:
     source_group = str(message_value(message, "group_id", "") or "").strip()
     if source_group and source_group != str(group_id):
         return False
+    private_scope = is_private_learning_scope(group_id, sender)
 
     metadata = message_value(message, "metadata")
     containers = [message]
     if isinstance(metadata, dict):
         containers.append(metadata)
+    bot_fields = ("is_bot", "is_self", "sender_is_bot")
+    if not private_scope:
+        bot_fields += ("is_bot_target",)
     for container in containers:
         if any(
             str(message_value(container, key, "")).lower() in {"true", "1"}
-            for key in ("is_bot", "is_self", "sender_is_bot", "is_bot_target")
+            for key in bot_fields
         ):
             return False
         if str(message_value(container, "role", "")).lower() in {

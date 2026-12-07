@@ -22,7 +22,11 @@ from ...exceptions import LearningError
 from ..database import DatabaseManager
 from ..learning.expression_learning import ExpressionLearningModule
 from ..learning.persona_learning import PersonaLearningModule
-from ..learning.conversation_samples import MAX_DIALOG_GAP_SECONDS, message_timestamp
+from ..learning.conversation_samples import (
+    MAX_DIALOG_GAP_SECONDS,
+    is_bot_target_boundary,
+    message_timestamp,
+)
 from ..learning.sample_filter import (
     filter_blacklisted_messages, filter_learning_messages,
     mark_style_context_messages, mask_blacklisted_messages,
@@ -907,14 +911,21 @@ class ProgressiveLearningService:
                 logger.info(f"学习批次跳过 {dropped} 条黑名单消息")
             messages = kept
 
+        incoming_count = len(messages or [])
         messages = filter_learning_messages(messages)
         messages = [
             message for message in messages
-            if message.get("is_bot_target") is not True
+            if not is_bot_target_boundary(message)
         ]
 
         # 对话风格学习不需要LLM筛选，直接学习所有非黑名单消息
         logger.info(f"对话风格学习模式：直接学习 {len(messages)} 条原始消息（跳过LLM筛选）")
+        if not messages and incoming_count:
+            # issue #329：过滤后为空时不能只留 debug，否则用户只看到批次静默停摆。
+            logger.warning(
+                f"对话风格学习批次没有可学习样本："
+                f"原始 {incoming_count} 条消息全部被过滤"
+            )
 
         # 为每条消息添加默认的相关性评分
         for message in messages:

@@ -321,8 +321,25 @@ def test_bot_target_detection_uses_explicit_wake_or_bot_mention(wake_flag, menti
     event = SimpleNamespace(
         is_at_or_wake_command=wake_flag, is_wake=True,
         get_self_id=lambda: "bot-account",
+        get_group_id=lambda: "group-a",
     )
     assert MessagePipeline._is_bot_target(event, mentions) is expected
+
+
+def test_private_chat_wake_flag_is_not_a_bot_target_marker():
+    """issue #329: the framework sets the wake flag for every private message.
+
+    With ``friend_message_needs_wake_prefix`` false (the default), AstrBot's
+    waking check stage sets ``is_at_or_wake_command`` on private chats, which
+    previously marked every human private message as bot-addressed.
+    """
+    event = SimpleNamespace(
+        is_at_or_wake_command=True,
+        is_private_chat=lambda: True,
+        get_self_id=lambda: "bot-account",
+        get_group_id=lambda: "",
+    )
+    assert MessagePipeline._is_bot_target(event, []) is False
 
 
 @pytest.mark.asyncio

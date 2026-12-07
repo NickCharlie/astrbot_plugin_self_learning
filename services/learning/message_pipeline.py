@@ -78,8 +78,34 @@ class MessagePipeline:
         )
 
     @staticmethod
-    def _is_bot_target(event: Any, components: Any) -> bool:
-        """Identify explicit bot mentions/wake words, not listener wake status."""
+    def _is_private_chat(event: Any) -> bool:
+        """Return whether the event is a direct conversation with the bot."""
+        is_private_chat = getattr(event, "is_private_chat", None)
+        if callable(is_private_chat):
+            try:
+                return bool(is_private_chat())
+            except Exception as exc:
+                logger.debug(f"读取私聊状态失败，回退到群组 ID 判断: {exc}")
+        get_group_id = getattr(event, "get_group_id", None)
+        if callable(get_group_id):
+            try:
+                return not str(get_group_id() or "").strip()
+            except Exception:
+                return False
+        return False
+
+    @classmethod
+    def _is_bot_target(cls, event: Any, components: Any) -> bool:
+        """Identify group messages explicitly addressed to the bot.
+
+        ``is_at_or_wake_command`` is set for every private message when
+        ``friend_message_needs_wake_prefix`` is false (the framework default),
+        so it only proves an explicit @/wake/reply in group chats. Treating it
+        as a bot-target marker in private chats discards the entire private
+        conversation from style learning (issue #329).
+        """
+        if cls._is_private_chat(event):
+            return False
         if getattr(event, "is_at_or_wake_command", False) is True:
             return True
         get_self_id = getattr(event, "get_self_id", None)
