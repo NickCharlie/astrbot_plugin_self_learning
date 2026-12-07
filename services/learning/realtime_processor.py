@@ -295,9 +295,10 @@ class RealtimeProcessor:
             )
 
             if human_message_count < 5:
-                logger.debug(
-                    f"群组 {group_id} 有效用户消息不足5条，跳过表达风格学习，"
-                    f"当前：{human_message_count}"
+                # 不能留在 debug：默认 log_level=info 下用户只看到"开始"没有下文（issue #329）。
+                logger.info(
+                    f"群组 {group_id} / 人格 {persona_id} 有效用户消息不足5条，"
+                    f"跳过表达风格学习，当前：{human_message_count}"
                 )
                 return
 
