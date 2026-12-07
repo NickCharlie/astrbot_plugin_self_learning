@@ -2,6 +2,27 @@
 
 所有重要更改都将记录在此文件中。
 
+## [5.0.1] - 2026-12-07
+
+### 修复：私聊消息被 100% 标成 Bot 定向发言，学习链路停摆（issue #329，PR #330）
+
+- 根因：AstrBot 在 `friend_message_needs_wake_prefix=false`（框架默认）时，会在 `waking_check/stage.py` 给每条私聊消息置 `is_at_or_wake_command=True`。`MessagePipeline._is_bot_target` 直接把它当成显式 @ Bot，私聊行于是全部存成 `is_bot_target=true`。
+- 下游 `conversation_samples.is_human_learning_message` 与 `progressive_learning._filter_messages_with_context` 又把 `is_bot_target` 当作「Bot 自己发的消息」剔除，导致私聊批次样本被清空：`learning_batches`、`style_learning_reviews` 停止新增，日志只剩「直接学习 0 条原始消息」。
+- 修复：`_is_bot_target` 在私聊场景直接返回 `False`，群聊仍按 @/唤醒词/引用 Bot 判定对话边界。批次过滤与人类样本判定只对**群聊行**应用 `is_bot_target` 边界；私聊历史行（`group_id == sender_id`）即使带旧的误标值也照常参与学习，不做破坏性数据回填。
+- 可见性：批次过滤为空时输出 `warning` 并注明原始条数与过滤原因；实时表达学习有效消息不足 5 条时由 `debug` 升为 `info`，不再出现「只有开始、没有下文」。
+- 已知限制：私聊历史行以 `group_id == sender_id` 识别，因为 `raw_messages` 没有 `chat_type` 列。极端情况下成员 QQ 号恰好等于群号会被误判为私聊行，只影响该条边界语义，不改写数据。彻底消除需新增会话类型列与取证查询，留待独立改动。
+- `docs/learning-flow.md` 补充 `is_bot_target` 的私聊语义，并说明 `is_bot_target=0` 只是 4.7.3 增量迁移的默认值，不能作为历史样本基线。
+
+### 验证
+
+- 新增回归：私聊唤醒标志不计入 Bot 定向发言；历史私聊误标行仍进入批次。
+- 全量单测 1246 passed / 1 skipped；CI（pytest、六组 smoke、Ruff、CodeQL、Sourcery）全绿。
+- 未在真实私聊实例复测；本地 AstrBot 检出停在 v4.30.0，未对 v4.30.3 做运行期验证。v4.30.2/4.30.3 的改动集中在框架侧（JWT 校验、桥接路径、`send_message_to_user` 权限、插件安装/修复流程），未触及本插件使用的运行时接口。
+
+### 版本
+
+- 版本号由 5.0.0 提升至 **5.0.1**。
+
 ## [5.0.0] - 2026-12-02
 
 ### 适配 AstrBot 4.30
