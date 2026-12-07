@@ -139,11 +139,17 @@ async def test_progressive_style_filter_excludes_bot_target_but_preserves_source
 
 @pytest.mark.unit
 @pytest.mark.asyncio
-async def test_private_chat_rows_ignore_stale_bot_target_flag():
-    """Rows collected before the issue #329 fix keep their stale flag.
+@pytest.mark.parametrize("chat_type, group_id", [
+    ("FriendMessage", "direct-session-987"),  # chat_type must override the ID guess
+    (None, "alice"),                          # legacy fallback: group_id == sender_id
+])
+async def test_private_chat_rows_ignore_stale_bot_target_flag(chat_type, group_id):
+    """A private row marked ``is_bot_target=True`` is never a group boundary.
 
-    Private chats use the sender id as group_id, so a private row marked
-    ``is_bot_target=True`` must not be dropped as a group bot-target boundary.
+    The UMO-derived ``chat_type`` is authoritative when stored, including when
+    the stored group id differs from the sender id. Rows collected before the
+    column existed keep their stale wake-derived flag and are identified by the
+    legacy ``group_id == sender_id`` convention.
     """
     service = ProgressiveLearningService.__new__(ProgressiveLearningService)
     service.config = SimpleNamespace(target_blacklist=[], target_qq_list=[])
@@ -152,7 +158,8 @@ async def test_private_chat_rows_ignore_stale_bot_target_flag():
             "id": index,
             "sender_id": "alice",
             "message": f"A private message {index}",
-            "group_id": "alice",
+            "group_id": group_id,
+            "chat_type": chat_type,
             "is_bot_target": True,
         }
         for index in range(1, 4)
@@ -161,3 +168,37 @@ async def test_private_chat_rows_ignore_stale_bot_target_flag():
     analyzer_messages = await service._filter_messages_with_context(private_rows)
 
     assert [message["id"] for message in analyzer_messages] == [1, 2, 3]
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_group_row_is_boundary_even_when_sender_id_equals_group_id():
+    """The UMO chat type overrides the legacy ID-equality guess.
+
+    A member whose QQ id happens to equal the group id must still be treated
+    as a group bot-target boundary; only UMO-less legacy rows fall back to the
+    ``group_id == sender_id`` heuristic.
+    """
+    service = ProgressiveLearningService.__new__(ProgressiveLearningService)
+    service.config = SimpleNamespace(target_blacklist=[], target_qq_list=[])
+    rows = [
+        {
+            "id": 1,
+            "sender_id": "123456",
+            "message": "A group message addressed to the bot",
+            "group_id": "123456",
+            "chat_type": "GroupMessage",
+            "is_bot_target": True,
+        },
+        {
+            "id": 2,
+            "sender_id": "alice",
+            "message": "An ordinary group message",
+            "group_id": "123456",
+            "chat_type": "GroupMessage",
+        },
+    ]
+
+    analyzer_messages = await service._filter_messages_with_context(rows)
+
+    assert [message["id"] for message in analyzer_messages] == [2]

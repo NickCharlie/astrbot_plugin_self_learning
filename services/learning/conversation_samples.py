@@ -22,6 +22,11 @@ from .sample_filter import (
     should_ignore_learning_sample,
     strip_media_placeholders,
 )
+from ...utils.learning_scope import (
+    CHAT_TYPE_FRIEND,
+    chat_type_from_umo,
+    normalize_chat_type,
+)
 
 
 MAX_DIALOG_GAP_SECONDS = 300
@@ -66,16 +71,22 @@ def human_dialog_timeline(messages: Iterable[Any]) -> List[Any]:
     return ordered
 
 
-def is_private_learning_scope(group_id: Any, sender_id: Any) -> bool:
+def is_private_learning_scope(
+    group_id: Any, sender_id: Any, chat_type: Any = None
+) -> bool:
     """Return whether a collected row belongs to a direct conversation.
 
-    Private chats are stored under the sender's id as ``group_id`` (see
-    ``main.py``), so ``group_id == sender_id`` is the only scope marker
-    available for rows collected before the write-side fix in issue #329.
-    Those rows were also marked ``is_bot_target`` by the old wake-flag
-    heuristic; the flag is meaningless in a direct conversation and must not
-    turn every human turn into a bot-addressed boundary.
+    ``chat_type`` comes from the AstrBot UMO (``platform:message_type:session``)
+    and is authoritative when present. Rows collected before that column existed
+    fall back to ``group_id == sender_id``, which is how private chats were
+    stored (see ``main.py``). Those legacy rows were also marked
+    ``is_bot_target`` by the old wake-flag heuristic; the flag is meaningless in
+    a direct conversation and must not turn every human turn into a boundary
+    (issue #329).
     """
+    resolved = chat_type_from_umo(chat_type) or normalize_chat_type(chat_type)
+    if resolved:
+        return resolved == CHAT_TYPE_FRIEND
     scope = str(group_id or "").strip()
     sender = str(sender_id or "").strip()
     return bool(scope and sender and scope == sender)
@@ -85,14 +96,17 @@ def is_bot_target_boundary(message: Any, group_id: Any = None) -> bool:
     """Return whether the row is a bot-addressed turn in a group chat.
 
     ``group_id`` defaults to the row's stored scope. Private conversations are
-    stored under the sender id, and their legacy ``is_bot_target`` flag came
-    from the framework wake state rather than an explicit mention (issue #329).
+    identified by ``chat_type`` when available, and their legacy
+    ``is_bot_target`` flag came from the framework wake state rather than an
+    explicit mention (issue #329).
     """
     if message_value(message, "is_bot_target", False) is not True:
         return False
     scope = group_id if group_id is not None else message_value(message, "group_id", "")
     sender = message_value(message, "sender_id", "")
-    return not is_private_learning_scope(scope, sender)
+    return not is_private_learning_scope(
+        scope, sender, message_value(message, "chat_type", None)
+    )
 
 
 def is_human_learning_message(message: Any, group_id: str) -> bool:
@@ -103,7 +117,9 @@ def is_human_learning_message(message: Any, group_id: str) -> bool:
     source_group = str(message_value(message, "group_id", "") or "").strip()
     if source_group and source_group != str(group_id):
         return False
-    private_scope = is_private_learning_scope(group_id, sender)
+    private_scope = is_private_learning_scope(
+        group_id, sender, message_value(message, "chat_type", None)
+    )
 
     metadata = message_value(message, "metadata")
     containers = [message]

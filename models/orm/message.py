@@ -22,6 +22,7 @@ class RawMessage(Base):
     reply_to = Column(String(255), nullable=True)    # 可能在旧表中不存在
     is_bot_target = Column(Boolean, default=False, server_default='0', nullable=False)
     is_style_context = Column(Boolean, default=False, server_default='0', nullable=False)
+    chat_type = Column(String(32), nullable=True)  # UMO 的 message_type 段：GroupMessage/FriendMessage
     created_at = Column(BigInteger, nullable=False)
     processed = Column(Boolean, default=False)
 

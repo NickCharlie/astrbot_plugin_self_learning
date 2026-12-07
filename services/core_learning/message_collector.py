@@ -93,6 +93,7 @@ class MessageCollectorService:
                 reply_to=message_data.get('reply_to'),
                 is_bot_target=message_data.get('is_bot_target') is True,
                 is_style_context=message_data.get('is_style_context') is True,
+                chat_type=message_data.get('chat_type'),
             )
 
             message_id = await self.database_manager.save_raw_message(message_obj)
@@ -136,6 +137,7 @@ class MessageCollectorService:
                     reply_to=msg_dict.get('reply_to'),
                     is_bot_target=msg_dict.get('is_bot_target') is True,
                     is_style_context=msg_dict.get('is_style_context') is True,
+                    chat_type=msg_dict.get('chat_type'),
                 )
                 message_objects.append(message_data)
             

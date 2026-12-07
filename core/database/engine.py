@@ -304,6 +304,7 @@ class DatabaseEngine:
 
             if enable_auto_migration:
                 await self._auto_add_missing_columns()
+                await self._backfill_raw_message_chat_type()
 
         except Exception as e:
             error_msg = str(e).lower()
@@ -426,6 +427,60 @@ class DatabaseEngine:
 
         except Exception as e:
             logger.warning(f"[DatabaseEngine] 自动列迁移检测失败（不影响运行）: {e}")
+
+    _CHAT_TYPE_BACKFILL_MARKER = "raw_messages.chat_type_backfilled"
+
+    async def _backfill_raw_message_chat_type(self):
+        """Backfill legacy ``raw_messages.chat_type`` rows exactly once.
+
+        Rows written before the column existed have no UMO, so the only signal
+        is the legacy private-chat storage convention (``group_id ==
+        sender_id``). Rows that do not match stay NULL and keep the runtime
+        fallback. A marker row records completion so large histories are not
+        rescanned on every startup; ``COLLATE BINARY`` keeps a case-insensitive
+        MySQL collation from matching two distinct IDs.
+        """
+        try:
+            from sqlalchemy import text
+
+            async with self.engine.begin() as conn:
+                await conn.execute(text(
+                    """
+                    CREATE TABLE IF NOT EXISTS plugin_metadata (
+                        meta_key VARCHAR(191) PRIMARY KEY,
+                        meta_value TEXT
+                    )
+                    """
+                ))
+                done = (await conn.execute(
+                    text("SELECT meta_value FROM plugin_metadata WHERE meta_key = :k"),
+                    {"k": self._CHAT_TYPE_BACKFILL_MARKER},
+                )).scalar()
+                if done:
+                    return
+
+                result = await conn.execute(text(
+                    """
+                    UPDATE raw_messages
+                    SET chat_type = 'FriendMessage'
+                    WHERE chat_type IS NULL
+                      AND group_id IS NOT NULL AND group_id <> ''
+                      AND sender_id IS NOT NULL AND sender_id <> ''
+                      AND group_id = sender_id COLLATE BINARY
+                    """
+                ))
+                backfilled = result.rowcount or 0
+                await conn.execute(
+                    text("INSERT INTO plugin_metadata (meta_key, meta_value) "
+                         "VALUES (:k, :v)"),
+                    {"k": self._CHAT_TYPE_BACKFILL_MARKER, "v": str(backfilled)},
+                )
+            if backfilled:
+                logger.info(
+                    f"[DatabaseEngine] 回填 {backfilled} 条历史私聊消息的 chat_type"
+                )
+        except Exception as e:
+            logger.warning(f"[DatabaseEngine] 回填 chat_type 失败（不影响运行）: {e}")
 
     async def _prepare_unique_index_data(
         self,
