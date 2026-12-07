@@ -2,6 +2,32 @@
 
 所有重要更改都将记录在此文件中。
 
+## [5.0.2] - 2026-12-07
+
+### 修复：私聊判定改用 AstrBot UMO 会话类型（PR #331）
+
+- 5.0.1 用 `group_id == sender_id` 猜测私聊，有两个真实缺陷：成员 QQ 号恰好等于群号时群聊行被误判；不同平台相同 ID 无法区分。
+- AstrBot 的 UMO 是 `platform:message_type:session_id`（`MessageSession.__str__`），`message_type` 段即 `GroupMessage` / `FriendMessage`，是框架给出的权威依据。
+- `utils/learning_scope.py` 新增 `chat_type_from_umo` / `chat_type_from_event` / `normalize_chat_type`，取值顺序 UMO → `is_private_chat()` → `get_message_type()`。
+- `raw_messages` 新增 `chat_type` 列，采集写库时从事件 UMO 写入；仓储、收集器、Facade 读写链路补齐。Hub 摄入接口接受可选 `chat_type` 并透传到 `MessageData` 与 V2 路径（Hub 没有 UMO，私聊调用方应显式传入）。
+- `is_private_learning_scope` 优先用 `chat_type`；缺失时才回退旧约定，历史行为不变。
+- 启动迁移对 `chat_type IS NULL AND group_id = sender_id COLLATE BINARY` 的历史私聊行回填一次，并用 `plugin_metadata` 记录完成标记，避免大表每次启动全表扫描。`COLLATE BINARY` 防止 MySQL 大小写不敏感排序规则把不同 ID 判成相等。
+
+### 已知限制
+
+历史行没有 UMO，只能按 ID 相等回填。因此“历史数据 + 成员号恰好等于群号”这一组合仍会被当成私聊；新写入数据不受影响。
+
+### 验证
+
+- 新增测试：同 ID 的群聊行仍是边界（`GroupMessage` 覆盖 ID 猜测）、私聊 UMO 即使 ID 不同也判私聊、采集落库后 `chat_type` 正确。
+- 临时 SQLite 手工验证迁移：旧表自动补列，历史私聊行回填 `FriendMessage`，群聊行保持 NULL。
+- 全量 1343 passed / 1 skipped；ruff 无告警；CI 15 项全绿。
+- 本地 AstrBot 4.30.3 实例（`uv run main.py`，OpenAPI `http://localhost:6185/api/v1`）加载验证。
+
+### 版本
+
+- 版本号由 5.0.1 提升至 **5.0.2**。
+
 ## [5.0.1] - 2026-12-07
 
 ### 修复：私聊消息被 100% 标成 Bot 定向发言，学习链路停摆（issue #329，PR #330）
