@@ -15,7 +15,7 @@ git clone https://github.com/EterUltimate/self_learning_EterU.git astrbot_plugin
 
 ## 依赖安装
 
-当前代码不会在插件安装或启动阶段自动安装 pip 依赖。
+AstrBot 4.30.4 在导入插件前安装 `requirements.txt` 中缺少的运行依赖。可选功能按需安装依赖。
 
 安装完成后:
 
@@ -278,26 +278,13 @@ Dashboard 支持:
 
 ## 日志等级
 
-配置:
-
-```json
-{"Advanced_Settings": {"log_level": "debug"}}
-```
-
-可选值:
-
-- `error`: 最少，仅错误。
-- `warning`: 警告和错误。
-- `info`: 关键学习事件。
-- `debug`: 最详细，包含候选、注入、耗时和内部状态。
-
-排查学习链路时建议临时设置为 `debug`。
+在 AstrBot 日志面板将本插件的日志等级设为 `DEBUG` 可以查看候选、注入耗时和内部状态。需要跟踪函数调用时，在插件的高级设置中开启「函数调用追踪」。
 
 ## 常见问题
 
 ### 插件加载失败: 缺少依赖
 
-确认已经通过 WebUI Dashboard 手动安装依赖。安装阶段不会自动 pip install。
+确认 AstrBot 已安装 `requirements.txt` 声明的运行依赖。可选功能缺少依赖时，可以在 Self Learning 面板中手动安装对应档位。
 
 ### WebUI 打不开
 

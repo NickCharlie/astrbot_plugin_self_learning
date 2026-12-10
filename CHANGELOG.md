@@ -2,6 +2,13 @@
 
 所有重要更改都将记录在此文件中。
 
+## [Unreleased]
+
+- 按 AstrBot 插件市场规范统一使用 `from astrbot.api import logger`。日志等级交由 AstrBot 管理，已有的 `trace` 设置继续控制函数调用追踪，追踪记录使用 DEBUG 级别。
+- 适配 AstrBot 4.30.4 的嵌入和重排序模型选择器，并提供 `learning-context` 插件服务。同实例的插件可以读取已审核的风格示例和匹配的已确认黑话。
+- 伴随插件完成初始化后才参与委托判断。Group Chat Plus 面板改用异步 HTTP 探测。
+- 默认存储通过 `StarTools.get_data_dir()` 跟随 AstrBot 数据根。目标目录为空时迁移旧默认目录的数据。
+
 ## [5.0.2] - 2026-12-07
 
 ### 修复：私聊判定改用 AstrBot UMO 会话类型（PR #331）

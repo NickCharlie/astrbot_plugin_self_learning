@@ -4,12 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
-try:
-    from ..utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 
 class FeatureDelegation:
@@ -116,7 +111,10 @@ class FeatureDelegation:
             return False
         if not getattr(self._config, "disable_local_memory_when_delegated", True):
             return False
-        return self.memory_plugin() is not None
+        star = self.memory_plugin()
+        initializer = getattr(getattr(star, "star_cls", None), "initializer", None)
+        # LivingMemory initializes the engine asynchronously after AstrBot loads its Star.
+        return star is not None and getattr(initializer, "is_initialized", True) is not False
 
     def should_delegate_reply(self, kind: Optional[str] = None) -> bool:
         """判断是否跳过本地回复器。
@@ -135,7 +133,7 @@ class FeatureDelegation:
                 and self.group_chat_plus_delegation_enabled()
             )
         if kind == self.REPLY_KIND_LIVINGHELLO:
-            # LivingHello 只做接话判定与静默否决，默认不接管，需显式开启
+            # LivingHello 的委托需要显式开启。
             return (
                 self.livinghello_plugin() is not None
                 and self.livinghello_delegation_enabled()
@@ -170,14 +168,13 @@ class FeatureDelegation:
                 f"{status['memory_plugin']}，本插件跳过本地长期记忆写入/注入"
             )
         else:
-            logger.info("[功能融合] 未检测到可用 LivingMemory，保留本插件本地记忆能力")
+            logger.info("[功能融合] 本地长期记忆已保留，LivingMemory 委托未生效")
 
         if status["reply_delegated"]:
             if status["reply_plugin_kind"] == self.REPLY_KIND_LIVINGHELLO:
                 logger.info(
                     "[功能融合] 回复决策已委托给 "
-                    f"{status['reply_plugin']}，本插件跳过本地回复器；"
-                    "回复正文仍由宿主默认对话链路生成"
+                    f"{status['reply_plugin']}，由其与 AstrBot 协作处理回复链路"
                 )
             else:
                 logger.info(
@@ -245,7 +242,7 @@ class FeatureDelegation:
     def _is_active_star(star: Any) -> bool:
         if not star:
             return False
-        if getattr(star, "activated", True) is False:
+        if getattr(star, "activated", True) is False or getattr(star, "initialized", True) is False:
             return False
         return getattr(star, "star_cls", None) is not None
 

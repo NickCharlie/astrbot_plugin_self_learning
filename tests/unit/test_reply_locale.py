@@ -1,15 +1,7 @@
-"""Session-language reply rendering and logger attribution.
-
-Both behaviours exist for AstrBot v4.30: replies follow the session locale via
-``Context.get_locale()``, and log records are tagged through the framework's
-``astrbot.plugin.<name>`` namespace.
-"""
-
-import logging
+"""Session-language reply rendering via AstrBot's Context.get_locale()."""
 
 import pytest
 
-from self_learning_EterU.utils.logging_utils import get_astrbot_logger
 from self_learning_EterU.utils.reply_locale import ReplyTranslator, render
 
 
@@ -41,18 +33,3 @@ async def test_translator_uses_session_locale():
     t = await ReplyTranslator.for_event(Ctx(), event)
     assert t.locale == "en-US"
     assert t("learning.stopped", group_id=1).startswith("Auto learning stopped")
-
-
-def test_plugin_logger_uses_framework_namespace():
-    """日志必须落在 astrbot.plugin.<插件名> 下，否则 WebUI 归属会串到别的插件。"""
-    assert get_astrbot_logger().name == "astrbot.plugin.astrbot_plugin_self_learning"
-    assert (
-        get_astrbot_logger("monitoring.trace").name
-        == "astrbot.plugin.astrbot_plugin_self_learning.monitoring.trace"
-    )
-    # 历史调用点传入的 self_learning.<x> 前缀仍然兼容
-    assert (
-        get_astrbot_logger("self_learning.config").name
-        == "astrbot.plugin.astrbot_plugin_self_learning.config"
-    )
-    assert isinstance(get_astrbot_logger(), logging.Logger)

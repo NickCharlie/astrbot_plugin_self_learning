@@ -98,13 +98,13 @@ WebUI 会按 AstrBot Provider 类型过滤选项:
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `debug_mode` | `false` | 启用性能监控；未指定日志等级时使用 debug |
-| `log_level` | `info` | `error`, `warning`, `info`, `debug` |
+| `debug_mode` | `false` | 采集函数级性能指标 |
+| `log_level` | `off` | 函数调用追踪。`trace` 开启，`off` 关闭 |
 | `save_raw_messages` | `true` | 保存原始消息；关闭后依赖 `raw_messages` 表的学习功能（渐进学习、黑话挖掘等）将没有新数据 |
 | `auto_backup_interval_days` | `7` | 自动备份间隔 |
 | `auto_apply_approved_persona` | `false` | 批准后自动应用到默认人格，风险较高 |
 
-日志等级会通过 `utils/logging_utils.py` 同步到 AstrBot logger。
+在 AstrBot 日志面板设置本插件的日志等级。查看函数追踪时，将日志等级设为 `DEBUG`。升级时，已有的 `trace` 设置继续开启函数追踪，其他旧日志等级值按 `off` 处理。
 
 ## 数据库配置
 
@@ -261,7 +261,7 @@ WebUI 更新配置后如果包含重启项，响应消息会提示部分变更�
 
 配置组：`Dependency_Install_Guide`
 
-> 依赖不会在插件安装或启动时自动安装。请进入插件 WebUI Dashboard 的全量设置顶部，手动点击基础能力依赖或全能力依赖。
+> AstrBot 负责安装 requirements.txt 中的运行依赖。可选功能缺少依赖时，可在插件面板的全量设置中手动安装对应依赖。
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -363,8 +363,8 @@ WebUI 更新配置后如果包含重启项，响应消息会提示部分变更�
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `debug_mode` | 布尔 | `false` | **调试模式**：启用函数级性能指标采集，并在未指定日志等级时自动使用 debug |
-| `log_level` | 文本 | `info` | **AstrBot日志等级**：控制插件在 AstrBot 日志中的详细程度。error 最少，trace 会输出函数级进入/退出和耗时日志<br>可选：`error` / `warning` / `info` / `debug` / `trace` |
+| `debug_mode` | 布尔 | `false` | **调试模式**：启用函数级性能指标采集 |
+| `log_level` | 文本 | `off` | **函数调用追踪**：开启后记录函数进入、退出和耗时。请在 AstrBot 日志中将本插件的日志等级设为 DEBUG，以查看追踪记录。<br>可选：`off` / `trace` |
 | `save_raw_messages` | 布尔 | `true` | **保存原始消息**：是否保存未经处理的原始消息。关闭后 raw_messages 表不再写入，渐进学习、黑话挖掘、社交分析等依赖该表的学习功能将没有新数据 |
 | `auto_backup_interval_days` | 整数 | `7` | **自动备份间隔(天)**：学习数据自动备份的间隔天数，0为禁用 |
 | `auto_apply_approved_persona` | 布尔 | `false` | **⚠️ 审查批准后自动应用到默认人格**：【危险功能 - 谨慎开启】批准人格审查后自动将内容直接应用到当前使用的默认人格，而非创建新人格副本。开启后将直接覆盖正在使用的默认人格的系统提示词，此操作不可逆（除非从备份恢复）。强烈建议同时开启人格自动备份功能以防止数据丢失 |
@@ -478,7 +478,7 @@ WebUI 更新配置后如果包含重启项，响应消息会提示部分变更�
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `data_dir` | 文本 | `./data/plugin_data/astrbot_plugin_self_learning` | **数据存储目录**：插件数据存储的根目录路径。默认位于 AstrBot 数据目录的 plugin_data/astrbot_plugin_self_learning 下；可以改为绝对路径 |
+| `data_dir` | 文本 | `""` | **数据存储目录**：留空使用 AstrBot 分配的插件数据目录。可以填写绝对路径覆盖默认位置。 |
 
 ### 数据库配置
 
@@ -616,8 +616,8 @@ WebUI 更新配置后如果包含重启项，响应消息会提示部分变更�
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `embedding_provider_id` | 文本 | `""` | **Embedding 提供商 ID**：填写Embedding提供商的完整ID（如 'openai/text-embedding-3-large'）。需要先在AstrBot的Provider管理中创建Embedding类型的提供商，然后将其ID填写到此处。格式通常为 '来源名/模型名' |
-| `rerank_provider_id` | 文本 | `""` | **Reranker 提供商 ID**：填写Reranker提供商的完整ID（如 'openai/qwen3-rerank'）。需要先在AstrBot的Provider管理中创建Reranker类型的提供商，然后将其ID填写到此处。格式通常为 '来源名/模型名' |
+| `embedding_provider_id` | 文本 | `""` | **嵌入模型**：选择 AstrBot 中已启用的嵌入模型。旧版面板支持填写完整提供商 ID。 |
+| `rerank_provider_id` | 文本 | `""` | **重排序模型**：选择 AstrBot 中已启用的重排序模型。旧版面板支持填写完整提供商 ID。 |
 | `rerank_top_k` | 整数 | `5` | **重排序保留结果数**：Reranker重排序后保留的Top-K结果数量，值越小越精准但可能遗漏 |
 | `rerank_min_candidates` | 整数 | `3` | **触发重排序的最低候选文档数**：当知识+记忆候选文档数量低于此阈值时，跳过Reranker以节省延迟。设为0则始终执行重排序 |
 | `provider_retry_interval_seconds` | 小数 | `10.0` | **Provider 重试间隔(秒)**：AstrBot 冷启动时 Provider 注册表可能尚未就绪。插件会按此间隔重试绑定 Embedding/Reranker Provider。 |

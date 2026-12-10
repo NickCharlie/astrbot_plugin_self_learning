@@ -1,11 +1,6 @@
 """情绪板块 API：状态聚合、走向分析与治理操作。"""
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from ..compat import Blueprint, jsonify, request
 from ..dependencies import get_container
 from ..middleware.auth import require_auth

@@ -12,7 +12,7 @@
 python -m pip install -r requirements-test.txt
 ```
 
-当前主线没有运行时 `requirements.txt`。运行时依赖由 WebUI 设置页手动安装接口维护，依赖列表在:
+`requirements.txt` 声明启动和 WebUI 所需的依赖。AstrBot 4.30.4 在导入插件前检查并安装缺少的依赖。手动安装入口提供可选功能所需的依赖，列表在以下位置。
 
 ```text
 webui/blueprints/config.py
@@ -159,19 +159,13 @@ python -m pytest tests/integration/test_package_imports.py
 
 ## 日志
 
-使用插件 logger 工具:
+各模块直接使用 AstrBot 提供的 logger。
 
 ```python
-from ...utils.logging_utils import get_astrbot_logger
-logger = get_astrbot_logger("self_learning.domain")
+from astrbot.api import logger
 ```
 
-日志等级来自 `PluginConfig.log_level`:
-
-- `error`
-- `warning`
-- `info`
-- `debug`
+在 AstrBot 日志面板设置插件日志等级。插件设置中的「函数调用追踪」会生成 DEBUG 级别的函数进入、退出和耗时记录。
 
 开发新链路时建议:
 
@@ -243,15 +237,9 @@ python -m pytest tests/integration/test_webui_static_assets.py
 | `views/` 目录发现 | 4.29 | `plugin_view_dir_names()` | 只认 `pages/` |
 | `Context.get_locale(umo)` | 4.30 | `supports_plugin_locale()` | 命令回复固定中文 |
 | 页面标题读 `views.*` i18n | 4.30 | `resolves_page_title_i18n()` | 仍提供 `pages.*` 键 |
+| 插件间学习上下文服务 | 4.30.4 | `context.service.provide` | 可通过现有 Hub HTTP 接口读取上下文 |
 
 新增框架能力时按同样方式处理：优先探测真实 API（`hasattr` / `iscoroutinefunction`），再决定行为，不要把版本号比较散落到各处。
-
-### 日志归属
-
-插件日志统一通过 `utils/logging_utils.get_astrbot_logger()` 获取，名字固定为 `astrbot.plugin.astrbot_plugin_self_learning[.<子模块>]`。不要改用 `astrbot.api.logger` 或裸 `logging.getLogger(__name__)`：
-
-- 前者按调用方模块推断归属，而该推断按 `star_map` 的包前缀匹配；任何插件写错 `star_map` 键都会让别的插件日志串到自己名下；
-- 后者不带 `plugin_tag`，WebUI 日志页无法按插件筛选。
 
 ## 常见开发坑
 

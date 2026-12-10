@@ -7,18 +7,12 @@ import asyncio
 import inspect
 import json
 import os
-import importlib
 from collections.abc import MutableMapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import aiohttp
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from pydantic import ValidationError
 
 from .auth_service import (
@@ -28,13 +22,11 @@ from .auth_service import (
 )
 
 try:
-    from ...config import get_config_cost_warnings
+    from ...config import get_config_cost_warnings, resolve_plugin_data_dir
     from ...statics.messages import FileNames
-    from ...utils.logging_utils import apply_astrbot_log_level
 except ImportError:
-    from config import get_config_cost_warnings
+    from config import get_config_cost_warnings, resolve_plugin_data_dir
     from statics.messages import FileNames
-    from utils.logging_utils import apply_astrbot_log_level
 
 
 @lru_cache(maxsize=1)
@@ -304,11 +296,8 @@ _ENUM_FIELD_OPTIONS: Dict[str, List[Dict[str, str]]] = {
         {"value": "end", "label": "end"},
     ],
     "log_level": [
-        {"value": "error", "label": "error"},
-        {"value": "warning", "label": "warning"},
-        {"value": "info", "label": "info"},
-        {"value": "debug", "label": "debug"},
-        {"value": "trace", "label": "trace"},
+        {"value": "off", "label": "关闭"},
+        {"value": "trace", "label": "开启"},
     ],
 }
 
@@ -508,7 +497,9 @@ class ConfigService:
         merged_config = {**original_config, **known_config}
         try:
             validated_config = self.plugin_config.__class__.model_validate(merged_config)
-        except ValidationError as e:
+            if "data_dir" in known_config:
+                validated_config.data_dir = resolve_plugin_data_dir(validated_config.data_dir)
+        except (ValidationError, OSError, RuntimeError, ValueError) as e:
             logger.warning(f"同步 AstrBot 插件页配置到 WebUI 失败: {e}", exc_info=True)
             return False
 
@@ -525,7 +516,7 @@ class ConfigService:
             )
 
         if "log_level" in changed_keys or "debug_mode" in changed_keys:
-            self._apply_runtime_log_settings()
+            self._apply_monitoring_settings()
 
         if (
             initial_webui_password
@@ -589,34 +580,21 @@ class ConfigService:
             except Exception as e:
                 logger.warning(f"清空 AstrBot 插件页 WebUI 初始密码失败: {e}", exc_info=True)
 
-    def _apply_runtime_log_settings(self) -> None:
-        applied_level = apply_astrbot_log_level(
-            getattr(self.plugin_config, "log_level", "info"),
-            debug_mode=getattr(self.plugin_config, "debug_mode", False),
-            fallback="info",
-        )
-        self.plugin_config.log_level = applied_level
-        set_debug_mode = None
-        set_trace_enabled = None
-        for module_name in (
-            "self_learning_EterU.services.monitoring.instrumentation",
-            f"{__package__.split('.')[0]}.services.monitoring.instrumentation"
-            if __package__
-            else "",
-        ):
-            if not module_name:
-                continue
+    def _apply_monitoring_settings(self) -> None:
+        try:
+            from ...services.monitoring.instrumentation import set_debug_mode, set_trace_enabled
+        except ImportError:
             try:
-                instrumentation = importlib.import_module(module_name)
-                set_debug_mode = getattr(instrumentation, "set_debug_mode")
-                set_trace_enabled = getattr(instrumentation, "set_trace_enabled")
-                break
-            except Exception as exc:
-                logger.debug(f"同步函数级监控配置失败 ({module_name}): {exc}")
-        if set_debug_mode and set_trace_enabled:
-            set_debug_mode(getattr(self.plugin_config, "debug_mode", False))
-            set_trace_enabled(applied_level == "trace")
-        logger.info(f"AstrBot 日志等级已更新为: {applied_level}")
+                from self_learning_EterU.services.monitoring.instrumentation import (
+                    set_debug_mode,
+                    set_trace_enabled,
+                )
+            except ImportError as exc:
+                logger.warning("同步函数级监控配置失败: %s", exc)
+                return
+
+        set_debug_mode(self.plugin_config.debug_mode)
+        set_trace_enabled(self.plugin_config.log_level == "trace")
 
     @staticmethod
     def _field_group_index(schema_definition: Dict[str, Any]) -> Dict[str, str]:
@@ -634,7 +612,7 @@ class ConfigService:
     def _sync_astrbot_group_config(
         self,
         validated_config: Any,
-        _submitted_keys: List[str],
+        submitted: Dict[str, Any],
     ) -> bool:
         """Pass the full WebUI config through to AstrBot's grouped plugin-page config."""
         astrbot_config = self._get_astrbot_config()
@@ -680,6 +658,11 @@ class ConfigService:
             group_updated = False
             for field_name in items:
                 if field_name not in config_values:
+                    continue
+                if field_name == "data_dir":
+                    if field_name in submitted:
+                        group[field_name] = submitted[field_name]
+                        group_updated = True
                     continue
                 group[field_name] = config_values[field_name]
                 group_updated = True
@@ -1039,7 +1022,7 @@ class ConfigService:
         provider_source_types: Dict[str, str],
         default_type: str = "",
     ) -> Optional[Tuple[Any, Any, str]]:
-        if not isinstance(provider_config, dict):
+        if not isinstance(provider_config, dict) or provider_config.get("enable") is False:
             return None
 
         provider_id = provider_config.get("id") or provider_config.get("provider_id")
@@ -1896,7 +1879,9 @@ class ConfigService:
 
         try:
             validated_config = self.plugin_config.__class__.model_validate(merged_config)
-        except ValidationError as e:
+            if "data_dir" in flat_config:
+                validated_config.data_dir = resolve_plugin_data_dir(validated_config.data_dir)
+        except (ValidationError, OSError, RuntimeError, ValueError) as e:
             logger.error(f"配置校验失败: {e}", exc_info=True)
             return False, f"配置校验失败: {str(e)}", safe_original_config
 
@@ -1942,7 +1927,7 @@ class ConfigService:
                 setattr(self.plugin_config, field_name, value)
 
         if "log_level" in changed_keys or "debug_mode" in changed_keys:
-            self._apply_runtime_log_settings()
+            self._apply_monitoring_settings()
 
         if getattr(self.plugin_config, "data_dir", None):
             self.plugin_config.messages_db_path = os.path.join(
@@ -1963,7 +1948,7 @@ class ConfigService:
         self._sync_runtime_components(changed_keys)
         astrbot_config_synced = self._sync_astrbot_group_config(
             self.plugin_config,
-            list(flat_config),
+            flat_config,
         )
 
         self._refresh_llm_provider_bindings()

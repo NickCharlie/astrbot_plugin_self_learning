@@ -13,12 +13,7 @@ from sqlalchemy.schema import CreateColumn, CreateIndex
 from sqlalchemy.sql.schema import Column
 from sqlalchemy.types import JSON, LargeBinary, Text
 from sqlalchemy.engine import make_url
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from typing import Optional
 import asyncio
 import threading

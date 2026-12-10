@@ -20,12 +20,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from sqlalchemy import select
 
 try:

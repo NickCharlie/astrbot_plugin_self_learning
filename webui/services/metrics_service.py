@@ -3,12 +3,7 @@
 """
 from collections.abc import Mapping
 from typing import Dict, Any, List, Tuple
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 
 AFFECTION_HIGH_THRESHOLD = 70

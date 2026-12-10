@@ -338,23 +338,23 @@ async def test_has_provider_finishes_lazy_binding_when_registry_becomes_ready(ro
 @pytest.mark.asyncio
 @pytest.mark.parametrize("role", ROLES)
 async def test_repeated_missing_checks_warn_once_and_reset_after_recovery(role, monkeypatch):
-    logger = Mock()
-    monkeypatch.setattr(adapter_module, "logger", logger)
+    mock_logger = Mock()
+    monkeypatch.setattr(adapter_module, "logger", mock_logger)
     other = _chat_provider("other", "other-model")
     registry = {"other": other}
     adapter = _adapter(registry, **{role: "selected"})
-    logger.reset_mock()
+    mock_logger.reset_mock()
     has_provider = getattr(adapter, f"has_{role}_provider")
     for _ in range(3):
         assert has_provider() is False
         assert await getattr(adapter, f"{role}_chat_completion")("hello") is None
-    assert logger.warning.call_count == 1
+    assert mock_logger.warning.call_count == 1
 
     registry["selected"] = _chat_provider("selected", "selected-model")
     assert has_provider() is True
     del registry["selected"]
     assert has_provider() is False
-    assert logger.warning.call_count == 2
+    assert mock_logger.warning.call_count == 2
     other.text_chat.assert_not_awaited()
 
 

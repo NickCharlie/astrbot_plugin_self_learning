@@ -16,12 +16,7 @@ import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 
 from ..monitoring.instrumentation import monitored

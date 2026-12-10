@@ -7,7 +7,7 @@
   "config": {
     "Dependency_Install_Guide": {
       "description": "依赖安装",
-      "hint": "依赖不会在插件安装或启动时自动安装。请进入插件 WebUI Dashboard 的全量设置顶部，手动点击基础能力依赖或全能力依赖。",
+      "hint": "AstrBot 负责安装 requirements.txt 中的运行依赖。可选功能缺少依赖时，可在插件面板的全量设置中手动安装对应依赖。",
       "dependency_install_entry": {
         "description": "手动安装入口",
         "hint": "基础能力依赖：人格审查、黑话学习、表达方式学习与 WebUI 所需依赖。全能力依赖：在基础能力上增加图谱、监控、外部数据库、LightRAG 与 Mem0 等完整能力依赖。"
@@ -150,11 +150,11 @@
       "hint": "高级用户配置选项",
       "debug_mode": {
         "description": "调试模式",
-        "hint": "启用函数级性能监控，并在未指定日志等级时自动使用 debug"
+        "hint": "启用函数级性能指标采集"
       },
       "log_level": {
-        "description": "AstrBot日志等级",
-        "hint": "控制插件在 AstrBot 日志中的详细程度。error 最少，debug 最多"
+        "description": "函数调用追踪",
+        "hint": "开启后记录函数进入、退出和耗时。请在 AstrBot 日志中将本插件的日志等级设为 DEBUG，以查看追踪记录。"
       },
       "save_raw_messages": {
         "description": "保存原始消息",
@@ -318,7 +318,7 @@
       "hint": "自定义插件数据存储位置",
       "data_dir": {
         "description": "数据存储目录",
-        "hint": "插件数据存储的根目录路径。默认位于 AstrBot 数据目录的 plugin_data/astrbot_plugin_self_learning 下；可以改为绝对路径"
+        "hint": "留空使用 AstrBot 分配的插件数据目录。可以填写绝对路径覆盖默认位置。"
       }
     },
     "Database_Settings": {
@@ -477,12 +477,12 @@
       "description": "v2架构升级配置",
       "hint": "高级功能配置：Embedding向量化、Reranker重排序、知识引擎和记忆引擎。需要先在AstrBot中配置对应类型的Provider",
       "embedding_provider_id": {
-        "description": "Embedding 提供商 ID",
-        "hint": "填写Embedding提供商的完整ID（如 'openai/text-embedding-3-large'）。需要先在AstrBot的Provider管理中创建Embedding类型的提供商，然后将其ID填写到此处。格式通常为 '来源名/模型名'"
+        "description": "嵌入模型",
+        "hint": "选择 AstrBot 中已启用的嵌入模型。旧版面板支持填写完整提供商 ID。"
       },
       "rerank_provider_id": {
-        "description": "Reranker 提供商 ID",
-        "hint": "填写Reranker提供商的完整ID（如 'openai/qwen3-rerank'）。需要先在AstrBot的Provider管理中创建Reranker类型的提供商，然后将其ID填写到此处。格式通常为 '来源名/模型名'"
+        "description": "重排序模型",
+        "hint": "选择 AstrBot 中已启用的重排序模型。旧版面板支持填写完整提供商 ID。"
       },
       "rerank_top_k": {
         "description": "重排序保留结果数",

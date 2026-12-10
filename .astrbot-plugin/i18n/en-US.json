@@ -7,7 +7,7 @@
   "config": {
     "Dependency_Install_Guide": {
       "description": "Dependency installation",
-      "hint": "Dependencies are not installed automatically during plugin installation or startup. Open the plugin WebUI Dashboard full settings and manually install basic or full capability dependencies.",
+      "hint": "AstrBot installs the runtime dependencies declared in requirements.txt. Install optional dependencies from the plugin dashboard settings as needed.",
       "dependency_install_entry": {
         "description": "Manual install entry",
         "hint": "Basic dependencies cover persona review, jargon learning, expression learning, and WebUI features. Full dependencies add graph, monitoring, external database, LightRAG, Mem0, and other complete capabilities."
@@ -150,11 +150,11 @@
       "hint": "Advanced user configuration options.",
       "debug_mode": {
         "description": "Debug mode",
-        "hint": "Enable function-level performance monitoring and automatically use debug logs when no log level is specified."
+        "hint": "Collect function-level performance metrics."
       },
       "log_level": {
-        "description": "AstrBot log level",
-        "hint": "Controls plugin log verbosity in AstrBot logs. error is minimal; debug is most verbose."
+        "description": "Function tracing",
+        "hint": "Record function entry, exit, and duration. Set this plugin's log level to DEBUG in AstrBot to see traces."
       },
       "save_raw_messages": {
         "description": "Save raw messages",
@@ -318,7 +318,7 @@
       "hint": "Customize the plugin data storage location.",
       "data_dir": {
         "description": "Data storage directory",
-        "hint": "Root directory for plugin data. Defaults to plugin_data/astrbot_plugin_self_learning under the AstrBot data directory; absolute paths are allowed."
+        "hint": "Leave blank to use the plugin directory assigned by AstrBot. Enter an absolute path to override it."
       }
     },
     "Database_Settings": {
@@ -477,12 +477,12 @@
       "description": "v2 architecture upgrade",
       "hint": "Advanced features: embedding vectorization, reranker sorting, knowledge engine, and memory engine.",
       "embedding_provider_id": {
-        "description": "Embedding provider ID",
-        "hint": "Enter the full Embedding provider ID, such as 'openai/text-embedding-3-large'. Create an Embedding provider in AstrBot Provider management first, then enter its ID here. The format is usually 'source/model'."
+        "description": "Embedding model",
+        "hint": "Select an enabled embedding model in AstrBot. Older dashboards accept the full provider ID."
       },
       "rerank_provider_id": {
-        "description": "Reranker provider ID",
-        "hint": "Enter the full Reranker provider ID, such as 'openai/qwen3-rerank'. Create a Reranker provider in AstrBot Provider management first, then enter its ID here. The format is usually 'source/model'."
+        "description": "Rerank model",
+        "hint": "Select an enabled rerank model in AstrBot. Older dashboards accept the full provider ID."
       },
       "rerank_top_k": {
         "description": "Top-K results after reranking",

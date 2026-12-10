@@ -7,12 +7,7 @@ import random # 移动到文件顶部
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from astrbot.api.star import Context
 from astrbot.api.event import AstrMessageEvent
 from astrbot.api.platform import MessageType

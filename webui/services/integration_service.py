@@ -6,17 +6,11 @@ import asyncio
 import inspect
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+import aiohttp
+from astrbot.api import logger
 
 try:
     from ...config import get_config_cost_warnings
@@ -26,7 +20,7 @@ except ImportError:
 _PANEL_PROBE_TIMEOUT = 2.0
 _PANEL_PROBE_TTL = 60.0
 _PANEL_PROBE_CACHE: Dict[str, Tuple[float, Optional[bool]]] = {}
-_PANEL_PROBE_INFLIGHT: Dict[str, "asyncio.Future"] = {}
+_PANEL_PROBE_INFLIGHT: dict[tuple[asyncio.AbstractEventLoop, str], asyncio.Future] = {}
 
 SELF_LEARNING_API_ENDPOINTS = [
     "GET /api/integrations/status",
@@ -184,25 +178,25 @@ def _discover_plugin_pages(module_path: Any) -> List[str]:
 async def _probe_panel_reachable(url: str) -> Optional[bool]:
     """探测伴随插件面板端口当前是否可达。
 
-    返回 True=可达、False=连接失败、None=探测异常。结果缓存 60 秒；阻塞的
-    HTTP 请求放进 executor 执行，避免卡住 Quart 事件循环；同一 URL 的并发
-    未命中探测通过 in-flight future 合并为一次请求。
+    返回 True=可达、False=不可达、None=探测异常。结果缓存 60 秒，
+    同一事件循环内对同一 URL 的并发探测共用一次请求。
     """
-    key = url
-    now = time.time()
-    cached = _PANEL_PROBE_CACHE.get(key)
+    now = time.monotonic()
+    cached = _PANEL_PROBE_CACHE.get(url)
     if cached and now - cached[0] < _PANEL_PROBE_TTL:
         return cached[1]
+
+    loop = asyncio.get_running_loop()
+    key = (loop, url)
     inflight = _PANEL_PROBE_INFLIGHT.get(key)
     if inflight is not None:
         return await asyncio.shield(inflight)
 
-    loop = asyncio.get_running_loop()
     future: asyncio.Future = loop.create_future()
     _PANEL_PROBE_INFLIGHT[key] = future
     try:
-        result = await loop.run_in_executor(None, _probe_panel_reachable_sync, url)
-        _PANEL_PROBE_CACHE[key] = (time.time(), result)
+        result = await _request_panel_status(url)
+        _PANEL_PROBE_CACHE[url] = (time.monotonic(), result)
         if not future.done():
             future.set_result(result)
         return result
@@ -216,18 +210,14 @@ async def _probe_panel_reachable(url: str) -> Optional[bool]:
         _PANEL_PROBE_INFLIGHT.pop(key, None)
 
 
-def _probe_panel_reachable_sync(url: str) -> Optional[bool]:
+async def _request_panel_status(url: str) -> Optional[bool]:
+    timeout = aiohttp.ClientTimeout(total=_PANEL_PROBE_TIMEOUT)
     try:
-        request = urllib.request.Request(
-            url, headers={"User-Agent": "self-learning-panel-health"}
-        )
-        with urllib.request.urlopen(request, timeout=_PANEL_PROBE_TIMEOUT) as response:
-            status = getattr(response, "status", None) or response.getcode()
-            return bool(status and status < 500)
-    except urllib.error.HTTPError as exc:
-        # 4xx（如面板要求登录）说明面板进程仍在响应，视为可达
-        return 400 <= exc.code < 500
-    except (OSError, urllib.error.URLError):
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url, allow_redirects=False) as response:
+                # 3xx 和 4xx（如跳转登录页或要求登录）也说明面板在响应。
+                return response.status < 500
+    except (aiohttp.ClientError, OSError, asyncio.TimeoutError):
         return False
     except Exception:
         return None

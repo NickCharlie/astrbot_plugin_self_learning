@@ -45,7 +45,7 @@ class TestPluginConfigDefaults:
         assert config.webui_initial_password == ""
         assert config.web_interface_port == 7833
         assert config.web_interface_host == "127.0.0.1"
-        assert config.log_level == "info"
+        assert config.log_level == "off"
         assert config.llm_hook_injection_target == "extra_user_content_parts"
         assert config.context_injection_position == "end"
 
@@ -149,46 +149,17 @@ class TestPluginConfigFromDict:
         assert config.web_interface_port == 8080
         assert config.data_dir == "/tmp/test"
 
-    def test_create_from_config_with_log_level(self):
-        """Test creating config with an explicit AstrBot log level."""
-        raw_config = {
-            'Advanced_Settings': {
-                'debug_mode': False,
-                'log_level': 'warning',
-            }
-        }
-
-        config = PluginConfig.create_from_config(raw_config, data_dir="/tmp/test")
-
-        assert config.debug_mode is False
-        assert config.log_level == 'warning'
-
-    def test_create_from_config_with_trace_log_level(self):
-        """Trace is an explicit level for function-chain diagnostics."""
-        raw_config = {
-            'Advanced_Settings': {
-                'debug_mode': False,
-                'log_level': 'trace',
-            }
-        }
-
-        config = PluginConfig.create_from_config(raw_config, data_dir="/tmp/test")
-
-        assert config.debug_mode is False
-        assert config.log_level == 'trace'
-
-    def test_create_from_config_debug_mode_defaults_to_debug_log_level(self):
-        """debug_mode remains a shorthand for verbose logging when log_level is omitted."""
-        raw_config = {
-            'Advanced_Settings': {
-                'debug_mode': True,
-            }
-        }
-
-        config = PluginConfig.create_from_config(raw_config, data_dir="/tmp/test")
+    @pytest.mark.parametrize(
+        ("advanced", "expected"),
+        [({"log_level": "warning"}, "off"), ({"log_level": "trace"}, "trace"), ({}, "off")],
+    )
+    def test_loads_function_tracing_independently_of_performance_monitoring(self, advanced, expected):
+        config = PluginConfig.create_from_config(
+            {"Advanced_Settings": {"debug_mode": True, **advanced}}, data_dir="/tmp/test"
+        )
 
         assert config.debug_mode is True
-        assert config.log_level == 'debug'
+        assert config.log_level == expected
 
     def test_create_from_config_with_model_settings(self):
         """Test config creation with model configuration."""
@@ -662,7 +633,7 @@ class TestPluginConfigSerialization:
             assert loaded_config.enable_message_capture is False
             assert loaded_config.web_interface_port == 9999
             assert loaded_config.learning_interval_hours == 12
-            assert loaded_config.log_level == 'error'
+            assert loaded_config.log_level == 'off'
         finally:
             os.unlink(filepath)
 

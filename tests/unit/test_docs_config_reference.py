@@ -18,9 +18,9 @@ METADATA = PACKAGE_ROOT / "metadata.yaml"
 
 def test_config_reference_matches_schema():
     result = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), "--check"],
+        [sys.executable, "-I", "-X", "utf8", str(SCRIPT), "--check"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         cwd=PACKAGE_ROOT,
     )
     assert result.returncode == 0, result.stdout + result.stderr

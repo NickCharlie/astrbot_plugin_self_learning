@@ -17,12 +17,7 @@ from dataclasses import asdict, is_dataclass
 from datetime import date, datetime
 from typing import Any, Awaitable, Callable, Mapping, Optional
 
-try:
-    from ..utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 PLUGIN_NAME = "astrbot_plugin_self_learning"
 PAGE_API_PREFIX = f"/{PLUGIN_NAME}/page"

@@ -182,7 +182,7 @@ git clone https://github.com/NickCharlie/astrbot_plugin_self_learning.git
 
 Start AstrBot and the plugin loads automatically.
 
-The plugin does not install dependencies during install or startup. After the plugin is installed, open the Web UI System Settings page and manually click "Install Dependencies"; dependency installation is triggered only by that manual confirmation.
+AstrBot 4.30.4 installs missing dependencies from `requirements.txt` before importing the plugin. Use the Self Learning dashboard settings to install optional dependencies for features such as external databases, monitoring, and the V2 engines.
 
 ### Access the Management Interface
 

@@ -5,20 +5,12 @@ import os
 import json
 from typing import Any, Dict, List, Optional, Tuple
 
-try:
-    from .utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
+from astrbot.api.star import StarTools
 from pydantic import BaseModel, Field, ConfigDict, ValidationError, field_validator
 
-try:
-    from .utils.logging_utils import apply_astrbot_log_level, normalize_log_level
-except ImportError:
-    from utils.logging_utils import apply_astrbot_log_level, normalize_log_level
-
 FULL_LEARNING_TARGET_MARKERS = {"*", "all", "all_users", "all_groups", "全部", "全量", "全体", "所有"}
+PLUGIN_NAME = "astrbot_plugin_self_learning"
 DEFAULT_DATA_DIR = "./data/plugin_data/astrbot_plugin_self_learning"
 DEFAULT_DB_TYPE = "postgresql"
 SUPPORTED_DB_TYPES = {"sqlite", "mysql", "postgresql"}
@@ -44,6 +36,20 @@ LIGHTRAG_LIVINGMEMORY_COST_WARNING = (
     "当 LivingMemory 插件已加载时，会叠加 LightRAG 全局/混合检索与 LivingMemory 记忆检索，"
     "可能显著增加 LLM 调用与 token 消耗。建议优先改为 local/naive，或只保留一种记忆/检索策略。"
 )
+
+
+def uses_default_data_dir(configured_dir: str | None) -> bool:
+    """Recognize the empty setting and the default path saved by prior versions."""
+    path = (configured_dir or "").strip()
+    return not path or os.path.normcase(os.path.normpath(path)) == os.path.normcase(
+        os.path.normpath(DEFAULT_DATA_DIR)
+    )
+
+
+def resolve_plugin_data_dir(configured_dir: str | None) -> str:
+    if uses_default_data_dir(configured_dir):
+        return os.fspath(StarTools.get_data_dir(PLUGIN_NAME))
+    return os.path.abspath(configured_dir or "")
 
 
 def normalize_db_type(db_type: Any) -> Optional[str]:
@@ -300,7 +306,7 @@ class PluginConfig(BaseModel):
 
     # 高级设置
     debug_mode: bool = False # 调试模式
-    log_level: str = "info" # AstrBot日志等级: error, warning, info, debug, trace
+    log_level: str = "off"  # 兼容旧配置键，仅控制函数调用追踪。
     save_raw_messages: bool = True # 保存原始消息
     auto_backup_interval_days: int = 7 # 自动备份间隔
 
@@ -429,10 +435,12 @@ class PluginConfig(BaseModel):
     @field_validator("log_level", mode="before")
     @classmethod
     def _normalize_log_level_field(cls, value) -> str:
-        normalized = normalize_log_level(value, fallback="")
-        if normalized not in {"error", "warning", "info", "debug", "trace"}:
-            raise ValueError("日志等级必须是 error、warning、info、debug 或 trace")
-        return normalized
+        level = str(value or "").strip().lower()
+        if level in {"off", "trace"}:
+            return level
+        if level in {"", "info", "debug", "warning", "warn", "error", "err", "fatal", "critical"}:
+            return "off"
+        raise ValueError("函数调用追踪必须是 off 或 trace")
 
     @field_validator("target_qq_list", mode="before")
     @classmethod
@@ -478,20 +486,6 @@ class PluginConfig(BaseModel):
             "已回退到 cache-friendly extra_user_content_parts"
         )
         return CACHE_FRIENDLY_LLM_HOOK_TARGET
-
-    def model_post_init(self, __context) -> None:
-        """Normalize and apply the configured AstrBot log level."""
-        normalized_level = normalize_log_level(
-            self.log_level,
-            debug_mode=self.debug_mode,
-            fallback="info",
-        )
-        self.log_level = normalized_level
-        apply_astrbot_log_level(
-            normalized_level,
-            debug_mode=self.debug_mode,
-            fallback="info",
-        )
 
     @classmethod
     def create_from_config(cls, config: dict, data_dir: Optional[str] = None) -> 'PluginConfig':
@@ -649,7 +643,7 @@ class PluginConfig(BaseModel):
             auto_apply_approved_persona=advanced_settings.get('auto_apply_approved_persona', False),
 
             debug_mode=debug_mode,
-            log_level=advanced_settings.get('log_level', 'debug' if debug_mode else 'info'),
+            log_level=advanced_settings.get('log_level', 'off'),
             save_raw_messages=advanced_settings.get('save_raw_messages', True),
             auto_backup_interval_days=advanced_settings.get('auto_backup_interval_days', 7),
 
@@ -849,9 +843,6 @@ class PluginConfig(BaseModel):
 
         if not 0 <= self.style_update_threshold <= 1:
             errors.append("风格更新阈值必须在0-1之间")
-
-        if normalize_log_level(self.log_level, fallback="") not in {'error', 'warning', 'info', 'debug', 'trace'}:
-            errors.append("日志等级必须是 error、warning、info、debug 或 trace")
 
         db_type = normalize_db_type(self.db_type)
         if db_type is None:

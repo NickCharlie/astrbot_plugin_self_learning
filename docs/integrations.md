@@ -2,6 +2,26 @@
 
 Self Learning 负责学习、审查、黑话、表达方式和 LLM 上下文注入。长期记忆交给 LivingMemory，回复决策和生成交给 Group Chat Plus，回复决策也可以交给 LivingHello（只判断是否接话，不生成回复）。
 
+## AstrBot 插件服务
+
+AstrBot 4.30.4 起，同实例的插件可以通过 `learning-context` 读取指定会话已审核的风格示例和与查询匹配的已确认黑话。群聊传入群 ID，私聊传入发送者 ID。`limit` 限制风格示例数量，范围为 1 到 20，默认 3。
+
+```python
+from astrbot.api.star import ServiceUnavailableError
+
+try:
+    service = await self.context.service.require(
+        plugin_id="nickmo, eterultimate/astrbot_plugin_self_learning",
+        service_id="learning-context",
+        timeout=0,
+    )
+    result = await service.get_context(group_id, query="今天群里说的这个词是什么意思？")
+except ServiceUnavailableError:
+    result = {"few_shots": [], "jargon": None}
+```
+
+在使用时获取句柄，Self Learning 重载后即可取到新实例。对于可选集成，服务缺失时可继续使用调用方自己的逻辑。模块类型存根位于 `contract/learning-context/__init__.pyi`，旧版 AstrBot 可使用现有的 Hub HTTP 接口。
+
 ## 职责边界
 
 | 能力 | 默认归属 | 委托后行为 |

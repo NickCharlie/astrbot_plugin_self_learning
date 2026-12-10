@@ -180,4 +180,4 @@ POST /api/dependencies/install
 - `basic`: 人格审查、黑话、表达方式学习、SQLite、WebUI 基础能力。
 - `full`: 基础能力 + MySQL/PostgreSQL、监控、图谱、V2 记忆/知识引擎。
 
-这避免 AstrBot 安装插件时被 pip 阻塞。
+插件通过 `requirements.txt` 将运行依赖交给 AstrBot 安装，面板提供可选功能的按需安装入口。

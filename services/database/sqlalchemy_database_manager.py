@@ -11,12 +11,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Any, Union
 from contextlib import asynccontextmanager
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 from sqlalchemy.engine import URL
 
 try:

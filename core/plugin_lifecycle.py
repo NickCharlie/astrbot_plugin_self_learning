@@ -2,12 +2,7 @@
 import asyncio
 from typing import Any, Dict, Optional, TYPE_CHECKING
 
-try:
-    from ..utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 from .factory import FactoryManager
 from .feature_delegation import FeatureDelegation
@@ -254,7 +249,7 @@ class PluginLifecycle:
                 if reply_kind == p.feature_delegation.REPLY_KIND_LIVINGHELLO:
                     logger.info(
                         "[功能融合] 已跳过本地 IntelligentResponder，接话判定由 "
-                        f"{target} 接管；回复正文仍由宿主默认对话链路生成"
+                        f"{target} 接管，并与 AstrBot 协作处理回复链路"
                     )
                 else:
                     logger.info(

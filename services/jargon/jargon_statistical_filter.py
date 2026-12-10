@@ -25,12 +25,7 @@ import time
 from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Set
 
-try:
-    from ...utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 
 # Minimum term length (characters) to consider as a candidate.
@@ -407,7 +402,6 @@ class JargonStatisticalFilter:
         self._jieba_checked = True
         try:
             import jieba
-            jieba.setLogLevel(20) # Suppress jieba's verbose logging.
             # Trigger dictionary load so jieba.dt.FREQ is populated.
             if not jieba.dt.initialized:
                 jieba.initialize()

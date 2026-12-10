@@ -19,12 +19,7 @@ import shutil
 import threading
 from typing import Optional, Tuple
 
-try:
-    from ..utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 # Dashboard SPA 构建产物入口（相对于插件根目录）。
 _DASHBOARD_INDEX = os.path.join("web_res", "static", "dashboard", "index.html")

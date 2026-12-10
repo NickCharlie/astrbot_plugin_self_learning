@@ -35,10 +35,7 @@ import functools
 import time
 from typing import Any, Callable, Dict, Optional
 
-try:
-    from ...utils.logging_utils import TRACE_LEVEL, get_astrbot_logger
-except ImportError:
-    from utils.logging_utils import TRACE_LEVEL, get_astrbot_logger
+from astrbot.api import logger
 
 from .metrics import REGISTRY, has_prometheus
 
@@ -172,7 +169,6 @@ _trace_seq_var: contextvars.ContextVar[int] = contextvars.ContextVar(
     "self_learning_trace_seq",
     default=0,
 )
-_trace_logger = get_astrbot_logger("monitoring.trace")
 
 
 def set_debug_mode(enabled: bool) -> None:
@@ -184,7 +180,7 @@ def set_debug_mode(enabled: bool) -> None:
     """
     global _debug_mode
     _debug_mode = enabled
-    _trace_logger.info("Function-level monitoring %s", "enabled" if enabled else "disabled")
+    logger.info("Function-level monitoring %s", "enabled" if enabled else "disabled")
 
 
 def is_debug_mode() -> bool:
@@ -196,8 +192,7 @@ def set_trace_enabled(enabled: bool) -> None:
     """Enable or disable function entry/exit trace logs."""
     global _trace_enabled
     _trace_enabled = bool(enabled)
-    _trace_logger.setLevel(TRACE_LEVEL if _trace_enabled else 0)
-    _trace_logger.info("Function-level trace logging %s", "enabled" if enabled else "disabled")
+    logger.info("Function-level trace logging %s", "enabled" if enabled else "disabled")
 
 
 def is_trace_enabled() -> bool:
@@ -228,7 +223,7 @@ def _start_trace_call(fqn: str) -> tuple[float, contextvars.Token, contextvars.T
 
     depth = _trace_depth_var.get()
     depth_token = _trace_depth_var.set(depth + 1)
-    _trace_logger.trace(
+    logger.debug(
         "[trace:%s] %s> %s",
         trace_id,
         "  " * depth,
@@ -249,7 +244,7 @@ def _finish_trace_call(
 ) -> None:
     elapsed_ms = (time.perf_counter() - start) * 1000
     if exc is None:
-        _trace_logger.trace(
+        logger.debug(
             "[trace:%s] %s< %s %.2fms",
             trace_id,
             "  " * depth,
@@ -257,7 +252,7 @@ def _finish_trace_call(
             elapsed_ms,
         )
     else:
-        _trace_logger.trace(
+        logger.debug(
             "[trace:%s] %s! %s %.2fms error=%s",
             trace_id,
             "  " * depth,

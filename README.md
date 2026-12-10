@@ -190,7 +190,7 @@ git clone https://github.com/EterUltimate/self_learning_EterU.git astrbot_plugin
 
 ### 依赖安装
 
-当前代码不会在插件安装或启动阶段自动安装 pip 依赖。安装完成后，请进入 self-learning WebUI Dashboard 的全量设置页，手动点击“基础能力依赖”或“全能力依赖”。
+AstrBot 4.30.4 会在导入插件前安装 `requirements.txt` 中缺少的运行依赖。需要外部数据库、监控或 V2 引擎等功能时，可在 Self Learning 面板的全量设置页按需安装对应依赖。
 
 依赖安装接口只接受 WebUI 明确确认后的请求：
 
@@ -316,7 +316,7 @@ Provider 未配置时插件仍可加载，但 LLM 相关功能会降级并写入
 
 ### 插件加载失败：缺少依赖
 
-确认已经通过 WebUI Dashboard 手动安装依赖。安装阶段不会自动执行 `pip install`。
+确认 AstrBot 已安装 `requirements.txt` 声明的运行依赖。可选依赖可通过 Self Learning 面板安装。
 
 ### WebUI 打不开
 

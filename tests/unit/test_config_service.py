@@ -129,15 +129,17 @@ def build_container(tmp_path: Path):
 
 @pytest.mark.unit
 class TestConfigServiceSchema:
-    def test_astrbot_plugin_schema_uses_plain_log_level_options(self):
+    def test_astrbot_plugin_schema_uses_plain_trace_options_and_typed_model_selectors(self):
         """AstrBot plugin page renders object options as [object Object]."""
         schema_path = Path(__file__).resolve().parents[2] / "_conf_schema.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
 
         options = schema["Advanced_Settings"]["items"]["log_level"]["options"]
 
-        assert options == ["error", "warning", "info", "debug", "trace"]
-        assert all(isinstance(option, str) for option in options)
+        assert options == ["off", "trace"]
+        v2_fields = schema["V2_Architecture_Settings"]["items"]
+        assert v2_fields["embedding_provider_id"]["_special"] == "select_provider_embedding"
+        assert v2_fields["rerank_provider_id"]["_special"] == "select_provider_rerank"
 
     def test_astrbot_plugin_schema_keeps_native_config_groups_visible(self):
         """AstrBot native plugin config reads the root schema, not the WebUI merge."""
@@ -227,10 +229,7 @@ class TestConfigServiceSchema:
         advanced_fields = {field["key"]: field for field in groups["Advanced_Settings"]["fields"]}
         assert advanced_fields["log_level"]["widget"] == "select"
         assert [option["value"] for option in advanced_fields["log_level"]["options"]] == [
-            "error",
-            "warning",
-            "info",
-            "debug",
+            "off",
             "trace",
         ]
 
@@ -296,6 +295,12 @@ class TestConfigServiceSchema:
                     "id": "embed-config",
                     "provider_source_id": "openai_embedding",
                     "embedding_model": "text-embedding-3-large",
+                },
+                {
+                    "id": "disabled-embed-config",
+                    "provider_source_id": "openai_embedding",
+                    "embedding_model": "text-embedding-3-small",
+                    "enable": False,
                 },
                 {
                     "id": "rerank-config",
@@ -645,28 +650,23 @@ class TestConfigServiceSchema:
         assert container.plugin_config.target_qq_list == ["plugin-page-live"]
 
     @pytest.mark.asyncio
-    async def test_config_schema_refresh_applies_plugin_page_log_level(self, tmp_path, monkeypatch):
+    async def test_config_schema_refresh_applies_plugin_page_monitoring(self, tmp_path, monkeypatch):
         container = build_container(tmp_path)
-        calls = []
-
-        def fake_apply_log_level(level, *, debug_mode=False, fallback="info"):
-            calls.append((level, debug_mode, fallback))
-            return level
-
+        set_trace = Mock()
         monkeypatch.setattr(
-            "webui.services.config_service.apply_astrbot_log_level",
-            fake_apply_log_level,
+            "self_learning_EterU.services.monitoring.instrumentation.set_trace_enabled",
+            set_trace,
         )
         container.astrbot_config["Advanced_Settings"] = {
-            "log_level": "debug",
+            "log_level": "trace",
             "debug_mode": False,
         }
 
         schema = await ConfigService(container).get_config_schema()
 
-        assert schema["config"]["log_level"] == "debug"
-        assert container.plugin_config.log_level == "debug"
-        assert calls[-1] == ("debug", False, "info")
+        assert schema["config"]["log_level"] == "trace"
+        assert container.plugin_config.log_level == "trace"
+        set_trace.assert_called_once_with(True)
 
     @pytest.mark.asyncio
     async def test_config_schema_refresh_rebinds_llm_after_plugin_page_provider_change(self, tmp_path):
@@ -814,7 +814,7 @@ class TestConfigServiceUpdate:
                     "relevance_threshold": 0.75,
                 },
                 "Advanced_Settings": {
-                    "log_level": "debug",
+                    "log_level": "trace",
                 },
             }
         )
@@ -823,7 +823,7 @@ class TestConfigServiceUpdate:
         assert "重启后生效" in message
         assert updated["db_type"] == "postgresql"
         assert updated["relevance_threshold"] == 0.75
-        assert updated["log_level"] == "debug"
+        assert updated["log_level"] == "trace"
         assert updated["messages_db_path"].endswith(FileNames.MESSAGES_DB_FILE)
         assert updated["learning_log_path"].endswith(FileNames.LEARNING_LOG_FILE)
         container.llm_adapter.initialize_providers.assert_called_once_with(container.plugin_config)
@@ -834,7 +834,7 @@ class TestConfigServiceUpdate:
         assert container.astrbot_config["Database_Settings"]["db_type"] == "postgresql"
         assert container.astrbot_config["Database_Settings"]["postgresql_schema"] == "bot_space"
         assert container.astrbot_config["Filter_Parameters"]["relevance_threshold"] == 0.75
-        assert container.astrbot_config["Advanced_Settings"]["log_level"] == "debug"
+        assert container.astrbot_config["Advanced_Settings"]["log_level"] == "trace"
 
     @pytest.mark.asyncio
     async def test_update_config_accepts_empty_astrbot_config_source(self, tmp_path):

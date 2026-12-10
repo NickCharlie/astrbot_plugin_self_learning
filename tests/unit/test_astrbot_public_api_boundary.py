@@ -122,9 +122,25 @@ def test_data_root_falls_back_to_star_tools_contract(monkeypatch, tmp_path):
     assert Path(plugin_main._astrbot_data_root()) == tmp_path / "data"
 
 
-def test_data_root_prefers_internal_tool_for_identical_behavior(monkeypatch, tmp_path):
+def test_legacy_default_data_is_copied_to_host_directory(monkeypatch, tmp_path):
     import self_learning_EterU.main as plugin_main
+    from self_learning_EterU import config as plugin_config
 
-    monkeypatch.setattr(plugin_main, "get_astrbot_data_path", lambda: str(tmp_path / "astrbot-data"))
+    monkeypatch.chdir(tmp_path)
+    source = Path(plugin_config.DEFAULT_DATA_DIR)
+    source.mkdir(parents=True)
+    (source / "messages.db").write_bytes(b"legacy data")
+    target = tmp_path / "host" / "data" / "plugin_data" / plugin_config.PLUGIN_NAME
+    target.mkdir(parents=True)
+    monkeypatch.setattr(plugin_config.StarTools, "get_data_dir", lambda name: target)
 
-    assert plugin_main._astrbot_data_root() == str(tmp_path / "astrbot-data")
+    assert plugin_config.resolve_plugin_data_dir(str(source)) == str(target)
+    assert plugin_config.resolve_plugin_data_dir("") == str(target)
+    assert plugin_config.resolve_plugin_data_dir("custom") == str(tmp_path / "custom")
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"legacy data"
+    assert (source / "messages.db").read_bytes() == b"legacy data"
+
+    (target / "messages.db").write_bytes(b"new data")
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"new data"

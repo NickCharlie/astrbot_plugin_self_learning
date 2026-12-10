@@ -5,12 +5,7 @@ Repository 基类 - 提供通用的数据库操作
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete, update, func, or_
 from typing import TypeVar, Generic, Type, List, Optional, Dict, Any, Iterable
-try:
-    from ..utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 
 # 泛型类型变量

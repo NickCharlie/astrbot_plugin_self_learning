@@ -1,5 +1,8 @@
-# AstrBot core provides fastapi and uvicorn (v4.26+ runs on FastAPI itself);
-# they are declared here so the standalone WebUI also works on minimal installs.
+# Required imports for plugin startup and the WebUI.
+aiohttp>=3.11.18
+aiosqlite>=0.20.0
+pydantic>=2.0,<3
+sqlalchemy[asyncio]>=2.0
 fastapi>=0.124.0
 uvicorn>=0.30.0
 itsdangerous>=2.2.0

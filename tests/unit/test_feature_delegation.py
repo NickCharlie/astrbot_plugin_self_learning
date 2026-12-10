@@ -18,7 +18,7 @@ from self_learning_EterU.services.hooks.llm_hook_handler import LLMHookHandler
 from self_learning_EterU.webui.services.metrics_service import MetricsService
 
 
-def _star(name, *, root_dir_name=None, active=True, loaded=True):
+def _star(name, *, root_dir_name=None, active=True, loaded=True, initialized=True):
     return SimpleNamespace(
         name=name,
         display_name=None,
@@ -26,6 +26,7 @@ def _star(name, *, root_dir_name=None, active=True, loaded=True):
         module_path=f"data.plugins.{root_dir_name or name}.main",
         activated=active,
         star_cls=object() if loaded else None,
+        initialized=initialized,
     )
 
 
@@ -85,11 +86,17 @@ def test_feature_delegation_keeps_local_fallback_when_companion_missing_or_disab
     assert delegation.should_delegate_memory() is False
 
     config = PluginConfig()
-    delegation = FeatureDelegation(
-        config,
-        _context(_star("LivingMemory", active=False)),
-    )
-
+    livingmemory = _star("LivingMemory", initialized=False)
+    initializer = SimpleNamespace(is_initialized=False)
+    livingmemory.star_cls = SimpleNamespace(initializer=initializer)
+    delegation = FeatureDelegation(config, _context(livingmemory))
+    assert delegation.should_delegate_memory() is False
+    livingmemory.initialized = True
+    assert delegation.memory_plugin() is livingmemory
+    assert delegation.should_delegate_memory() is False
+    initializer.is_initialized = True
+    assert delegation.should_delegate_memory() is True
+    livingmemory.activated = False
     assert delegation.should_delegate_memory() is False
 
 

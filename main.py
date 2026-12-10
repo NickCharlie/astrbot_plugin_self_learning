@@ -6,29 +6,33 @@ import asyncio
 import time
 import shutil
 import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from typing import Dict, Optional
 from dataclasses import dataclass
 from sys import maxsize
 
+from astrbot.api import AstrBotConfig
+from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 from astrbot.api.event import filter
-import astrbot.api.star as star
-from astrbot.api.star import Context, StarTools
-from astrbot.api import AstrBotConfig
+from astrbot.api.provider import ProviderRequest
+from astrbot.api.star import Context, Star, StarTools
+
 try:  # 公开 API 未提供 AstrBot 数据根（仅 StarTools.get_data_dir 给插件目录），仅作回退与旧目录迁移
     from astrbot.core.utils.astrbot_path import get_astrbot_data_path
 except ImportError:  # 内部路径变动时由 StarTools 推导数据根，不阻断插件加载
     get_astrbot_data_path = None
 
-try:
-    from .utils.logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
-
-from .config import DEFAULT_DATA_DIR, PluginConfig, normalize_identifier_list, split_learning_blacklist
+from .config import (
+    DEFAULT_DATA_DIR,
+    PLUGIN_NAME,
+    PluginConfig,
+    normalize_identifier_list,
+    resolve_plugin_data_dir,
+    split_learning_blacklist,
+    uses_default_data_dir,
+)
 from .core.plugin_lifecycle import PluginLifecycle
 from .affection_query import add_guidance as add_affection_guidance, query as query_affection_snapshot
 from .services.hooks.perf_tracker import PerfTracker
@@ -56,23 +60,29 @@ def _safe(value: object) -> str:
         return s.encode("gbk", errors="replace").decode("gbk")
 
 
-def _migrate_legacy_data_dir(astrbot_data_path: str, plugin_data_dir: str) -> None:
-    """Copy legacy self_learning_data into plugin_data when the new dir is empty."""
+def _migrate_legacy_data_dir(plugin_data_dir: str) -> None:
+    """Copy the previous default storage into the host directory if empty."""
+    target = Path(plugin_data_dir)
+    astrbot_data_path = target.parent.parent
     legacy_candidates = [
-        os.path.join(astrbot_data_path, "self_learning_data"),
-        os.path.abspath(os.path.join(".", "data", "self_learning_data")),
+        Path(DEFAULT_DATA_DIR).resolve(),
+        astrbot_data_path / "self_learning_data",
+        Path("data", "self_learning_data").resolve(),
     ]
-    target = os.path.abspath(plugin_data_dir)
-    if os.path.isdir(target) and os.listdir(target):
-        return
 
-    for legacy_dir in legacy_candidates:
-        legacy = os.path.abspath(legacy_dir)
-        if legacy == target or not os.path.isdir(legacy):
-            continue
+    for legacy in legacy_candidates:
         try:
-            os.makedirs(target, exist_ok=True)
-            shutil.copytree(legacy, target, dirs_exist_ok=True)
+            if target.exists() and any(target.iterdir()):
+                return
+            if legacy == target.resolve() or not legacy.is_dir() or not any(legacy.iterdir()):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=target.parent) as temporary_dir:
+                staged = Path(temporary_dir) / "data"
+                shutil.copytree(legacy, staged)
+                if target.exists():
+                    target.rmdir()
+                staged.rename(target)
             logger.info(f"已迁移旧版自学习数据目录: {legacy} -> {target}")
             return
         except Exception as exc:
@@ -112,18 +122,14 @@ def _astrbot_data_root() -> Optional[str]:
 
 def _default_plugin_data_dir(astrbot_data_path: str) -> str:
     try:
-        data_dir = StarTools.get_data_dir()
-        if isinstance(data_dir, Path):
-            return os.fspath(data_dir)
-        if data_dir:
-            return os.fspath(data_dir)
+        return resolve_plugin_data_dir(None)
     except Exception as exc:
         logger.warning(f"StarTools.get_data_dir() 不可用，回退到 AstrBot 数据目录: {exc}")
 
     return os.path.join(
         astrbot_data_path,
         "plugin_data",
-        "astrbot_plugin_self_learning",
+        PLUGIN_NAME,
     )
 
 
@@ -138,7 +144,7 @@ class LearningStats:
     last_persona_update: Optional[str] = None
 
 
-class SelfLearningPlugin(star.Star):
+class SelfLearningPlugin(Star):
     """AstrBot 自学习插件 - 智能学习用户对话风格并优化人格设置"""
 
     def __init__(self, context: Context, config: AstrBotConfig = None) -> None:
@@ -174,15 +180,13 @@ class SelfLearningPlugin(star.Star):
             storage_settings = self.config.get('Storage_Settings', {}) if self.config else {}
             user_data_dir = storage_settings.get('data_dir')
 
-            if user_data_dir:
+            if not uses_default_data_dir(user_data_dir):
                 logger.info(f"使用用户自定义数据路径 (从Storage_Settings.data_dir): {user_data_dir}")
-                plugin_data_dir = user_data_dir
-                if not os.path.isabs(plugin_data_dir):
-                    plugin_data_dir = os.path.abspath(plugin_data_dir)
+                plugin_data_dir = resolve_plugin_data_dir(user_data_dir)
             else:
                 plugin_data_dir = _default_plugin_data_dir(astrbot_data_path)
                 logger.info(f"使用默认数据路径: {plugin_data_dir}")
-                _migrate_legacy_data_dir(astrbot_data_path, plugin_data_dir)
+                _migrate_legacy_data_dir(plugin_data_dir)
 
             logger.info(f"最终插件数据目录: {plugin_data_dir}")
             config_file = os.path.join(plugin_data_dir, FileNames.CONFIG_FILE)
@@ -265,7 +269,7 @@ class SelfLearningPlugin(star.Star):
 
             logger.info(
                 "官方插件页面 API 已注册: "
-                f"{plugin_page_hash_url('astrbot_plugin_self_learning', 'dashboard')}"
+                f"{plugin_page_hash_url(PLUGIN_NAME, 'dashboard')}"
             )
         except Exception as exc:
             self.page_api = None
@@ -303,6 +307,12 @@ class SelfLearningPlugin(star.Star):
     async def initialize(self):
         """AstrBot 在完成 handler 绑定后调用此方法"""
         await self._lifecycle.on_load()
+        provide = getattr(getattr(self.context, "service", None), "provide", None)
+        if callable(provide):
+            from .service_protocol import LearningContextService
+            from .services.learning.context_service import LearningContextServiceImpl
+
+            provide((LearningContextService, LearningContextServiceImpl(self)))
 
     async def terminate(self):
         """插件卸载时的清理工作"""
@@ -535,7 +545,7 @@ class SelfLearningPlugin(star.Star):
 
     @filter.on_llm_request()
     @monitored
-    async def inject_diversity_to_llm_request(self, event: AstrMessageEvent, req=None):
+    async def inject_diversity_to_llm_request(self, event: AstrMessageEvent, req: ProviderRequest):
         """LLM Hook — inject diversity, social context, V2, jargon into request."""
         reset_trace_context()
         # Keep the general hook switch unchanged. This only advertises the

@@ -302,11 +302,4 @@ LivingMemory 和 Group Chat Plus 不接管本插件的学习链路。
 
 ## 11. 关键日志
 
-日志等级由 `Advanced_Settings.log_level` 控制:
-
-- `error`: 只输出错误。
-- `warning`: 输出警告和错误。
-- `info`: 输出主要学习事件。
-- `debug`: 输出详细链路、注入耗时、候选过滤和上下文状态。
-
-WebUI 设置页可更新日志等级，`ConfigService.update_config()` 会调用 `apply_astrbot_log_level()` 立即生效。
+在 AstrBot 日志面板设置本插件的日志等级。`INFO` 显示主要学习事件，`DEBUG` 还会显示注入耗时、候选过滤和上下文状态。插件设置中的「函数调用追踪」开启后，`DEBUG` 也会显示函数进入、退出和耗时。

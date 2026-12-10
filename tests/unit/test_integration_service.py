@@ -1,10 +1,11 @@
 import asyncio
 import sys
-import time
-import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 PARENT = PACKAGE_ROOT.parent
@@ -30,24 +31,6 @@ def _star(name, plugin, *, root_dir_name=None):
         module_path=f"data.plugins.{root_dir_name or name}.main",
         star_cls=plugin,
     )
-
-
-class _FakeResponse:
-    def __init__(self, status=200):
-        self.status = status
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        return False
-
-    def getcode(self):
-        return self.status
-
-
-def _http_error(code):
-    return urllib.error.HTTPError("http://127.0.0.1:1451/panel", code, "x", None, None)
 
 
 def _dashboards_by_id(payload):
@@ -105,9 +88,7 @@ async def test_integration_service_reports_companion_dashboards_and_dev_apis():
 
     _clear_probe_cache()
     with patch.object(
-        integration_service_module.urllib.request,
-        "urlopen",
-        lambda request, timeout=None: _FakeResponse(200),
+        integration_service_module, "_request_panel_status", AsyncMock(return_value=True)
     ):
         payload = await IntegrationService(container).get_status()
     _clear_probe_cache()
@@ -174,70 +155,40 @@ async def test_integration_service_reports_high_cost_v2_warning():
     assert "token" in payload["warnings"][0]
 
 
-async def test_probe_panel_reachable_caches_result():
+async def test_panel_probe_caches_http_results_and_accepts_auth_required():
     _clear_probe_cache()
-    calls = []
+    request_paths = []
 
-    def fake_urlopen(request, timeout=None):
-        calls.append(str(request))
-        return _FakeResponse(200)
+    async def panel_status(request):
+        request_paths.append(request.path)
+        return web.Response(status=int(request.match_info["status"]))
 
-    with patch.object(integration_service_module.urllib.request, "urlopen", fake_urlopen):
-        assert await _probe_panel_reachable("http://127.0.0.1:1451/panel") is True
-        assert await _probe_panel_reachable("http://127.0.0.1:1451/panel") is True
-    assert len(calls) == 1
-    _clear_probe_cache()
-
-
-async def test_probe_panel_reachable_returns_false_when_unreachable():
-    _clear_probe_cache()
-
-    def fake_urlopen(request, timeout=None):
-        raise OSError("connection refused")
-
-    with patch.object(integration_service_module.urllib.request, "urlopen", fake_urlopen):
-        assert await _probe_panel_reachable("http://127.0.0.1:1451/panel") is False
-    _clear_probe_cache()
-
-
-async def test_probe_panel_reachable_treats_auth_required_as_reachable():
-    _clear_probe_cache()
-
-    def fake_urlopen(request, timeout=None):
-        raise _http_error(401)
-
-    with patch.object(integration_service_module.urllib.request, "urlopen", fake_urlopen):
-        assert await _probe_panel_reachable("http://127.0.0.1:1451/panel") is True
-    _clear_probe_cache()
-
-
-async def test_probe_panel_reachable_treats_5xx_as_down():
-    _clear_probe_cache()
-    with patch.object(
-        integration_service_module.urllib.request,
-        "urlopen",
-        lambda request, timeout=None: _FakeResponse(503),
-    ):
-        assert await _probe_panel_reachable("http://127.0.0.1:1451/panel") is False
+    app = web.Application()
+    app.router.add_get("/{status}", panel_status)
+    async with TestServer(app) as server:
+        login = str(server.make_url("/401"))
+        assert await _probe_panel_reachable(login) is True
+        assert await _probe_panel_reachable(login) is True
+        assert await _probe_panel_reachable(str(server.make_url("/503"))) is False
+        assert request_paths == ["/401", "/503"]
     _clear_probe_cache()
 
 
 async def test_probe_panel_reachable_coalesces_concurrent_probes():
     _clear_probe_cache()
-    calls = []
+    async def request_status(url):
+        await asyncio.sleep(0)
+        return True
 
-    def slow_urlopen(request, timeout=None):
-        time.sleep(0.05)
-        calls.append(str(request))
-        return _FakeResponse(200)
-
-    with patch.object(integration_service_module.urllib.request, "urlopen", slow_urlopen):
+    with patch.object(
+        integration_service_module, "_request_panel_status", AsyncMock(side_effect=request_status)
+    ) as request_status_mock:
         results = await asyncio.gather(*[
             _probe_panel_reachable("http://127.0.0.1:1451/panel")
             for _ in range(5)
         ])
     assert results == [True] * 5
-    assert len(calls) == 1
+    request_status_mock.assert_awaited_once()
     _clear_probe_cache()
 
 
@@ -274,9 +225,7 @@ async def test_group_chat_plus_reports_ok_when_panel_reachable():
     ))
 
     with patch.object(
-        integration_service_module.urllib.request,
-        "urlopen",
-        lambda request, timeout=None: _FakeResponse(200),
+        integration_service_module, "_request_panel_status", AsyncMock(return_value=True)
     ):
         payload = await IntegrationService(container).get_status()
     _clear_probe_cache()
@@ -297,10 +246,9 @@ async def test_group_chat_plus_reports_offline_when_panel_unreachable():
         web_panel_port=8787,
     ))
 
-    def fake_urlopen(request, timeout=None):
-        raise OSError("connection refused")
-
-    with patch.object(integration_service_module.urllib.request, "urlopen", fake_urlopen):
+    with patch.object(
+        integration_service_module, "_request_panel_status", AsyncMock(return_value=False)
+    ):
         payload = await IntegrationService(container).get_status()
     _clear_probe_cache()
 

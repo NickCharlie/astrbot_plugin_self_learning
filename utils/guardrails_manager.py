@@ -6,12 +6,7 @@ from typing import Dict, List, Optional, Any, Type
 import json
 import re
 from pydantic import BaseModel, Field, field_validator
-try:
-    from .logging_utils import get_astrbot_logger
-except ImportError:  # 以顶层包（utils.*）导入时退回绝对路径
-    from utils.logging_utils import get_astrbot_logger
-
-logger = get_astrbot_logger()
+from astrbot.api import logger
 
 from .json_utils import remove_thinking_content
 
