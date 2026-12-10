@@ -17,7 +17,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-PACKAGE_NAME = "self_learning_EterU"
+PACKAGE_NAME = "astrbot_plugin_self_learning"
 
 
 def _load_with_absolute_models_blocked(module_name: str):

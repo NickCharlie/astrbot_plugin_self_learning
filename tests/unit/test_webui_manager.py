@@ -10,7 +10,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui.manager import WebUIManager
+from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
 
 def _manager() -> WebUIManager:

@@ -16,7 +16,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui.services.graph_service import GraphService  # noqa: E402
+from astrbot_plugin_self_learning.webui.services.graph_service import GraphService  # noqa: E402
 
 
 class _GraphStore:

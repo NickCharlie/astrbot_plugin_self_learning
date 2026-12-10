@@ -9,8 +9,8 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui.middleware import local_guard
-from self_learning_EterU.webui.middleware.local_guard import (
+from astrbot_plugin_self_learning.webui.middleware import local_guard
+from astrbot_plugin_self_learning.webui.middleware.local_guard import (
     LocalAccessGuardMiddleware,
     _is_loopback_ip,
     _origin_matches_host,
@@ -208,8 +208,8 @@ def test_hub_api_rejects_remote_caller_without_api_auth():
     from types import SimpleNamespace
     from unittest.mock import patch as mock_patch
 
-    from self_learning_EterU.webui.middleware import hub_aspects
-    from self_learning_EterU.webui.middleware.hub_aspects import require_hub_api_key
+    from astrbot_plugin_self_learning.webui.middleware import hub_aspects
+    from astrbot_plugin_self_learning.webui.middleware.hub_aspects import require_hub_api_key
 
     @require_hub_api_key
     async def handler():

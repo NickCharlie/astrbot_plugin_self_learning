@@ -3,10 +3,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from self_learning_EterU.services.core_learning.v2_learning_integration import (
+from astrbot_plugin_self_learning.services.core_learning.v2_learning_integration import (
     V2LearningIntegration,
 )
-from self_learning_EterU.services.learning.jargon_learning import JargonLearningModule
+from astrbot_plugin_self_learning.services.learning.jargon_learning import JargonLearningModule
 
 
 @pytest.mark.unit
@@ -157,7 +157,7 @@ async def test_v2_jargon_batch_only_excludes_confirmed_terms():
     integration._social_analyzer = None
     integration._ingestion_buffer = {}
 
-    from self_learning_EterU.services.quality import TieredLearningTrigger
+    from astrbot_plugin_self_learning.services.quality import TieredLearningTrigger
 
     integration._trigger = TieredLearningTrigger()
     integration._register_trigger_operations()

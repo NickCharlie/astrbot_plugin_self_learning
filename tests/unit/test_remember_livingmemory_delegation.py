@@ -12,7 +12,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.learning.remember_service import (  # noqa: E402
+from astrbot_plugin_self_learning.services.learning.remember_service import (  # noqa: E402
     RememberService,
 )
 

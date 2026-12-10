@@ -15,7 +15,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.state.emotion_learning_gate import EmotionLearningGate
+from astrbot_plugin_self_learning.services.state.emotion_learning_gate import EmotionLearningGate
 
 
 class _FakeResult:
@@ -176,7 +176,7 @@ def test_gate_database_failure_fails_open_to_neutral():
 
 
 def test_gate_reuses_affection_manager_rule_analysis():
-    from self_learning_EterU.services.state.affection_manager import InteractionType
+    from astrbot_plugin_self_learning.services.state.affection_manager import InteractionType
 
     db = _FakeDb([_FakeSession([]), _FakeSession([]), _FakeSession([]), _FakeSession([])])
 

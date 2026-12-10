@@ -4,8 +4,8 @@ import builtins
 
 import pytest
 
-from self_learning_EterU.services.jargon import jargon_statistical_filter as jf_module
-from self_learning_EterU.services.jargon.jargon_statistical_filter import (
+from astrbot_plugin_self_learning.services.jargon import jargon_statistical_filter as jf_module
+from astrbot_plugin_self_learning.services.jargon.jargon_statistical_filter import (
     JargonStatisticalFilter,
 )
 

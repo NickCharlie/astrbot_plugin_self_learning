@@ -17,10 +17,10 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.core_learning.progressive_learning import (
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import (
     ProgressiveLearningService,
 )
-from self_learning_EterU.services.integration.maibot_adapters import MaiBotQualityMonitor
+from astrbot_plugin_self_learning.services.integration.maibot_adapters import MaiBotQualityMonitor
 
 
 def _monitor(context=None) -> MaiBotQualityMonitor:

@@ -12,8 +12,8 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui.services import integration_service as integration_service_module
-from self_learning_EterU.webui.services.integration_service import (
+from astrbot_plugin_self_learning.webui.services import integration_service as integration_service_module
+from astrbot_plugin_self_learning.webui.services.integration_service import (
     IntegrationService,
     _probe_panel_reachable,
 )
@@ -341,7 +341,7 @@ def _force_legacy_hash_url():
         return f"#/plugin-page/{plugin_name}/{page_name}"
 
     return patch(
-        "self_learning_EterU.utils.framework_compat.plugin_page_hash_url",
+        "astrbot_plugin_self_learning.utils.framework_compat.plugin_page_hash_url",
         _legacy,
     )
 
@@ -434,7 +434,7 @@ async def test_livingmemory_official_page_uses_plugin_view_route_on_4_29(tmp_pat
     )
 
     with patch(
-        "self_learning_EterU.utils.framework_compat.plugin_page_hash_prefix",
+        "astrbot_plugin_self_learning.utils.framework_compat.plugin_page_hash_prefix",
         return_value="#/plugin-view",
     ):
         payload = await IntegrationService(container).get_status()
@@ -447,13 +447,13 @@ async def test_livingmemory_official_page_uses_plugin_view_route_on_4_29(tmp_pat
 
 def test_discover_plugin_pages_merges_roots_and_gates_by_version(tmp_path):
     # AstrBot v4.29 plugin_page_service.PLUGIN_PAGE_ROOT_DIR_NAMES = ("views", "pages")
-    from self_learning_EterU.webui.services.integration_service import (
+    from astrbot_plugin_self_learning.webui.services.integration_service import (
         _discover_plugin_pages,
     )
 
     def _patch_dir_names(names):
         return patch(
-            "self_learning_EterU.utils.framework_compat.plugin_view_dir_names",
+            "astrbot_plugin_self_learning.utils.framework_compat.plugin_view_dir_names",
             return_value=names,
         )
 
@@ -598,7 +598,7 @@ async def test_integration_dashboard_attributes_delegation_to_livinghello_only()
 
 def test_embed_route_removed_from_integrations_blueprint():
     """issue #271：iframe 嵌入壳端点必须整体移除，只保留状态标识。"""
-    from self_learning_EterU.webui.blueprints.integrations import integrations_bp
+    from astrbot_plugin_self_learning.webui.blueprints.integrations import integrations_bp
 
     rules = [rule for rule, *_ in integrations_bp.registry._routes]
     assert all("embed" not in rule for rule in rules)

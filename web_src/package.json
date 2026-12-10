@@ -1,6 +1,6 @@
 {
   "name": "astrbot-self-learning-dashboard",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "Solid.js source for the self-learning plugin dashboard",
   "type": "module",
   "scripts": {

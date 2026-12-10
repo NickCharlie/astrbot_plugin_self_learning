@@ -22,7 +22,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.state.affection_manager import (
+from astrbot_plugin_self_learning.services.state.affection_manager import (
     AffectionManager,
     BotMood,
     MoodType,

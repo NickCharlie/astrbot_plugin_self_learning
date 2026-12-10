@@ -10,13 +10,13 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.integration.knowledge_graph_manager import (
+from astrbot_plugin_self_learning.services.integration.knowledge_graph_manager import (
     KnowledgeGraphManager,
 )
-from self_learning_EterU.services.state.enhanced_memory_graph_manager import (
+from astrbot_plugin_self_learning.services.state.enhanced_memory_graph_manager import (
     EnhancedMemoryGraphManager,
 )
-from self_learning_EterU.webui.services.graph_service import GraphService
+from astrbot_plugin_self_learning.webui.services.graph_service import GraphService
 
 
 @pytest.mark.asyncio

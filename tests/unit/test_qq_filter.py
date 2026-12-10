@@ -10,7 +10,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.core.factory import QQFilter
+from astrbot_plugin_self_learning.core.factory import QQFilter
 
 
 @pytest.mark.unit

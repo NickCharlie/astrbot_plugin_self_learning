@@ -2,7 +2,7 @@
 
 import pytest
 
-from self_learning_EterU.utils.reply_locale import ReplyTranslator, render
+from astrbot_plugin_self_learning.utils.reply_locale import ReplyTranslator, render
 
 
 def test_render_switches_language_and_keeps_numbers():

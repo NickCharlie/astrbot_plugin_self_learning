@@ -654,7 +654,7 @@ class TestConfigServiceSchema:
         container = build_container(tmp_path)
         set_trace = Mock()
         monkeypatch.setattr(
-            "self_learning_EterU.services.monitoring.instrumentation.set_trace_enabled",
+            "astrbot_plugin_self_learning.services.monitoring.instrumentation.set_trace_enabled",
             set_trace,
         )
         container.astrbot_config["Advanced_Settings"] = {

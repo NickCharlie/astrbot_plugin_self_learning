@@ -10,12 +10,12 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.config import PluginConfig
-from self_learning_EterU.core.feature_delegation import FeatureDelegation
-from self_learning_EterU.core.factory import ServiceFactory
-from self_learning_EterU.services.hooks import llm_hook_handler as llm_hook_module
-from self_learning_EterU.services.hooks.llm_hook_handler import LLMHookHandler
-from self_learning_EterU.webui.services.metrics_service import MetricsService
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.core.feature_delegation import FeatureDelegation
+from astrbot_plugin_self_learning.core.factory import ServiceFactory
+from astrbot_plugin_self_learning.services.hooks import llm_hook_handler as llm_hook_module
+from astrbot_plugin_self_learning.services.hooks.llm_hook_handler import LLMHookHandler
+from astrbot_plugin_self_learning.webui.services.metrics_service import MetricsService
 
 
 def _star(name, *, root_dir_name=None, active=True, loaded=True, initialized=True):

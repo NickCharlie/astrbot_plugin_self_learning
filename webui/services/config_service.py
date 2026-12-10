@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import inspect
 import json
 import os
+import sys
 from collections.abc import MutableMapping
 from functools import lru_cache
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Dict, List, Optional, Tuple
 import aiohttp
 from astrbot.api import logger
@@ -22,10 +25,10 @@ from .auth_service import (
 )
 
 try:
-    from ...config import get_config_cost_warnings, resolve_plugin_data_dir
+    from ...config import PLUGIN_NAME, get_config_cost_warnings, resolve_plugin_data_dir
     from ...statics.messages import FileNames
 except ImportError:
-    from config import get_config_cost_warnings, resolve_plugin_data_dir
+    from config import PLUGIN_NAME, get_config_cost_warnings, resolve_plugin_data_dir
     from statics.messages import FileNames
 
 
@@ -581,20 +584,40 @@ class ConfigService:
                 logger.warning(f"清空 AstrBot 插件页 WebUI 初始密码失败: {e}", exc_info=True)
 
     def _apply_monitoring_settings(self) -> None:
-        try:
-            from ...services.monitoring.instrumentation import set_debug_mode, set_trace_enabled
-        except ImportError:
-            try:
-                from self_learning_EterU.services.monitoring.instrumentation import (
-                    set_debug_mode,
-                    set_trace_enabled,
-                )
-            except ImportError as exc:
-                logger.warning("同步函数级监控配置失败: %s", exc)
-                return
+        # 必须在调用点导入：测试替换的是 instrumentation 模块里的开关函数。
+        instrumentation = self._resolve_instrumentation()
+        if instrumentation is None:
+            logger.warning("同步函数级监控配置失败：找不到 instrumentation 模块")
+            return
 
-        set_debug_mode(self.plugin_config.debug_mode)
-        set_trace_enabled(self.plugin_config.log_level == "trace")
+        instrumentation.set_debug_mode(self.plugin_config.debug_mode)
+        instrumentation.set_trace_enabled(self.plugin_config.log_level == "trace")
+
+    @staticmethod
+    def _resolve_instrumentation() -> Optional[ModuleType]:
+        """Return the instrumentation module that is actually serving this plugin.
+
+        AstrBot 以 ``data.plugins.<name>`` 加载插件，pytest 按仓库顶层包导入，
+        两种布局的包根不同。优先复用 ``sys.modules`` 里已加载的那一份，保证改的
+        就是 main.py 正在用的全局开关；都没加载时再按当前包前缀与插件目录名导入。
+        """
+        suffix = "services.monitoring.instrumentation"
+        for module_name, module in list(sys.modules.items()):
+            if module_name.endswith(suffix) and PLUGIN_NAME in module_name:
+                return module
+
+        parts = (__package__ or "").split(".")
+        candidates = [
+            ".".join([*parts[:depth], "services", "monitoring", "instrumentation"])
+            for depth in range(len(parts), 0, -1)
+        ]
+        candidates.append(f"{PLUGIN_NAME}.services.monitoring.instrumentation")
+        for module_name in dict.fromkeys(candidates):
+            try:
+                return importlib.import_module(module_name)
+            except ImportError:
+                continue
+        return None
 
     @staticmethod
     def _field_group_index(schema_definition: Dict[str, Any]) -> Dict[str, str]:

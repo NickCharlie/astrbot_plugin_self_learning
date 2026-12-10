@@ -43,6 +43,7 @@ from .services.learning.sample_filter import (
     should_ignore_learning_sample,
 )
 from .statics.messages import StatusMessages, FileNames
+from .utils.framework_compat import compatibility_notes, supports_plugin_services
 
 
 def _safe(value: object) -> str:
@@ -306,13 +307,38 @@ class SelfLearningPlugin(Star):
 
     async def initialize(self):
         """AstrBot 在完成 handler 绑定后调用此方法"""
+        self._log_compatibility_notes()
         await self._lifecycle.on_load()
-        provide = getattr(getattr(self.context, "service", None), "provide", None)
-        if callable(provide):
+        self._register_learning_context_service()
+
+    def _log_compatibility_notes(self) -> None:
+        """Report capabilities that degrade on this AstrBot release.
+
+        Everything still loads; these notes exist so a user on an older build
+        can tell why a newer feature is missing instead of filing a bug.
+        """
+        for note in compatibility_notes(self.context):
+            logger.info(f"[兼容性] {note}")
+
+    def _register_learning_context_service(self) -> None:
+        """Publish the learning-context service on AstrBot 4.30.4+.
+
+        The whole registration is gated on the live ``Context.service`` API:
+        older releases have neither it nor ``@service_contract``, and importing
+        ``service_protocol`` there would fail. Registering is optional, so any
+        failure only downgrades neighbouring plugins to the Hub HTTP route.
+        """
+        if not supports_plugin_services(self.context):
+            return
+        try:
             from .service_protocol import LearningContextService
             from .services.learning.context_service import LearningContextServiceImpl
 
-            provide((LearningContextService, LearningContextServiceImpl(self)))
+            self.context.service.provide(
+                (LearningContextService, LearningContextServiceImpl(self))
+            )
+        except Exception as exc:
+            logger.warning(f"注册 learning-context 插件服务失败，已跳过: {exc}")
 
     async def terminate(self):
         """插件卸载时的清理工作"""

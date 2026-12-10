@@ -12,7 +12,7 @@
 python -m pip install -r requirements-test.txt
 ```
 
-`requirements.txt` 声明启动和 WebUI 所需的依赖。AstrBot 4.30.4 在导入插件前检查并安装缺少的依赖。手动安装入口提供可选功能所需的依赖，列表在以下位置。
+`requirements.txt` 声明启动和 WebUI 所需的依赖。AstrBot 4.25 起在导入插件前检查并安装缺少的依赖。手动安装入口提供可选功能所需的依赖，列表在以下位置。
 
 ```text
 webui/blueprints/config.py
@@ -237,9 +237,12 @@ python -m pytest tests/integration/test_webui_static_assets.py
 | `views/` 目录发现 | 4.29 | `plugin_view_dir_names()` | 只认 `pages/` |
 | `Context.get_locale(umo)` | 4.30 | `supports_plugin_locale()` | 命令回复固定中文 |
 | 页面标题读 `views.*` i18n | 4.30 | `resolves_page_title_i18n()` | 仍提供 `pages.*` 键 |
-| 插件间学习上下文服务 | 4.30.4 | `context.service.provide` | 可通过现有 Hub HTTP 接口读取上下文 |
+| 插件间学习上下文服务 | 4.30.4 | `supports_plugin_services()` | 不注册服务，调用方改用 Hub HTTP 接口 |
+| 嵌入/重排序模型选择器 | 4.30.4 | `supports_provider_selector()` | 面板忽略未知 `_special`，退化为填写 provider ID 的文本框 |
 
 新增框架能力时按同样方式处理：优先探测真实 API（`hasattr` / `iscoroutinefunction`），再决定行为，不要把版本号比较散落到各处。
+
+启动时 `compatibility_notes()` 会把降级项逐条写进日志（前缀 `[兼容性]`），用户装到旧版 AstrBot 上能直接看到少了什么，而不是遇到问题才发现。新增需要 4.30.4+ 的能力时，记得往这个函数里补一条说明。
 
 ## 常见开发坑
 

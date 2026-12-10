@@ -12,18 +12,18 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.analysis.expression_pattern_learner import (
+from astrbot_plugin_self_learning.services.analysis.expression_pattern_learner import (
     ExpressionPatternLearner,
 )
-from self_learning_EterU.services.learning.dialog_pair_verifier import (
+from astrbot_plugin_self_learning.services.learning.dialog_pair_verifier import (
     MAX_VERIFY_PAIRS,
     DialogPairVerifier,
 )
-from self_learning_EterU.services.learning.expression_learning import (
+from astrbot_plugin_self_learning.services.learning.expression_learning import (
     ExpressionLearningModule,
 )
-from self_learning_EterU.models.orm.expression import ExpressionPattern
-from self_learning_EterU.models.orm.learning import StyleLearningReview
+from astrbot_plugin_self_learning.models.orm.expression import ExpressionPattern
+from astrbot_plugin_self_learning.models.orm.learning import StyleLearningReview
 
 
 class _FakeAdapter:

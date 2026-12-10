@@ -15,11 +15,11 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.config import PluginConfig  # noqa: E402
-from self_learning_EterU.services.core_learning.message_collector import (  # noqa: E402
+from astrbot_plugin_self_learning.config import PluginConfig  # noqa: E402
+from astrbot_plugin_self_learning.services.core_learning.message_collector import (  # noqa: E402
     MessageCollectorService,
 )
-from self_learning_EterU.services.learning.sample_filter import (  # noqa: E402
+from astrbot_plugin_self_learning.services.learning.sample_filter import (  # noqa: E402
     configure_learning_ignore_patterns,
     matches_learning_ignore_pattern,
     should_ignore_learning_sample,

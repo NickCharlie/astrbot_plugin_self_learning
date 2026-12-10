@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from self_learning_EterU.services.commands.command_filter import CommandFilter
-from self_learning_EterU.services.commands.handlers import PluginCommandHandlers
-from self_learning_EterU.services.hooks.llm_hook_handler import LLMHookHandler
-from self_learning_EterU.services.integration import lightrag_knowledge_manager as lkm
+from astrbot_plugin_self_learning.services.commands.command_filter import CommandFilter
+from astrbot_plugin_self_learning.services.commands.handlers import PluginCommandHandlers
+from astrbot_plugin_self_learning.services.hooks.llm_hook_handler import LLMHookHandler
+from astrbot_plugin_self_learning.services.integration import lightrag_knowledge_manager as lkm
 
 
 # ---------------------------------------------------------------------------

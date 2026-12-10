@@ -491,10 +491,9 @@ class PluginConfig(BaseModel):
     def create_from_config(cls, config: dict, data_dir: Optional[str] = None) -> 'PluginConfig':
         """从AstrBot配置创建插件配置"""
 
-        # 确保 data_dir 不为空
+        # 空值走 StarTools 分配的插件目录，避免回落到相对当前工作目录的默认路径。
         if not data_dir:
-            data_dir = DEFAULT_DATA_DIR
-            logger.warning(f"data_dir 为空，使用默认值: {data_dir}")
+            data_dir = resolve_plugin_data_dir(None)
 
         # 从配置中提取各个配置组
         # 根据 _conf_schema.json 的结构，配置项是直接在顶层，而不是嵌套在 'self_learning_settings' 下

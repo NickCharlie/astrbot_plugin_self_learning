@@ -14,7 +14,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui import frontend_builder
+from astrbot_plugin_self_learning.webui import frontend_builder
 
 
 # ---------- dashboard_artifact_exists ----------

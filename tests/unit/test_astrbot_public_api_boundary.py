@@ -20,7 +20,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-SKIP_DIRS = {"tests", "self_learning_EterU", "__pycache__", ".git", "node_modules", "web_src", "htmlcov"}
+SKIP_DIRS = {"tests", "astrbot_plugin_self_learning", "__pycache__", ".git", "node_modules", "web_src", "htmlcov"}
 
 # 截至 AstrBot v4.29，astrbot.api 未导出、只能引用内部路径的符号
 INTERNAL_ONLY_ALLOWLIST = {
@@ -113,7 +113,7 @@ def test_public_facade_reexports_identical_classes():
 
 def test_data_root_falls_back_to_star_tools_contract(monkeypatch, tmp_path):
     """内部 get_astrbot_data_path 不可用时，由公开 StarTools 契约推导数据根。"""
-    import self_learning_EterU.main as plugin_main
+    import astrbot_plugin_self_learning.main as plugin_main
 
     plugin_dir = tmp_path / "data" / "plugin_data" / "astrbot_plugin_self_learning"
     monkeypatch.setattr(plugin_main, "get_astrbot_data_path", None)
@@ -123,8 +123,8 @@ def test_data_root_falls_back_to_star_tools_contract(monkeypatch, tmp_path):
 
 
 def test_legacy_default_data_is_copied_to_host_directory(monkeypatch, tmp_path):
-    import self_learning_EterU.main as plugin_main
-    from self_learning_EterU import config as plugin_config
+    import astrbot_plugin_self_learning.main as plugin_main
+    from astrbot_plugin_self_learning import config as plugin_config
 
     monkeypatch.chdir(tmp_path)
     source = Path(plugin_config.DEFAULT_DATA_DIR)

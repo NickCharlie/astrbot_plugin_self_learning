@@ -22,7 +22,7 @@ if str(PARENT) not in sys.path:
 
 import pytest  # noqa: E402
 
-from self_learning_EterU.core.plugin_lifecycle import (  # noqa: E402
+from astrbot_plugin_self_learning.core.plugin_lifecycle import (  # noqa: E402
     PluginLifecycle,
 )
 
@@ -59,8 +59,8 @@ def test_distribute_group_id_mapping_reaches_persona_updater():
 
 def _build_light_persona_updater(monkeypatch):
     """绕开重单例构造 PersonaUpdater，只保留映射相关行为。"""
-    import self_learning_EterU.core.framework_llm_adapter as adapter_module
-    import self_learning_EterU.services.persona.persona_updater as pu_module
+    import astrbot_plugin_self_learning.core.framework_llm_adapter as adapter_module
+    import astrbot_plugin_self_learning.services.persona.persona_updater as pu_module
 
     monkeypatch.setattr(
         pu_module, "PersonaManagerUpdater",
@@ -105,7 +105,7 @@ def test_persona_updater_declares_mapping_and_resolves_umo(monkeypatch):
 
 async def _run_update_persona_with_style(monkeypatch, updater, umo_bindings):
     """跑通 update_persona_with_style，返回 trigger_learning_for_group 的调用参数。"""
-    import self_learning_EterU.services.persona.persona_updater as pu_module
+    import astrbot_plugin_self_learning.services.persona.persona_updater as pu_module
 
     async def fake_resolve_target_persona(persona_manager, config, umo,
                                           *, require_existing=False, log=None):
@@ -225,9 +225,9 @@ def test_bootstrap_passes_mapping_to_distribution(monkeypatch):
     只直接调用 ``_distribute_group_id_mapping`` 无法发现 bootstrap 漏调用或
     传错映射；这里用 spy 在分发处中断 bootstrap，其余服务用占位工厂隔离。
     """
-    from self_learning_EterU.core import plugin_lifecycle as lifecycle_module
-    from self_learning_EterU.exceptions import SelfLearningError
-    from self_learning_EterU.services import jargon as jargon_module
+    from astrbot_plugin_self_learning.core import plugin_lifecycle as lifecycle_module
+    from astrbot_plugin_self_learning.exceptions import SelfLearningError
+    from astrbot_plugin_self_learning.services import jargon as jargon_module
 
     recorded = []
 

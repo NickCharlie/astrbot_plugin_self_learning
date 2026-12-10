@@ -16,11 +16,11 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.config import _normalize_affection_scope
-from self_learning_EterU.services.database.sqlalchemy_database_manager import (
+from astrbot_plugin_self_learning.config import _normalize_affection_scope
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import (
     SQLAlchemyDatabaseManager,
 )
-from self_learning_EterU.services.state.emotion_learning_gate import EmotionLearningGate
+from astrbot_plugin_self_learning.services.state.emotion_learning_gate import EmotionLearningGate
 
 
 def _make_manager(scope):

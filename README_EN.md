@@ -14,7 +14,7 @@
 
 <br>
 
-[![Version](https://img.shields.io/badge/version-5.0.2-blue.svg)](https://github.com/NickCharlie/astrbot_plugin_self_learning) [![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE) [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.11.4-orange.svg)](https://github.com/Soulter/AstrBot) [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
+[![Version](https://img.shields.io/badge/version-5.0.3-blue.svg)](https://github.com/NickCharlie/astrbot_plugin_self_learning) [![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE) [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.11.4-orange.svg)](https://github.com/Soulter/AstrBot) [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 
 [Features](#what-we-can-do) · [Quick Start](#quick-start) · [Web UI](#visual-management-interface) · [Community](#community) · [Contributing](CONTRIBUTING.md)
 
@@ -182,7 +182,7 @@ git clone https://github.com/NickCharlie/astrbot_plugin_self_learning.git
 
 Start AstrBot and the plugin loads automatically.
 
-AstrBot 4.30.4 installs missing dependencies from `requirements.txt` before importing the plugin. Use the Self Learning dashboard settings to install optional dependencies for features such as external databases, monitoring, and the V2 engines.
+AstrBot 4.25+ installs missing dependencies from `requirements.txt` before importing the plugin. Use the Self Learning dashboard settings to install optional dependencies for features such as external databases, monitoring, and the V2 engines.
 
 ### Access the Management Interface
 

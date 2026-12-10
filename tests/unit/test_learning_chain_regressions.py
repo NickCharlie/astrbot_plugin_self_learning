@@ -15,51 +15,51 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.core.interfaces import AnalysisResult, MessageData
-from self_learning_EterU.config import PluginConfig
-from self_learning_EterU.services.core_learning.progressive_learning import (
+from astrbot_plugin_self_learning.core.interfaces import AnalysisResult, MessageData
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import (
     ProgressiveLearningService,
 )
-from self_learning_EterU.services.core_learning.message_collector import (
+from astrbot_plugin_self_learning.services.core_learning.message_collector import (
     MessageCollectorService,
 )
-from self_learning_EterU.services.database.sqlalchemy_database_manager import (
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import (
     SQLAlchemyDatabaseManager,
 )
-from self_learning_EterU.models.orm.expression import (
+from astrbot_plugin_self_learning.models.orm.expression import (
     ExpressionPattern as ExpressionPatternORM,
 )
-from self_learning_EterU.models.orm.exemplar import Exemplar
-from self_learning_EterU.models.orm.learning import StyleLearningReview
-from self_learning_EterU.models.orm.memory import Memory
-from self_learning_EterU.services.analysis.expression_pattern_learner import (
+from astrbot_plugin_self_learning.models.orm.exemplar import Exemplar
+from astrbot_plugin_self_learning.models.orm.learning import StyleLearningReview
+from astrbot_plugin_self_learning.models.orm.memory import Memory
+from astrbot_plugin_self_learning.services.analysis.expression_pattern_learner import (
     ExpressionPattern,
     ExpressionPatternLearner,
 )
-from self_learning_EterU.services.commands.command_filter import CommandFilter
-from self_learning_EterU.services.commands.handlers import PluginCommandHandlers
-from self_learning_EterU.services.integration.maibot_enhanced_learning_manager import (
+from astrbot_plugin_self_learning.services.commands.command_filter import CommandFilter
+from astrbot_plugin_self_learning.services.commands.handlers import PluginCommandHandlers
+from astrbot_plugin_self_learning.services.integration.maibot_enhanced_learning_manager import (
     MaiBotEnhancedLearningManager,
 )
-from self_learning_EterU.services.jargon.jargon_miner import JargonMiner
-from self_learning_EterU.services.learning.remember_service import RememberService
-from self_learning_EterU.services.learning.persona_learning import PersonaLearningModule
-from self_learning_EterU.webui.services.learning_service import LearningService
-from self_learning_EterU.services.learning.message_pipeline import MessagePipeline
-from self_learning_EterU.services.learning.realtime_processor import RealtimeProcessor
-from self_learning_EterU.services.learning import sample_filter
-from self_learning_EterU.services.learning.sample_filter import (
+from astrbot_plugin_self_learning.services.jargon.jargon_miner import JargonMiner
+from astrbot_plugin_self_learning.services.learning.remember_service import RememberService
+from astrbot_plugin_self_learning.services.learning.persona_learning import PersonaLearningModule
+from astrbot_plugin_self_learning.webui.services.learning_service import LearningService
+from astrbot_plugin_self_learning.services.learning.message_pipeline import MessagePipeline
+from astrbot_plugin_self_learning.services.learning.realtime_processor import RealtimeProcessor
+from astrbot_plugin_self_learning.services.learning import sample_filter
+from astrbot_plugin_self_learning.services.learning.sample_filter import (
     extract_learning_event_metadata,
     filter_learning_messages,
     should_ignore_learning_sample,
 )
-from self_learning_EterU.services.social.social_context_injector import (
+from astrbot_plugin_self_learning.services.social.social_context_injector import (
     SocialContextInjector,
 )
-from self_learning_EterU.services.persona.temporary_persona_updater import (
+from astrbot_plugin_self_learning.services.persona.temporary_persona_updater import (
     TemporaryPersonaUpdater,
 )
-from self_learning_EterU.services.state.enhanced_interaction import (
+from astrbot_plugin_self_learning.services.state.enhanced_interaction import (
     EnhancedInteractionService,
 )
 
@@ -2294,7 +2294,7 @@ async def test_learning_service_style_review_uses_unified_persona_review_path(
             return True, "ok"
 
     monkeypatch.setattr(
-        "self_learning_EterU.webui.services.learning_service.PersonaReviewService",
+        "astrbot_plugin_self_learning.webui.services.learning_service.PersonaReviewService",
         _FakePersonaReviewService,
     )
 
@@ -2325,7 +2325,7 @@ async def test_learning_service_batch_style_reviews_use_unified_persona_review_p
             return True, "ok"
 
     monkeypatch.setattr(
-        "self_learning_EterU.webui.services.learning_service.PersonaReviewService",
+        "astrbot_plugin_self_learning.webui.services.learning_service.PersonaReviewService",
         _FakePersonaReviewService,
     )
 
@@ -2363,7 +2363,7 @@ async def test_learning_service_batch_delete_style_reviews_use_unified_persona_r
             return True, "ok"
 
     monkeypatch.setattr(
-        "self_learning_EterU.webui.services.learning_service.PersonaReviewService",
+        "astrbot_plugin_self_learning.webui.services.learning_service.PersonaReviewService",
         _FakePersonaReviewService,
     )
 
@@ -2443,7 +2443,7 @@ async def test_learning_service_style_review_keyword_filters_detail_fields(monke
             return {}
 
     monkeypatch.setattr(
-        "self_learning_EterU.webui.services.learning_service.PersonaReviewService",
+        "astrbot_plugin_self_learning.webui.services.learning_service.PersonaReviewService",
         _FakePersonaReviewService,
     )
 
@@ -2572,7 +2572,7 @@ async def test_jargon_miner_new_candidate_stays_pending_when_using_facade_upsert
 @pytest.mark.asyncio
 async def test_persona_style_learning_forwards_real_group_and_persona():
     """回归 issue #257：表达模式学习不得降级为 group/persona 'default'。"""
-    from self_learning_EterU.services.persona.persona_updater import PersonaUpdater
+    from astrbot_plugin_self_learning.services.persona.persona_updater import PersonaUpdater
 
     captured = {}
 
@@ -2607,8 +2607,8 @@ async def test_persona_style_learning_forwards_real_group_and_persona():
 @pytest.mark.asyncio
 async def test_update_persona_with_style_forwards_group_and_persona(monkeypatch):
     """回归 issue #257：调用方必须把真实 group_id/persona 传递给表达学习环节。"""
-    from self_learning_EterU.services.persona import persona_updater as pu_mod
-    from self_learning_EterU.services.persona.persona_updater import PersonaUpdater
+    from astrbot_plugin_self_learning.services.persona import persona_updater as pu_mod
+    from astrbot_plugin_self_learning.services.persona.persona_updater import PersonaUpdater
 
     # 桩掉人格解析，返回不含 group_id 的框架人格字典
     resolved = {"persona_id": "鲸娘", "name": "鲸娘", "prompt": "原始人格"}
@@ -2638,7 +2638,7 @@ async def test_update_persona_with_style_forwards_group_and_persona(monkeypatch)
 @pytest.mark.asyncio
 async def test_expression_learning_uses_human_turns_despite_stored_bot_replies(tmp_path):
     """批量学习只使用群友上下文，数据库中的 Bot 回复不应成为表达范例。"""
-    from self_learning_EterU.models.orm.message import BotMessage
+    from astrbot_plugin_self_learning.models.orm.message import BotMessage
 
     config = PluginConfig(
         data_dir=str(tmp_path),

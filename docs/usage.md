@@ -8,14 +8,14 @@
 
 ```powershell
 cd C:\path\to\AstrBot\data\plugins
-git clone https://github.com/EterUltimate/self_learning_EterU.git astrbot_plugin_self_learning
+git clone https://github.com/NickCharlie/astrbot_plugin_self_learning.git astrbot_plugin_self_learning
 ```
 
 重启 AstrBot 或在插件管理页重新加载插件。
 
 ## 依赖安装
 
-AstrBot 4.30.4 在导入插件前安装 `requirements.txt` 中缺少的运行依赖。可选功能按需安装依赖。
+AstrBot 4.25 起在导入插件前安装 `requirements.txt` 中缺少的运行依赖。可选功能按需安装依赖。
 
 安装完成后:
 

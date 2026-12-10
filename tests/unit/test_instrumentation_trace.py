@@ -3,8 +3,8 @@ from unittest.mock import Mock
 import pytest
 
 from astrbot.api import logger
-from self_learning_EterU.services.monitoring import instrumentation
-from self_learning_EterU.services.monitoring.instrumentation import (
+from astrbot_plugin_self_learning.services.monitoring import instrumentation
+from astrbot_plugin_self_learning.services.monitoring.instrumentation import (
     monitored,
     reset_trace_context,
     set_trace_enabled,
