@@ -6,7 +6,7 @@
 
 让 AstrBot 在群聊中持续采集、学习、审查并注入上下文，使 Bot 逐步具备表达风格、群组黑话、社交关系、长期记忆和人格演化能力。
 
-[![Version](https://img.shields.io/badge/version-5.0.2-blue.svg)](https://github.com/NickCharlie/astrbot_plugin_self_learning)
+[![Version](https://img.shields.io/badge/version-5.0.3-blue.svg)](https://github.com/NickCharlie/astrbot_plugin_self_learning)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE)
 [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.11.4-orange.svg)](https://github.com/Soulter/AstrBot)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
@@ -183,14 +183,14 @@ flowchart LR
 
 ```powershell
 cd C:\path\to\AstrBot\data\plugins
-git clone https://github.com/EterUltimate/self_learning_EterU.git astrbot_plugin_self_learning
+git clone https://github.com/NickCharlie/astrbot_plugin_self_learning.git astrbot_plugin_self_learning
 ```
 
 重启 AstrBot 或在插件管理页重新加载插件。
 
 ### 依赖安装
 
-AstrBot 4.30.4 会在导入插件前安装 `requirements.txt` 中缺少的运行依赖。需要外部数据库、监控或 V2 引擎等功能时，可在 Self Learning 面板的全量设置页按需安装对应依赖。
+AstrBot 4.25 起会在导入插件前安装 `requirements.txt` 中缺少的运行依赖。需要外部数据库、监控或 V2 引擎等功能时，可在 Self Learning 面板的全量设置页按需安装对应依赖。
 
 依赖安装接口只接受 WebUI 明确确认后的请求：
 

@@ -2,12 +2,45 @@
 
 所有重要更改都将记录在此文件中。
 
-## [Unreleased]
+## [5.0.3] - 2026-12-10
 
-- 按 AstrBot 插件市场规范统一使用 `from astrbot.api import logger`。日志等级交由 AstrBot 管理，已有的 `trace` 设置继续控制函数调用追踪，追踪记录使用 DEBUG 级别。
-- 适配 AstrBot 4.30.4 的嵌入和重排序模型选择器，并提供 `learning-context` 插件服务。同实例的插件可以读取已审核的风格示例和匹配的已确认黑话。
-- 伴随插件完成初始化后才参与委托判断。Group Chat Plus 面板改用异步 HTTP 探测。
-- 默认存储通过 `StarTools.get_data_dir()` 跟随 AstrBot 数据根。目标目录为空时迁移旧默认目录的数据。
+### 上架规范修复（插件市场两次驳回的共同原因）
+
+插件市场驳回了 5.0.0 与 5.0.1，原因相同：`utils/logging_utils.py` 通过 `importlib` 加载内置 `logging`、自建 logger，还改写了 `logging.Logger`，违反「logger 必须且只能从 `astrbot.api` 导入」的硬性规范。
+
+- 删除 `utils/logging_utils.py`，全仓 153 处调用点统一改为 `from astrbot.api import logger`。
+- 移除 TRACE 自定义等级与 `_AstrBotRecordDefaults` 过滤器：这些补丁原本是为了让插件自己的 logger 满足 AstrBot 的格式化字段，改用官方 logger 后由框架负责。
+- `log_level` 不再是插件自己的日志等级，改为「函数调用追踪」开关，取值只剩 `off` / `trace`，追踪记录输出到 DEBUG。旧配置里的 `error`/`warning`/`info`/`debug` 自动归一为 `off`。日志等级改在 AstrBot 日志面板按插件设置。
+- `data_dir` 默认值改为空串，留空即跟随 `StarTools.get_data_dir()`；旧默认路径在迁移时仍被识别。
+
+### 适配 AstrBot 4.30.4
+
+- `embedding_provider_id` / `rerank_provider_id` 改用官方面板的 `_special: select_provider_embedding` / `select_provider_rerank`，可在插件页直接选择已启用的模型；旧面板忽略该键，仍按原来的 provider ID 文本处理。
+- 新增 `learning-context` 插件服务（`service_protocol.py` + `contract/learning-context/__init__.pyi`）：同实例插件可按 `nickmo, eterultimate/astrbot_plugin_self_learning` 取到句柄，读取指定会话已审核的风格示例与匹配的已确认黑话。服务只在框架提供 `context.service.provide` 时注册，旧版 AstrBot 不受影响。
+- `requirements.txt` 声明启动所需依赖。AstrBot 自 4.25 起会在导入插件前安装缺失项；更早的版本请用面板的「基础能力依赖」手动安装。
+
+### 低版本回退
+
+`metadata.yaml` 仍声明 `astrbot_version: ">=4.11.4"`，4.30.4 的两项新能力在旧版上逐项降级，不阻断加载：
+
+- 插件服务看 `Context.service.provide` 是否存在，缺失则不注册；调用方改用 Hub HTTP 接口。
+- 面板选择器看 AstrBot 版本，4.30.4 之前不展示。旧面板本来就会忽略未知 `_special` 并退化为文本框，因此写入 provider ID 仍然可用。
+- 启动时 `compatibility_notes()` 把降级项逐条写进日志（前缀 `[兼容性]`），用户能直接看到少了什么。
+
+### 修复
+
+- `PluginConfig.create_from_config` 在 `data_dir` 为空时回落到常量 `./data/plugin_data/...`，相对当前工作目录；AstrBot 换工作目录启动就会把数据写到别处。改为走 `StarTools.get_data_dir()`。
+- `ConfigService._apply_monitoring_settings` 的兜底导入写死了一个仓库目录名，且该模块里已没有 `importlib`。改为复用 `sys.modules` 里已在服务的 instrumentation 实例，缺失时按插件目录名导入，并补回导入。
+- `LearningContextServiceImpl.get_context` 直接读 `jargon_query_service` 与 `plugin_config`，生命周期未跑完时抛 `AttributeError` 打断调用方插件。改为 `getattr` 读取，缺失时返回空上下文。
+- `learning-context` 服务补 10 项单测，覆盖返回值、边界校验、开关关闭与生命周期缺失路径。
+
+### 工程
+
+- 伴随插件（Group Chat Plus / LivingHello）完成初始化后才参与委托判断，避免加载顺序导致误判。
+- Group Chat Plus 面板探测改用 `aiohttp` 异步请求，同一事件循环内合并并发探测，不再占用线程池。
+- 测试与 CI 改用真实目录名 `astrbot_plugin_self_learning` 导入，不再依赖 `self_learning_EterU` junction。CI 里的软链/junction 步骤一并删除，本地跑测试也不用再建这个别名。
+
+## [Unreleased]
 
 ## [5.0.2] - 2026-12-07
 

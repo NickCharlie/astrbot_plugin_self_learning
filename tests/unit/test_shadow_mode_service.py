@@ -8,7 +8,7 @@ from config import PluginConfig
 from models.orm.message import RawMessage
 from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
 from services.shadow_mode import ShadowModeService
-from self_learning_EterU.services.hooks.llm_hook_handler import LLMHookHandler
+from astrbot_plugin_self_learning.services.hooks.llm_hook_handler import LLMHookHandler
 from repositories import RawMessageRepository, ShadowProfileRepository
 
 

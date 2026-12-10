@@ -10,7 +10,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.utils import framework_compat
+from astrbot_plugin_self_learning.utils import framework_compat
 
 
 def _with_astrbot_version(version: str):
@@ -128,3 +128,37 @@ def test_resolve_locale_falls_back_quietly():
             return "en-US"
 
     assert asyncio.run(_resolve(English(), "aiocqhttp:x:y")) == "en-US"
+
+
+def test_plugin_services_probe_follows_the_live_api_not_the_version():
+    """服务注册看 Context.service.provide，而不是比版本号。"""
+    from types import SimpleNamespace
+
+    assert framework_compat.supports_plugin_services(
+        SimpleNamespace(service=SimpleNamespace(provide=lambda *_: None))
+    )
+    assert not framework_compat.supports_plugin_services(SimpleNamespace(service=None))
+    assert not framework_compat.supports_plugin_services(SimpleNamespace())
+
+
+def test_compatibility_notes_report_each_degraded_capability():
+    """4.30.3 之前两项能力都没有，应各出一条说明；4.30.4 起为空。"""
+    from types import SimpleNamespace
+
+    class LegacyContext:
+        service = None
+
+    with _with_astrbot_version("4.30.3"):
+        notes = framework_compat.compatibility_notes(LegacyContext())
+    assert len(notes) == 2
+    assert any("learning-context" in note for note in notes)
+    assert any("选择器" in note for note in notes)
+
+    with _with_astrbot_version("4.30.3"):
+        assert len(framework_compat.compatibility_notes(LegacyContext())) == 2
+
+    class ModernContext:
+        service = SimpleNamespace(provide=lambda *_: None)
+
+    with _with_astrbot_version("4.30.4"):
+        assert framework_compat.compatibility_notes(ModernContext()) == []

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from self_learning_EterU.services.learning.group_orchestrator import GroupLearningOrchestrator
+from astrbot_plugin_self_learning.services.learning.group_orchestrator import GroupLearningOrchestrator
 
 
 @pytest.mark.unit

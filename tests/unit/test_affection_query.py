@@ -7,8 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from self_learning_EterU.affection_query import add_guidance, query
-from self_learning_EterU.models.orm.affection import UserAffection
+from astrbot_plugin_self_learning.affection_query import add_guidance, query
+from astrbot_plugin_self_learning.models.orm.affection import UserAffection
 from sqlalchemy import event as sql_event
 from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -383,7 +383,7 @@ def test_tool_returns_query_snapshot_with_general_hook_disabled(monkeypatch):
 
     # Match the supported optional-dependency-absent environment.
     monkeypatch.setitem(sys.modules, "guardrails", None)
-    main = importlib.import_module("self_learning_EterU.main")
+    main = importlib.import_module("astrbot_plugin_self_learning.main")
     snapshot = AsyncMock(return_value={"status": "ok", "read_only": True})
     monkeypatch.setattr(main, "query_affection_snapshot", snapshot)
     plugin = main.SelfLearningPlugin.__new__(main.SelfLearningPlugin)

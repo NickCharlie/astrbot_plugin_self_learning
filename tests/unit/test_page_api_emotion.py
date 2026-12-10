@@ -15,7 +15,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.core.page_api import PAGE_API_PREFIX, PluginPageApi  # noqa: E402
+from astrbot_plugin_self_learning.core.page_api import PAGE_API_PREFIX, PluginPageApi  # noqa: E402
 
 
 class _FakeEmotionService:

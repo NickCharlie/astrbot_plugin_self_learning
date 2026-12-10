@@ -25,7 +25,7 @@ from utils.guardrails_manager import (
 )
 
 # 测试经由 junction 包名导入，保证包内相对导入（from ..response 等）可解析
-from self_learning_EterU.services.quality.conversation_goal_manager import ConversationGoalManager
+from astrbot_plugin_self_learning.services.quality.conversation_goal_manager import ConversationGoalManager
 
 JSON_REPAIR_AVAILABLE = importlib.util.find_spec("json_repair") is not None
 

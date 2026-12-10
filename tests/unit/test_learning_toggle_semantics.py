@@ -7,19 +7,19 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from self_learning_EterU.core.interfaces import MessageData
-from self_learning_EterU.services.core_learning.v2_learning_integration import (
+from astrbot_plugin_self_learning.core.interfaces import MessageData
+from astrbot_plugin_self_learning.services.core_learning.v2_learning_integration import (
     V2LearningIntegration,
 )
-from self_learning_EterU.services.learning.group_orchestrator import (
+from astrbot_plugin_self_learning.services.learning.group_orchestrator import (
     GroupLearningOrchestrator,
 )
-from self_learning_EterU.services.learning.persona_learning import PersonaLearningModule
-from self_learning_EterU.services.persona import persona_updater as persona_updater_module
-from self_learning_EterU.services.persona.persona_updater import PersonaUpdater
-from self_learning_EterU.services.quality import TieredLearningTrigger
-from self_learning_EterU.services.jargon.jargon_miner import JargonInferenceEngine
-from self_learning_EterU.services.jargon.jargon_statistical_filter import JargonStatisticalFilter
+from astrbot_plugin_self_learning.services.learning.persona_learning import PersonaLearningModule
+from astrbot_plugin_self_learning.services.persona import persona_updater as persona_updater_module
+from astrbot_plugin_self_learning.services.persona.persona_updater import PersonaUpdater
+from astrbot_plugin_self_learning.services.quality import TieredLearningTrigger
+from astrbot_plugin_self_learning.services.jargon.jargon_miner import JargonInferenceEngine
+from astrbot_plugin_self_learning.services.jargon.jargon_statistical_filter import JargonStatisticalFilter
 
 
 @pytest.mark.unit
@@ -195,8 +195,8 @@ async def test_v2_pending_jargon_merges_concurrent_context_and_refreshes_until_r
 ):
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-    from self_learning_EterU.models.orm import Base
-    from self_learning_EterU.services.database.facades.jargon_facade import JargonFacade
+    from astrbot_plugin_self_learning.models.orm import Base
+    from astrbot_plugin_self_learning.services.database.facades.jargon_facade import JargonFacade
 
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     sessions = async_sessionmaker(engine, expire_on_commit=False)

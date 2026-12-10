@@ -37,6 +37,14 @@ _PLUGIN_VIEW_MIN_VERSION = (4, 29, 0)
 PLUGIN_VIEW_SPEC_MIN_VERSION = (4, 30, 0)
 """``metadata.yaml`` views are validated as strict ``ViewSpec`` from v4.30."""
 
+PLUGIN_SERVICE_MIN_VERSION = (4, 30, 4)
+"""``Context.service`` and ``@service_contract`` landed in v4.30.4 (#11686)."""
+
+PROVIDER_SELECTOR_MIN_VERSION = (4, 30, 4)
+"""The ``select_provider_embedding`` / ``select_provider_rerank`` dashboard
+fields arrived in v4.30.4 (#11681). Older dashboards ignore the unknown
+``_special`` key and fall back to a plain text field holding the provider ID."""
+
 
 def _parse_version_tuple(version: Any) -> Optional[tuple[int, ...]]:
     """Parse a leading dotted version string into an int tuple.
@@ -156,3 +164,68 @@ def supports_plugin_locale(context: Any = None) -> bool:
         except Exception:
             return False
     return inspect.iscoroutinefunction(getattr(target, "get_locale", None))
+
+
+def supports_plugin_services(context: Any = None) -> bool:
+    """Whether the running AstrBot can register in-process plugin services.
+
+    Args:
+        context: Optional ``Context`` instance or class to probe. The
+            ``Context`` class is used when omitted.
+    """
+    target = context
+    if target is None:
+        try:
+            from astrbot.api.star import Context
+
+            target = Context
+        except Exception:
+            return False
+    registry = getattr(target, "service", None)
+    return callable(getattr(registry, "provide", None))
+
+
+def supports_provider_selector() -> bool:
+    """Whether the AstrBot dashboard renders the embedding/rerank selectors.
+
+    Older dashboards silently ignore the unknown ``_special`` key, so declaring
+    it is harmless — but the plugin's own WebUI mirrors the schema and would
+    show a dead selector, hence this check.
+    """
+    return supports_version(PROVIDER_SELECTOR_MIN_VERSION)
+
+
+def supports_version(minimum: tuple[int, ...]) -> bool:
+    """Return whether the running AstrBot is at least *minimum*.
+
+    An unreadable version string counts as "too old": every caller uses this
+    to enable newer behaviour, so the conservative answer is the safe one.
+    """
+    parsed = _framework_version()
+    return bool(parsed and parsed >= minimum)
+
+
+def compatibility_notes(context: Any = None) -> list[str]:
+    """Describe framework capabilities that degrade on the running AstrBot.
+
+    Called once at startup so a downgraded install leaves a trace in the log
+    instead of failing silently later. An empty list means full capability.
+
+    Args:
+        context: Optional ``Context`` instance or class to probe.
+
+    Returns:
+        Human-readable notes, one per degraded capability.
+    """
+    notes: list[str] = []
+    if not supports_plugin_services(context):
+        notes.append(
+            "插件间服务 learning-context 未注册：需要 AstrBot 4.30.4+，"
+            "其他插件请改用 Hub HTTP 接口读取学习上下文"
+        )
+    if not supports_provider_selector():
+        notes.append(
+            "嵌入/重排序模型选择器未启用：AstrBot 面板需 4.30.4+，"
+            "当前版本请在插件页直接填写 provider ID"
+        )
+    return notes

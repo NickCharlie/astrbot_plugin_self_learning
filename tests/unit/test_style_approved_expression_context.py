@@ -14,8 +14,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 if str(PACKAGE_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(PACKAGE_ROOT.parent))
 
-from self_learning_EterU.models.orm import Base, ExpressionPattern, StyleLearningReview
-from self_learning_EterU.services.database.facades.expression_facade import ExpressionFacade
+from astrbot_plugin_self_learning.models.orm import Base, ExpressionPattern, StyleLearningReview
+from astrbot_plugin_self_learning.services.database.facades.expression_facade import ExpressionFacade
 
 
 @pytest.mark.unit

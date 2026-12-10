@@ -18,25 +18,25 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 if str(PACKAGE_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(PACKAGE_ROOT.parent))
 
-from self_learning_EterU.models.orm.expression import ExpressionPattern
-from self_learning_EterU.models.orm.learning import StyleLearningReview
-from self_learning_EterU.config import PluginConfig
-from self_learning_EterU.core.database.engine import DatabaseEngine
-from self_learning_EterU.core.factory import QQFilter
-from self_learning_EterU.main import SelfLearningPlugin
-from self_learning_EterU.repositories.raw_message_repository import RawMessageRepository
-from self_learning_EterU.services.analysis.expression_pattern_learner import ExpressionPatternLearner
-from self_learning_EterU.services.core_learning.message_collector import MessageCollectorService
-from self_learning_EterU.services.core_learning.progressive_learning import ProgressiveLearningService
-from self_learning_EterU.services.database.facades.message_facade import MessageFacade
-from self_learning_EterU.services.learning.conversation_samples import (
+from astrbot_plugin_self_learning.models.orm.expression import ExpressionPattern
+from astrbot_plugin_self_learning.models.orm.learning import StyleLearningReview
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.core.database.engine import DatabaseEngine
+from astrbot_plugin_self_learning.core.factory import QQFilter
+from astrbot_plugin_self_learning.main import SelfLearningPlugin
+from astrbot_plugin_self_learning.repositories.raw_message_repository import RawMessageRepository
+from astrbot_plugin_self_learning.services.analysis.expression_pattern_learner import ExpressionPatternLearner
+from astrbot_plugin_self_learning.services.core_learning.message_collector import MessageCollectorService
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import ProgressiveLearningService
+from astrbot_plugin_self_learning.services.database.facades.message_facade import MessageFacade
+from astrbot_plugin_self_learning.services.learning.conversation_samples import (
     decode_style_samples,
     extract_human_dialog_pairs,
 )
-from self_learning_EterU.services.learning.dialog_analyzer import DialogAnalyzer
-from self_learning_EterU.services.learning.expression_learning import ExpressionLearningModule
-from self_learning_EterU.services.learning.message_pipeline import MessagePipeline
-from self_learning_EterU.services.learning.realtime_processor import RealtimeProcessor
+from astrbot_plugin_self_learning.services.learning.dialog_analyzer import DialogAnalyzer
+from astrbot_plugin_self_learning.services.learning.expression_learning import ExpressionLearningModule
+from astrbot_plugin_self_learning.services.learning.message_pipeline import MessagePipeline
+from astrbot_plugin_self_learning.services.learning.realtime_processor import RealtimeProcessor
 
 
 pytestmark = pytest.mark.unit

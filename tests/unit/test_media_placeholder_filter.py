@@ -16,7 +16,7 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.services.learning.sample_filter import (  # noqa: E402
+from astrbot_plugin_self_learning.services.learning.sample_filter import (  # noqa: E402
     filter_learning_messages,
     is_media_only_message,
     should_ignore_learning_sample,

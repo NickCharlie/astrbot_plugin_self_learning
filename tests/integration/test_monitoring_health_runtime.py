@@ -15,8 +15,8 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.webui.compat import Quart  # noqa: E402
-import self_learning_EterU.webui.blueprints.monitoring as monitoring_module  # noqa: E402
+from astrbot_plugin_self_learning.webui.compat import Quart  # noqa: E402
+import astrbot_plugin_self_learning.webui.blueprints.monitoring as monitoring_module  # noqa: E402
 
 
 class _Checker:

@@ -17,8 +17,8 @@ if str(PARENT) not in sys.path:
 
 import pytest  # noqa: E402
 
-from self_learning_EterU.core import factory as factory_module  # noqa: E402
-from self_learning_EterU.core.factory import ComponentFactory  # noqa: E402
+from astrbot_plugin_self_learning.core import factory as factory_module  # noqa: E402
+from astrbot_plugin_self_learning.core.factory import ComponentFactory  # noqa: E402
 
 
 def _component_factory(database_manager):
@@ -34,7 +34,7 @@ def _component_factory(database_manager):
 
 @pytest.mark.unit
 def test_create_persona_updater_receives_database_manager(monkeypatch):
-    import self_learning_EterU.services.persona as persona_package
+    import astrbot_plugin_self_learning.services.persona as persona_package
 
     captured = {}
 
@@ -71,7 +71,7 @@ def test_create_persona_updater_receives_database_manager(monkeypatch):
 @pytest.mark.unit
 def test_create_persona_updater_never_passes_prompts_module(monkeypatch):
     """prompts 模块不得再被当成 db_manager 传入（回归守卫）。"""
-    import self_learning_EterU.services.persona as persona_package
+    import astrbot_plugin_self_learning.services.persona as persona_package
 
     captured = {}
 

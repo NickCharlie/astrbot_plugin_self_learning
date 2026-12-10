@@ -5,14 +5,14 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from self_learning_EterU.services.core_learning.progressive_learning import (
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import (
     ProgressiveLearningService,
 )
-from self_learning_EterU.services.learning.conversation_samples import extract_human_dialog_pairs
-from self_learning_EterU.services.learning.persona_learning import PersonaLearningModule
-from self_learning_EterU.services.persona import persona_updater as persona_updater_module
-from self_learning_EterU.services.persona.persona_manager import PersonaManagerService
-from self_learning_EterU.services.persona.persona_updater import PersonaUpdater
+from astrbot_plugin_self_learning.services.learning.conversation_samples import extract_human_dialog_pairs
+from astrbot_plugin_self_learning.services.learning.persona_learning import PersonaLearningModule
+from astrbot_plugin_self_learning.services.persona import persona_updater as persona_updater_module
+from astrbot_plugin_self_learning.services.persona.persona_manager import PersonaManagerService
+from astrbot_plugin_self_learning.services.persona.persona_updater import PersonaUpdater
 
 
 @pytest.mark.unit

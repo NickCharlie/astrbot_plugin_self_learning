@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from self_learning_EterU.models.jargon import Jargon
-from self_learning_EterU.services.jargon import web_search_definition as jwf
-from self_learning_EterU.services.jargon.jargon_miner import JargonMiner
-from self_learning_EterU.services.jargon.web_search_definition import (
+from astrbot_plugin_self_learning.models.jargon import Jargon
+from astrbot_plugin_self_learning.services.jargon import web_search_definition as jwf
+from astrbot_plugin_self_learning.services.jargon.jargon_miner import JargonMiner
+from astrbot_plugin_self_learning.services.jargon.web_search_definition import (
     JargonWebDefinitionService,
     WebSearchClient,
     build_web_definition_service,

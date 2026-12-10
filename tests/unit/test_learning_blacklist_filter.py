@@ -19,16 +19,16 @@ if str(PARENT) not in sys.path:
 
 import pytest  # noqa: E402
 
-from self_learning_EterU.config import PluginConfig, split_learning_blacklist  # noqa: E402
-from self_learning_EterU.core.factory import QQFilter  # noqa: E402
-from self_learning_EterU.main import SelfLearningPlugin  # noqa: E402
-from self_learning_EterU.services.core_learning.progressive_learning import (  # noqa: E402
+from astrbot_plugin_self_learning.config import PluginConfig, split_learning_blacklist  # noqa: E402
+from astrbot_plugin_self_learning.core.factory import QQFilter  # noqa: E402
+from astrbot_plugin_self_learning.main import SelfLearningPlugin  # noqa: E402
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import (  # noqa: E402
     ProgressiveLearningService,
 )
-from self_learning_EterU.services.database.sqlalchemy_database_manager import (  # noqa: E402
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import (  # noqa: E402
     SQLAlchemyDatabaseManager,
 )
-from self_learning_EterU.services.learning.sample_filter import (  # noqa: E402
+from astrbot_plugin_self_learning.services.learning.sample_filter import (  # noqa: E402
     filter_blacklisted_messages,
 )
 
@@ -146,7 +146,7 @@ async def test_learning_reads_keep_rows_without_group(tmp_path):
     try:
         assert await db.start() is True
         async with db.get_session() as session:
-            from self_learning_EterU.models.orm.message import RawMessage
+            from astrbot_plugin_self_learning.models.orm.message import RawMessage
 
             session.add(
                 RawMessage(

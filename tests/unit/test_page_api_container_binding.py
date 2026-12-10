@@ -15,8 +15,8 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.core.page_api import PluginPageApi  # noqa: E402
-from self_learning_EterU.webui.dependencies import ServiceContainer  # noqa: E402
+from astrbot_plugin_self_learning.core.page_api import PluginPageApi  # noqa: E402
+from astrbot_plugin_self_learning.webui.dependencies import ServiceContainer  # noqa: E402
 
 
 def _fresh_container() -> ServiceContainer:

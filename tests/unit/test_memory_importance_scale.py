@@ -19,13 +19,13 @@ PARENT = PACKAGE_ROOT.parent
 if str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
-from self_learning_EterU.config import PluginConfig
-from self_learning_EterU.models.orm.memory import Memory
-from self_learning_EterU.repositories.memory_repository import MemoryRepository
-from self_learning_EterU.services.database.sqlalchemy_database_manager import (
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.memory import Memory
+from astrbot_plugin_self_learning.repositories.memory_repository import MemoryRepository
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import (
     SQLAlchemyDatabaseManager,
 )
-from self_learning_EterU.services.state.enhanced_memory_graph_manager import (
+from astrbot_plugin_self_learning.services.state.enhanced_memory_graph_manager import (
     EnhancedMemoryGraphManager,
     MemoryGraph,
 )

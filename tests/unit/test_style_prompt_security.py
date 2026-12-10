@@ -5,26 +5,26 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from self_learning_EterU.services.core_learning.progressive_learning import (
+from astrbot_plugin_self_learning.services.core_learning.progressive_learning import (
     ProgressiveLearningService,
 )
-from self_learning_EterU.services.learning.conversation_samples import (
+from astrbot_plugin_self_learning.services.learning.conversation_samples import (
     STYLE_SAMPLE_JSON_MARKER,
     decode_style_samples,
 )
-from self_learning_EterU.services.learning.expression_learning import (
+from astrbot_plugin_self_learning.services.learning.expression_learning import (
     ExpressionLearningModule,
 )
-from self_learning_EterU.services.analysis.expression_pattern_learner import (
+from astrbot_plugin_self_learning.services.analysis.expression_pattern_learner import (
     ExpressionPatternLearner,
 )
-from self_learning_EterU.services.social.social_context_injector import (
+from astrbot_plugin_self_learning.services.social.social_context_injector import (
     SocialContextInjector,
 )
-from self_learning_EterU.webui.services.persona_review_service import (
+from astrbot_plugin_self_learning.webui.services.persona_review_service import (
     PersonaReviewService,
 )
-from self_learning_EterU.webui.services.learning_service import LearningService
+from astrbot_plugin_self_learning.webui.services.learning_service import LearningService
 
 
 @pytest.mark.unit

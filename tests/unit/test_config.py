@@ -17,11 +17,13 @@ from unittest.mock import patch, MagicMock
 from config import (
     DEFAULT_DATA_DIR,
     DEFAULT_DB_TYPE,
+    PLUGIN_NAME,
     PluginConfig,
     get_config_cost_warnings,
     is_lightrag_livingmemory_high_cost_config,
     normalize_db_type,
 )
+from astrbot.api.star import StarTools
 
 
 @pytest.mark.unit
@@ -192,10 +194,11 @@ class TestPluginConfigFromDict:
         assert config.reinforce_provider_id == 'provider_reinforce'
 
     def test_create_from_config_missing_data_dir(self):
-        """Test config creation with empty data_dir uses fallback."""
+        """Test config creation with empty data_dir resolves the host plugin directory."""
         config = PluginConfig.create_from_config({}, data_dir="")
 
-        assert config.data_dir == DEFAULT_DATA_DIR
+        assert config.data_dir == os.fspath(StarTools.get_data_dir(PLUGIN_NAME))
+        assert os.path.isabs(config.data_dir)
 
     def test_create_from_config_with_database_settings(self):
         """Test config creation with database settings."""
