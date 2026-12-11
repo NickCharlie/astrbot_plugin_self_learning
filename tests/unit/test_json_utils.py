@@ -345,13 +345,52 @@ class TestSafeParseLlmJson:
         assert safe_parse_llm_json(response) == values
         assert safe_parse_llm_json(response, remove_thinking=False) == {"example": 1}
 
+    @pytest.mark.parametrize("tag", ["thinking", "thought"])
+    def test_skip_bracketed_thinking_blocks_before_json(self, tag):
+        text = f'[123] [{tag}]{{"example": 1}}[/{tag}] [{{"word": "real"}}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+        assert safe_parse_llm_json(text, remove_thinking=False) == {"example": 1}
+
     def test_quoted_thinking_tag_cannot_hide_later_json(self):
         text = '["<think>"] [{"word": "first"}] </think>'
         assert safe_parse_llm_json(text) == [{"word": "first"}]
 
-    def test_preserve_complete_scalar_string(self):
-        text = '<think>分析</think> "原文 {} <think>引用</think>"'
+    @pytest.mark.parametrize(
+        "text",
+        [
+            '<think>分析</think> "原文 {} <think>引用</think>"',
+            '"原文 {} <think>引用</think>" <think>备注</think>',
+            "'原文 {} <think>引用</think>'",
+        ],
+    )
+    def test_preserve_complete_scalar_string(self, text):
         assert safe_parse_llm_json(text) == "原文 {} <think>引用</think>"
+
+    def test_quoted_prefix_does_not_hide_later_container(self):
+        text = '"example {}" [{"word": "real"}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+        assert extract_json_content(text) == '[{"word": "real"}]'
+        assert extract_json_content('"standalone {}"') == '"standalone {}"'
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('```json [{"word":"first"}]\n```', [{"word": "first"}]),
+            ('```true```', True),
+            ('```JSON\n"原文 {}"\n``` <think>备注</think>', '原文 {}'),
+        ],
+    )
+    def test_parse_inline_fences_and_trailing_thinking(self, text, expected):
+        assert safe_parse_llm_json(text, auto_fix=False) == expected
+
+    @pytest.mark.parametrize("quote", ['"', "'"])
+    def test_preserve_raw_controls_and_markdown_inside_repaired_strings(self, quote):
+        source = "before\x7fafter\x00\n```\nsecond\tline"
+        text = f'```json\n[{{"raw_content":{quote}{source}{quote}}},]\n```'
+        expected = [{"raw_content": source}]
+        assert safe_parse_llm_json(text) == expected
+        assert json.loads(clean_llm_json_response(text)) == expected
+        assert safe_parse_llm_json(text, auto_fix=False) is None
 
     @pytest.mark.parametrize(
         "text", ['[{"word":"first"},]', "[{'word':'first'}]", '[{"word":NaN}]']
@@ -411,6 +450,14 @@ class TestSafeParseLlmJson:
     )
     def test_truncated_container_is_not_reduced_to_a_child(self, text):
         assert safe_parse_llm_json(text) is None
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    @pytest.mark.parametrize(
+        "text", ['{"flag": True, "items":[{"word":"first"}]', "{'items':[{\"word\":\"first\"}]"]
+    )
+    def test_truncated_container_with_repairable_token_does_not_yield_child(self, text, auto_fix):
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        assert safe_parse_llm_json(f'{text} [{{"word":"real"}}]', auto_fix=auto_fix) == [{"word": "real"}]
 
     def test_unmatched_prose_bracket_does_not_hide_later_result(self):
         response = '[未闭合的说明\n结果: [{"word": "first"}]'

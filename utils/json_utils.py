@@ -156,6 +156,9 @@ def clean_markdown_blocks(text: str) -> str:
     return cleaned_text
 
 
+_NON_JSON_CONTROL = r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]"
+
+
 def clean_control_characters(text: str) -> str:
     """
     移除或转义无效的控制字符
@@ -173,7 +176,7 @@ def clean_control_characters(text: str) -> str:
         return text
 
     # 移除无效的控制字符（保留 \t \n \r）
-    cleaned_text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+    cleaned_text = re.sub(_NON_JSON_CONTROL, '', text)
 
     return cleaned_text
 
@@ -234,26 +237,25 @@ _JSON_START = re.compile(r"[\[{]")
 # Advance past each candidate before searching again so tags quoted inside JSON
 # cannot hide a later result or be removed from a field's value.
 _JSON_OR_THINKING_START = re.compile(
-    r"[\[{]|(?P<thinking>"
+    r"(?P<thinking>"
     + "|".join(
         f"(?i:{pattern})" if flags & re.IGNORECASE else pattern
         for pattern, flags in ThinkingTagPattern.PATTERNS
     )
-    + ")",
+    + r")|[\[{]",
     re.DOTALL,
 )
 
 
 def _repair_json(text: str) -> str:
-    return _convert_single_quotes(fix_common_json_errors(clean_control_characters(text)))
+    return _fix_json_tokens(text, repair_strings=True)
 
 
 def _select_json_candidate(
-    text: str, *, auto_fix: bool, remove_thinking: bool = False
+    text: str, *, auto_fix: bool, remove_thinking: bool = False, pos: int = 0
 ) -> Optional[_JsonCandidate]:
     starts = _JSON_OR_THINKING_START if remove_thinking else _JSON_START
     first_array = None
-    pos = 0
     while (match := starts.search(text, pos)) is not None:
         start, pos = match.span()
         if match.lastgroup == "thinking":
@@ -266,7 +268,7 @@ def _select_json_candidate(
                 # In a truncated container, skip children the decoder already
                 # consumed, while still allowing a new result after the error.
                 if isinstance(error, json.JSONDecodeError):
-                    pos = max(pos, error.pos)
+                    pos = max(pos, _incomplete_candidate_resume(text, start, error.pos))
                 continue
             # Do not promote an inner object from an invalid outer container.
             pos = end
@@ -300,17 +302,75 @@ def extract_json_content(text: str) -> str:
     if not text:
         return text
     cleaned_text = text.strip()
-    candidate = _select_json_candidate(cleaned_text, auto_fix=True)
+    candidate = _select_json_candidate(
+        cleaned_text, auto_fix=True, pos=_leading_string_end(cleaned_text, 0)
+    )
     return candidate.original if candidate is not None else cleaned_text
 
 
+_QUOTED_STRING = r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'"
+_LEADING_STRING = re.compile(_QUOTED_STRING, re.DOTALL)
+_NONSTANDARD_CONSTANT = r"(?:True|False|None|NULL|(?i:nan|-?infinity))\b"
+_REPAIRABLE_SCALAR = re.compile(_QUOTED_STRING + "|" + _NONSTANDARD_CONSTANT, re.DOTALL)
 _JSON_REPAIR_TOKENS = re.compile(
-    r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'"
-    r"|,\s*(?=[}\]])"
-    r"|(?<![\w.+-])(?P<constant>True|False|None|NULL|(?i:nan|-?infinity))\b"
-    r"(?=\s*(?:[,}\]]|$))",
+    r"(?P<string>" + _QUOTED_STRING + r")|,\s*(?=[}\]])"
+    r"|(?<![\w.+-])(?P<constant>" + _NONSTANDARD_CONSTANT + r")(?=\s*(?:[,}\]]|$))"
+    r"|(?P<control>" + _NON_JSON_CONTROL + r")",
     re.DOTALL,
 )
+_STRING_CONTROL = re.compile(r"\\.|(?P<raw>[\x00-\x1f])", re.DOTALL)
+
+
+def _leading_string_end(text: str, start: int) -> int:
+    match = _LEADING_STRING.match(text, start)
+    if match:
+        end = match.end()
+        if end == len(text) or text[end].isspace() or text[end] in "[{<`":
+            return end
+    return start
+
+
+def _incomplete_candidate_resume(text: str, start: int, error_pos: int) -> int:
+    if not _JSON_REPAIR_TOKENS.match(text, error_pos):
+        return error_pos
+
+    def mask_token(match: re.Match[str]) -> str:
+        # Use placeholders of the same width so the new error position still
+        # indexes the original response. This pass never supplies a value.
+        placeholder = {'string': '""', 'constant': '0'}.get(match.lastgroup, '')
+        return placeholder.ljust(len(match[0]))
+
+    masked = _JSON_REPAIR_TOKENS.sub(mask_token, text[start:])
+    try:
+        _JSON_DECODER.raw_decode(masked)
+    except json.JSONDecodeError as error:
+        return max(error_pos, start + error.pos)
+    except (ValueError, RecursionError):
+        pass
+    return error_pos
+
+
+def _fix_json_tokens(text: str, *, repair_strings: bool) -> str:
+    def replace_token(match: re.Match[str]) -> str:
+        kind = match.lastgroup
+        token = match[0]
+        if kind == "constant":
+            return token.lower() if token in ("True", "False") else "null"
+        if kind == "control":
+            return "" if repair_strings else token
+        if kind == "string":
+            if not repair_strings:
+                return token
+            # Escape literal C0 controls without deleting source text or touching
+            # existing escapes. DEL is valid inside a JSON string as-is.
+            token = _STRING_CONTROL.sub(
+                lambda char: json.dumps(char[0])[1:-1] if char.lastgroup else char[0],
+                token,
+            )
+            return _convert_single_quotes(token) if token[0] == "'" else token
+        return ""  # trailing comma
+
+    return _JSON_REPAIR_TOKENS.sub(replace_token, text)
 
 
 def fix_common_json_errors(text: str) -> str:
@@ -331,18 +391,7 @@ def fix_common_json_errors(text: str) -> str:
     if not text:
         return text
 
-    def replace_token(match: re.Match[str]) -> str:
-        constant = match.group("constant")
-        if constant in ("True", "False"):
-            return constant.lower()
-        if constant is not None:
-            return "null"
-        if match[0].startswith(","):
-            return ""
-        # The full quoted string also matches the pattern, but stays intact.
-        return match[0]
-
-    return _JSON_REPAIR_TOKENS.sub(replace_token, text)
+    return _fix_json_tokens(text, repair_strings=False)
 
 
 def clean_llm_json_response(response_text: str, remove_thinking: bool = True) -> str:
@@ -370,36 +419,71 @@ def clean_llm_json_response(response_text: str, remove_thinking: bool = True) ->
 
 
 _UNPARSED = object()
+_RESPONSE_WHITESPACE = re.compile(r"\s*")
+# A word after an opening fence can be a language label or a bare JSON scalar.
+_OPENING_FENCE = re.compile(
+    r"```(?:[ \t]*(?!(?:true|false|null|none|nan|infinity)\b)"
+    r"[a-z][\w+-]*(?=\s|```|$))?",
+    re.IGNORECASE,
+)
+
+
+def _skip_response_wrappers(
+    text: str, pos: int, *, remove_thinking: bool, opening: bool = False
+) -> int:
+    while True:
+        pos = _RESPONSE_WHITESPACE.match(text, pos).end()
+        if text.startswith("```", pos):
+            pos = _OPENING_FENCE.match(text, pos).end() if opening else pos + 3
+            continue
+        if remove_thinking:
+            match = _JSON_OR_THINKING_START.match(text, pos)
+            if match and match.lastgroup == "thinking":
+                pos = match.end()
+                continue
+        return pos
 
 
 def _parse_llm_json_response(
     response_text: str, remove_thinking: bool, auto_fix: bool
 ) -> Tuple[str, Any]:
-    text = clean_markdown_blocks(response_text)
-    if remove_thinking:
-        while (match := _JSON_OR_THINKING_START.match(text)) and match.lastgroup == "thinking":
-            text = clean_markdown_blocks(text[match.end():])
-
-    # Containers are decoded once by the selector. Try a complete scalar first
-    # so braces inside a standalone JSON string aren't treated as a result.
-    if text and text[0] not in "[{":
+    # Peel wrappers at value boundaries, not inside the source text being parsed.
+    text = response_text.strip()
+    start = _skip_response_wrappers(text, 0, remove_thinking=remove_thinking, opening=True)
+    pos = start
+    if start < len(text) and text[start] not in "[{":
         try:
-            return text, _JSON_DECODER.decode(text)
+            value, end = _JSON_DECODER.raw_decode(text, start)
         except (ValueError, RecursionError):
-            pass
+            match = _REPAIRABLE_SCALAR.match(text, start) if auto_fix else None
+            if match and _skip_response_wrappers(
+                text, match.end(), remove_thinking=remove_thinking
+            ) == len(text):
+                normalized = _repair_json(match[0])
+                try:
+                    return normalized, _JSON_DECODER.decode(normalized)
+                except (ValueError, RecursionError):
+                    pass
+        else:
+            if _skip_response_wrappers(text, end, remove_thinking=remove_thinking) == len(text):
+                return text[start:end], value
+        # A leading quoted scalar can be an example, not the actual result.
+        pos = _leading_string_end(text, start)
 
-    candidate = _select_json_candidate(text, auto_fix=auto_fix, remove_thinking=remove_thinking)
+    candidate = _select_json_candidate(
+        text, auto_fix=auto_fix, remove_thinking=remove_thinking, pos=pos
+    )
     if candidate is not None:
         return candidate.normalized, candidate.value
-
-    if auto_fix and text and text[0] not in "[{":
-        normalized = _repair_json(text)
-        if normalized != text:
+    body = text[start:].removesuffix("```").rstrip()
+    if auto_fix and body and body[0] not in "[{":
+        normalized = _repair_json(body)
+        if normalized != body:
             try:
                 return normalized, _JSON_DECODER.decode(normalized)
             except (ValueError, RecursionError):
                 pass
-    return text, _UNPARSED
+    return body, _UNPARSED
 
 
 def safe_parse_llm_json(
