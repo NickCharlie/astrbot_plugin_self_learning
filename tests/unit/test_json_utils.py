@@ -11,6 +11,7 @@ Tests LLM response parsing, markdown cleanup, and JSON validation:
 - validate_json_structure for schema validation
 - detect_llm_provider for model name detection
 """
+import json
 import sys
 
 import pytest
@@ -336,6 +337,38 @@ class TestSafeParseLlmJson:
         text = '[{"word": "comma,]"}, {"word": "flag: True"}]'
         assert clean_llm_json_response(f"```json\n{text}\n```") == text
 
+    def test_ignore_thinking_json_but_preserve_thinking_tags_inside_values(self):
+        values = [{"raw_content": '引用 <think>思考</think> [thought]推演[/thought],]\x7f'}]
+        text = json.dumps(values, ensure_ascii=False)
+        response = f'<THINK>{{"example": 1}}</THINK>\n结果：\n```json\n{text}\n```'
+        assert clean_llm_json_response(response) == text
+        assert safe_parse_llm_json(response) == values
+        assert safe_parse_llm_json(response, remove_thinking=False) == {"example": 1}
+
+    def test_quoted_thinking_tag_cannot_hide_later_json(self):
+        text = '["<think>"] [{"word": "first"}] </think>'
+        assert safe_parse_llm_json(text) == [{"word": "first"}]
+
+    def test_preserve_complete_scalar_string(self):
+        text = '<think>分析</think> "原文 {} <think>引用</think>"'
+        assert safe_parse_llm_json(text) == "原文 {} <think>引用</think>"
+
+    @pytest.mark.parametrize(
+        "text", ['[{"word":"first"},]', "[{'word':'first'}]", '[{"word":NaN}]']
+    )
+    def test_auto_fix_false_rejects_malformed_candidates_but_keeps_scanning(self, text):
+        assert safe_parse_llm_json(text, fallback_result="fallback", auto_fix=False) == "fallback"
+        assert safe_parse_llm_json(f'{text} [{{"word": "last"}}]', auto_fix=False) == [{"word": "last"}]
+
+    def test_repair_constants_and_escaped_apostrophes_in_array(self):
+        text = r"""[{'word': 'don\'t edit,]', 'signals': [True, False, None, NaN, -Infinity,],},]"""
+        expected = [{"word": "don't edit,]", "signals": [True, False, None, None, None]}]
+        assert safe_parse_llm_json(text) == expected
+        assert json.loads(clean_llm_json_response(text)) == expected
+
+    def test_parse_valid_json_null_does_not_return_fallback(self):
+        assert safe_parse_llm_json('null', fallback_result="fallback") is None
+
     def test_oversize_number_in_unrelated_array_does_not_hide_object(self):
         previous_limit = sys.get_int_max_str_digits()
         try:
@@ -371,6 +404,17 @@ class TestSafeParseLlmJson:
     )
     def test_unrepairable_container_is_not_reduced_to_first_element(self, text):
         assert safe_parse_llm_json(text) is None
+
+    @pytest.mark.parametrize(
+        "text",
+        ['[{"word": "first"}, {"word":', '{"nested": [{"word": "first"}]'],
+    )
+    def test_truncated_container_is_not_reduced_to_a_child(self, text):
+        assert safe_parse_llm_json(text) is None
+
+    def test_unmatched_prose_bracket_does_not_hide_later_result(self):
+        response = '[未闭合的说明\n结果: [{"word": "first"}]'
+        assert safe_parse_llm_json(response) == [{"word": "first"}]
 
     def test_parse_nested_json(self):
         """Test parsing nested JSON structure."""

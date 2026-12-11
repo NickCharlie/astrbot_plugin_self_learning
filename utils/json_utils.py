@@ -4,7 +4,7 @@ JSON解析工具 - 处理LLM返回结果的markdown清理和格式化
 """
 import json
 import re
-from typing import Any, NoReturn, Optional, List, Tuple
+from typing import Any, NamedTuple, NoReturn, Optional, List, Tuple
 from enum import Enum
 
 from astrbot.api import logger
@@ -223,51 +223,92 @@ def _contains_json_object(value: Any) -> bool:
     return False
 
 
+class _JsonCandidate(NamedTuple):
+    original: str
+    normalized: str
+    value: Any
+
+
+_JSON_START = re.compile(r"[\[{]")
+# Match complete thinking blocks as delimiters only between JSON candidates.
+# Advance past each candidate before searching again so tags quoted inside JSON
+# cannot hide a later result or be removed from a field's value.
+_JSON_OR_THINKING_START = re.compile(
+    r"[\[{]|(?P<thinking>"
+    + "|".join(
+        f"(?i:{pattern})" if flags & re.IGNORECASE else pattern
+        for pattern, flags in ThinkingTagPattern.PATTERNS
+    )
+    + ")",
+    re.DOTALL,
+)
+
+
+def _repair_json(text: str) -> str:
+    return _convert_single_quotes(fix_common_json_errors(clean_control_characters(text)))
+
+
+def _select_json_candidate(
+    text: str, *, auto_fix: bool, remove_thinking: bool = False
+) -> Optional[_JsonCandidate]:
+    starts = _JSON_OR_THINKING_START if remove_thinking else _JSON_START
+    first_array = None
+    pos = 0
+    while (match := starts.search(text, pos)) is not None:
+        start, pos = match.span()
+        if match.lastgroup == "thinking":
+            continue
+        try:
+            value, pos = _JSON_DECODER.raw_decode(text, start)
+        except (ValueError, RecursionError) as error:
+            end = _balanced_container_end(text, start)
+            if end is None:
+                # In a truncated container, skip children the decoder already
+                # consumed, while still allowing a new result after the error.
+                if isinstance(error, json.JSONDecodeError):
+                    pos = max(pos, error.pos)
+                continue
+            # Do not promote an inner object from an invalid outer container.
+            pos = end
+            if not auto_fix:
+                continue
+            fragment = text[start:pos]
+            normalized = _repair_json(fragment)
+            if normalized == fragment:
+                continue
+            try:
+                value = _JSON_DECODER.decode(normalized)
+            except (ValueError, RecursionError):
+                continue
+            candidate = _JsonCandidate(fragment, normalized, value)
+        else:
+            fragment = text[start:pos]
+            candidate = _JsonCandidate(fragment, fragment, value)
+
+        # Preserve standalone arrays, but in mixed text prefer an object or
+        # an array of actual objects over an earlier array of strings/numbers.
+        if (start == 0 and pos == len(text)) or _contains_json_object(value):
+            return candidate
+        if first_array is None:
+            first_array = candidate
+
+    return first_array
+
+
 def extract_json_content(text: str) -> str:
     """Extract a JSON object or array without treating its strings as syntax."""
     if not text:
         return text
-
     cleaned_text = text.strip()
-    first_array = None
-    skip_until = 0
-    for match in re.finditer(r"[\[{]", cleaned_text):
-        start = match.start()
-        if start < skip_until:
-            continue
-        try:
-            value, end = _JSON_DECODER.raw_decode(cleaned_text, start)
-        except (ValueError, RecursionError):
-            end = _balanced_container_end(cleaned_text, start)
-            if end is None:
-                continue
-            # Do not promote an inner object from an invalid outer container.
-            skip_until = end
-            candidate = cleaned_text[start:end]
-            repaired = _convert_single_quotes(fix_common_json_errors(candidate))
-            if repaired == candidate:
-                continue
-            try:
-                value = _JSON_DECODER.decode(repaired)
-            except (ValueError, RecursionError):
-                continue
-
-        fragment = cleaned_text[start:end]
-        # Preserve standalone arrays, but in mixed text prefer an object or
-        # an array of actual objects over an earlier array of strings/numbers.
-        if (start == 0 and end == len(cleaned_text)) or _contains_json_object(value):
-            return fragment
-        if first_array is None:
-            first_array = fragment
-        skip_until = end
-
-    return first_array if first_array is not None else cleaned_text
+    candidate = _select_json_candidate(cleaned_text, auto_fix=True)
+    return candidate.original if candidate is not None else cleaned_text
 
 
 _JSON_REPAIR_TOKENS = re.compile(
     r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'"
     r"|,\s*(?=[}\]])"
-    r"|:\s*(?P<constant>True|False|None|NULL|(?i:nan|-?infinity))\b",
+    r"|(?<![\w.+-])(?P<constant>True|False|None|NULL|(?i:nan|-?infinity))\b"
+    r"(?=\s*(?:[,}\]]|$))",
     re.DOTALL,
 )
 
@@ -293,9 +334,9 @@ def fix_common_json_errors(text: str) -> str:
     def replace_token(match: re.Match[str]) -> str:
         constant = match.group("constant")
         if constant in ("True", "False"):
-            return f": {constant.lower()}"
+            return constant.lower()
         if constant is not None:
-            return ": null"
+            return "null"
         if match[0].startswith(","):
             return ""
         # The full quoted string also matches the pattern, but stays intact.
@@ -324,28 +365,41 @@ def clean_llm_json_response(response_text: str, remove_thinking: bool = True) ->
     if not response_text:
         return response_text
 
-    # 清理流程：
-    # 1. 移除思考内容（如果启用）
-    if remove_thinking:
-        cleaned_text = remove_thinking_content(response_text)
-    else:
-        cleaned_text = response_text
-
-    # 2. 清理markdown代码块
-    cleaned_text = clean_markdown_blocks(cleaned_text)
-
-    # 3. 清理控制字符
-    cleaned_text = clean_control_characters(cleaned_text)
-
-    # 4. 提取JSON内容
-    cleaned_text = extract_json_content(cleaned_text)
-
-    # 5. 仅在严格解析失败时修复，避免替换合法字符串里的字面内容。
-    try:
-        _JSON_DECODER.decode(cleaned_text)
-    except (ValueError, RecursionError):
-        return fix_common_json_errors(cleaned_text)
+    cleaned_text, _ = _parse_llm_json_response(response_text, remove_thinking, auto_fix=True)
     return cleaned_text
+
+
+_UNPARSED = object()
+
+
+def _parse_llm_json_response(
+    response_text: str, remove_thinking: bool, auto_fix: bool
+) -> Tuple[str, Any]:
+    text = clean_markdown_blocks(response_text)
+    if remove_thinking:
+        while (match := _JSON_OR_THINKING_START.match(text)) and match.lastgroup == "thinking":
+            text = clean_markdown_blocks(text[match.end():])
+
+    # Containers are decoded once by the selector. Try a complete scalar first
+    # so braces inside a standalone JSON string aren't treated as a result.
+    if text and text[0] not in "[{":
+        try:
+            return text, _JSON_DECODER.decode(text)
+        except (ValueError, RecursionError):
+            pass
+
+    candidate = _select_json_candidate(text, auto_fix=auto_fix, remove_thinking=remove_thinking)
+    if candidate is not None:
+        return candidate.normalized, candidate.value
+
+    if auto_fix and text and text[0] not in "[{":
+        normalized = _repair_json(text)
+        if normalized != text:
+            try:
+                return normalized, _JSON_DECODER.decode(normalized)
+            except (ValueError, RecursionError):
+                pass
+    return text, _UNPARSED
 
 
 def safe_parse_llm_json(
@@ -376,33 +430,10 @@ def safe_parse_llm_json(
         return fallback_result
 
     try:
-        # 清理响应文本
-        cleaned_text = clean_llm_json_response(response_text, remove_thinking)
+        _, value = _parse_llm_json_response(response_text, remove_thinking, auto_fix)
+        if value is not _UNPARSED:
+            return value
 
-        # 第一次尝试：直接解析
-        try:
-            return json.loads(cleaned_text)
-        except json.JSONDecodeError:
-            pass
-
-        # 第二次尝试：如果启用了自动修复，尝试修复后再解析
-        if auto_fix:
-            fixed_text = fix_common_json_errors(cleaned_text)
-            try:
-                return json.loads(fixed_text)
-            except json.JSONDecodeError:
-                pass
-
-        # 第三次尝试：尝试使用更宽松的解析
-        # 处理可能的单引号问题
-        try:
-            # 只在字符串外部替换单引号为双引号
-            relaxed_text = _convert_single_quotes(cleaned_text)
-            return json.loads(relaxed_text)
-        except (json.JSONDecodeError, Exception):
-            pass
-
-        # 所有尝试都失败了
         logger.debug(f"JSON解析失败，原始响应（前200字符）: {response_text[:200]}...")
         return fallback_result
 
@@ -433,7 +464,11 @@ def _convert_single_quotes(text: str) -> str:
 
     for char in text:
         if escape_next:
-            result.append(char)
+            if char == "'" and string_char == "'":
+                # Apostrophes need no escape in the converted double-quoted string.
+                result[-1] = char
+            else:
+                result.append(char)
             escape_next = False
             continue
 
