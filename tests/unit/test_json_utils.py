@@ -11,6 +11,8 @@ Tests LLM response parsing, markdown cleanup, and JSON validation:
 - validate_json_structure for schema validation
 - detect_llm_provider for model name detection
 """
+import sys
+
 import pytest
 
 from utils.json_utils import (
@@ -305,6 +307,70 @@ class TestSafeParseLlmJson:
     )
     def test_preserve_array_boundary_in_llm_response(self, text, expected):
         assert safe_parse_llm_json(text) == expected
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('["{"] {"word": "first"} [end]', {"word": "first"}),
+            ('["{}"] [{"word": "first"}]', [{"word": "first"}]),
+            ('Result {draft marker}: [{"word": "first"}]', [{"word": "first"}]),
+            ('[123] text ["{}", {"word": "first"}] [end]', ["{}", {"word": "first"}]),
+            (r'[{"word": "escaped \" and []{}"}]', [{"word": 'escaped " and []{}'}]),
+            ('["{"]', ["{"]),
+            ('[[{"word": "first"}]]', [[{"word": "first"}]]),
+            (
+                '[{"word": "comma,]"}, {"word": "flag: True"}]',
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+            (
+                '{"word": "comma,}", "note": "value: NULL"}',
+                {"word": "comma,}", "note": "value: NULL"},
+            ),
+            ('{"score": NaN}', {"score": None}),
+        ],
+    )
+    def test_parse_json_without_treating_strings_as_syntax(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
+    def test_keep_valid_json_unchanged_in_cleanup(self):
+        text = '[{"word": "comma,]"}, {"word": "flag: True"}]'
+        assert clean_llm_json_response(f"```json\n{text}\n```") == text
+
+    def test_oversize_number_in_unrelated_array_does_not_hide_object(self):
+        previous_limit = sys.get_int_max_str_digits()
+        try:
+            sys.set_int_max_str_digits(sys.int_info.str_digits_check_threshold)
+            number = "9" * (sys.get_int_max_str_digits() + 1)
+            assert safe_parse_llm_json(f'[{number}] {{"word": "first"}}') == {"word": "first"}
+        finally:
+            sys.set_int_max_str_digits(previous_limit)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            (
+                'Result: {"items": [{"word": "first"}], "flag": True} [end]',
+                {"items": [{"word": "first"}], "flag": True},
+            ),
+            (
+                '[note] [{"word": "comma,]"}, {"word": "flag: True"},] [end]',
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+            (
+                "[{'word': 'comma,]'}, {'word': 'flag: True'}]",
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+        ],
+    )
+    def test_repair_whole_container_instead_of_using_an_inner_value(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
+    @pytest.mark.parametrize(
+        "text",
+        ['[{"word": "first"}, {"word": INVALID}]', '[{"word": "first"}, INVALID]'],
+    )
+    def test_unrepairable_container_is_not_reduced_to_first_element(self, text):
+        assert safe_parse_llm_json(text) is None
 
     def test_parse_nested_json(self):
         """Test parsing nested JSON structure."""
