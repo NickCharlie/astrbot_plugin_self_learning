@@ -497,6 +497,41 @@ class TestSafeParseLlmJson:
         response = f'{text}\nResult: [{{"word":"real"}}]'
         assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
 
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            '[{"word":"partial"}, NaN',
+            '[Infinity, {"word":"partial"}',
+            '[错误, {"word":"partial"}',
+            r'[{"word":"partial", "source":"invalid \q and {}"}',
+        ],
+    )
+    def test_resume_after_corrupt_truncated_array(self, text, auto_fix):
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        response = f'{text}\nResult: [{{"word":"real"}}]'
+        assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    def test_oversize_integer_in_truncated_array_does_not_yield_a_child(self, auto_fix):
+        previous_limit = sys.get_int_max_str_digits()
+        try:
+            sys.set_int_max_str_digits(sys.int_info.str_digits_check_threshold)
+            number = "9" * (sys.get_int_max_str_digits() + 1)
+            text = f'[{number}, {{"word":"partial"}}'
+            assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+            response = f'{text}\nResult: [{{"word":"real"}}]'
+            assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
+        finally:
+            sys.set_int_max_str_digits(previous_limit)
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    def test_mismatched_container_does_not_yield_a_child(self, auto_fix):
+        text = '{"bad":, "inner": {"word":"partial"}]'
+        response = f'{text} [{{"word":"real"}}]'
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
+
     def test_unmatched_prose_bracket_does_not_hide_later_result(self):
         response = '[未闭合的说明\n结果: [{"word": "first"}]'
         assert safe_parse_llm_json(response) == [{"word": "first"}]

@@ -187,10 +187,13 @@ def _reject_json_constant(value: str) -> NoReturn:
 
 
 _JSON_DECODER = json.JSONDecoder(parse_constant=_reject_json_constant)
+# Only used to locate the end of malformed input, including integers that the
+# actual decoder will not accept. Values produced here are never returned.
+_JSON_BOUNDARY_DECODER = json.JSONDecoder(parse_int=lambda _: 0)
 
 
-def _balanced_container_end(text: str, start: int) -> Optional[int]:
-    """Find the boundary for a repair attempt without cutting out inner values."""
+def _container_end(text: str, start: int) -> Optional[int]:
+    """Find the extent of a container without promoting any inner values."""
     closers: List[str] = []
     quote = None
     escaped = False
@@ -208,8 +211,13 @@ def _balanced_container_end(text: str, start: int) -> Optional[int]:
         elif char in "[{":
             closers.append("]" if char == "[" else "}")
         elif char in "]}":
-            if char != closers.pop():
-                return None
+            if char != closers[-1] and char in closers:
+                # Close up to the matching opener if an inner closer is missing.
+                while closers[-1] != char:
+                    closers.pop()
+            # Otherwise consume the closer for the innermost opener anyway.
+            # The real decoder still rejects the mismatched delimiters.
+            closers.pop()
             if not closers:
                 return index + 1
     return None
@@ -270,12 +278,11 @@ def _select_json_candidate(
         try:
             value, pos = _JSON_DECODER.raw_decode(text, start)
         except (ValueError, RecursionError) as error:
-            end = _balanced_container_end(text, start)
+            end = _container_end(text, start)
             if end is None:
-                # In a truncated container, skip children the decoder already
-                # consumed, while still allowing a new result after the error.
-                if isinstance(error, json.JSONDecodeError):
-                    pos = max(pos, _incomplete_candidate_resume(text, start, error))
+                # Skip children of an incomplete container while still
+                # allowing a new result after a syntax error.
+                pos = _incomplete_candidate_resume(text, start, error)
                 continue
             # Do not promote an inner object from an invalid outer container.
             pos = end
@@ -328,20 +335,23 @@ _STRING_CONTROL = re.compile(r"\\.|(?P<raw>[\x00-\x1f])", re.DOTALL)
 # An invalid bare value followed by a delimiter still belongs to the outer
 # container. Mask it only when finding the resume position, never when repairing.
 _JSON_RESUME_TOKENS = re.compile(
-    _JSON_REPAIR_TOKENS.pattern + r"|\b(?P<unknown>[A-Za-z_]\w*)(?=\s*[,}\]])",
+    _JSON_REPAIR_TOKENS.pattern + r"|\b(?P<unknown>[^\W\d]\w*)(?=\s*[,}\]])",
     re.DOTALL,
 )
 
 
 def _incomplete_candidate_resume(
-    text: str, start: int, error: json.JSONDecodeError
+    text: str, start: int, error: ValueError | RecursionError
 ) -> int:
-    if error.msg == "Unterminated string starting at":
-        # The decoder reached EOF inside a string, not a new candidate.
-        return len(text)
-    error_pos = error.pos
-    if not _JSON_RESUME_TOKENS.match(text, error_pos):
-        return error_pos
+    error_pos = start + 1
+    if isinstance(error, json.JSONDecodeError):
+        error_pos = error.pos
+        if error.msg == "Unterminated string starting at":
+            return len(text)
+        # For escape errors the reported offset is inside the string, so token
+        # matching at that offset alone would expose the rest of the string.
+        if not error.msg.startswith("Invalid \\") and not _JSON_RESUME_TOKENS.match(text, error_pos):
+            return error_pos
 
     def mask_token(match: re.Match[str]) -> str:
         # Use placeholders of the same width so the new error position still
@@ -351,14 +361,20 @@ def _incomplete_candidate_resume(
 
     masked = _JSON_RESUME_TOKENS.sub(mask_token, text[start:])
     try:
-        _JSON_DECODER.raw_decode(masked)
+        _, end = _JSON_BOUNDARY_DECODER.raw_decode(masked)
     except json.JSONDecodeError as masked_error:
         if masked_error.msg == "Unterminated string starting at":
             return len(text)
+        if masked_error.msg.startswith("Invalid \\"):
+            # A string without a closing quote could not be masked. Do not
+            # interpret its remaining same-line text as another candidate.
+            newline = text.find("\n", start + masked_error.pos)
+            return len(text) if newline == -1 else max(error_pos, newline)
         return max(error_pos, start + masked_error.pos)
-    except (ValueError, RecursionError):
-        pass
-    return error_pos
+    except RecursionError:
+        return len(text)
+    return max(error_pos, start + end)
+
 
 def _fix_json_tokens(text: str, *, repair_strings: bool) -> str:
     def replace_token(match: re.Match[str]) -> str:
