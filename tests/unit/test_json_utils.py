@@ -373,6 +373,31 @@ class TestSafeParseLlmJson:
         assert extract_json_content('"standalone {}"') == '"standalone {}"'
 
     @pytest.mark.parametrize(
+        "prefix",
+        [
+            '说明 "这里有 {}"：',
+            '"example {}":',
+            "例如“样例 {}”再看结果：",
+            r"Model's note: 'don\'t emit {}'; result:",
+            'Unmatched quote " on the previous line:',
+        ],
+    )
+    def test_ignore_braces_in_quoted_prose_before_json(self, prefix):
+        result = '[{"word":"real"}]'
+        text = f'{prefix}\n```json\n{result}\n```'
+        assert extract_json_content(text) == result
+        assert clean_llm_json_response(text) == result
+        assert safe_parse_llm_json(text, auto_fix=False) == [{"word": "real"}]
+
+    def test_stray_quote_does_not_consume_inline_json(self):
+        text = 'Unmatched quote " before the result: [{"word":"real"}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+
+    def test_thinking_tags_quoted_in_prose_do_not_hide_the_result(self):
+        text = '引文："<think>"\n[{"word":"real"}]\n引文："</think>"'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+
+    @pytest.mark.parametrize(
         ("text", "expected"),
         [
             ('```json [{"word":"first"}]\n```', [{"word": "first"}]),
@@ -458,6 +483,19 @@ class TestSafeParseLlmJson:
     def test_truncated_container_with_repairable_token_does_not_yield_child(self, text, auto_fix):
         assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
         assert safe_parse_llm_json(f'{text} [{{"word":"real"}}]', auto_fix=auto_fix) == [{"word": "real"}]
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            '[{"word":"first"}, INVALID, {"word":"second"}',
+            '[{"word":"first"}, {"word":"unfinished {}',
+        ],
+    )
+    def test_corrupt_truncated_container_does_not_yield_child(self, text, auto_fix):
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        response = f'{text}\nResult: [{{"word":"real"}}]'
+        assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
 
     def test_unmatched_prose_bracket_does_not_hide_later_result(self):
         response = '[未闭合的说明\n结果: [{"word": "first"}]'

@@ -22,7 +22,12 @@ async def test_extract_candidates_keeps_model_array_and_exact_source_text(needs_
     body = json.dumps(candidates, ensure_ascii=False)
     if needs_repair:
         body = body[:-1] + ",]"
-    response = f'<think>{{"content": "example"}}</think>\n结果 ["{{"]\n```json\n{body}\n```'
+    response = (
+        '<think>{"content": "example"}</think>\n'
+        '输出示例 "{}"，实际结果如下：\n'
+        '["{"]\n'
+        f'```json\n{body}\n```'
+    )
     llm = SimpleNamespace(generate_response=AsyncMock(return_value=response))
     miner = JargonMiner("group-a", llm, None, SimpleNamespace())
 
