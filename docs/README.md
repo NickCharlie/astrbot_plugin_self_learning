@@ -6,7 +6,7 @@ AstrBot 自主学习插件的实现文档和使用文档。
 
 - 插件名: `astrbot_plugin_self_learning`
 - 展示名: `self-learning`
-- 当前元数据版本: `5.0.3`
+- 当前元数据版本: `5.0.4`
 - 最低 AstrBot 版本: `4.11.4`
 - 已验证的 AstrBot 版本: `4.30.0`（兼容策略见 [development.md](development.md)）
 - 主要入口: `main.py`
