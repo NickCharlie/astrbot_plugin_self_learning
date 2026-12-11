@@ -560,6 +560,11 @@ class TestSafeParseLlmJson:
         assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
 
     @pytest.mark.parametrize("auto_fix", [True, False])
+    def test_fence_inside_unclosed_container_does_not_expose_inner_result(self, auto_fix):
+        text = '[{"word":"partial",\n```json\n[{"word":"embedded"}]\n```\n'
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
     def test_oversize_integer_in_truncated_array_does_not_yield_a_child(self, auto_fix):
         previous_limit = sys.get_int_max_str_digits()
         try:

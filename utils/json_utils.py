@@ -317,6 +317,37 @@ def _repair_candidate(fragment: str) -> Optional[_JsonCandidate]:
     return None
 
 
+def _fence_inside_container(text: str, start: int, fence: int) -> bool:
+    """Whether the fence at `fence` sits inside the container at `start`.
+
+    Returns True only when the container is still open at the fence *and* no
+    string is open there. An unterminated string means the fence may belong to
+    a later section, so it stays a valid recovery boundary.
+    """
+    closers: List[str] = []
+    quote = None
+    escaped = False
+    for index in range(start, fence):
+        char = text[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+        elif char in ('"', "'"):
+            quote = char
+        elif char in "[{":
+            closers.append("]" if char == "[" else "}")
+        elif char in "]}":
+            if closers:
+                closers.pop()
+            if not closers:
+                return False
+    return bool(closers) and quote is None
+
+
 def _select_json_candidate(
     text: str, *, auto_fix: bool, remove_thinking: bool = False, pos: int = 0
 ) -> Optional[_JsonCandidate]:
@@ -347,13 +378,22 @@ def _select_json_candidate(
             if candidate is None:
                 if start >= next_fence:
                     fence = _JSON_FENCE_RESTART.search(text, start + 1)
+                    if (
+                        fence is not None
+                        and end is None
+                        and _fence_inside_container(text, start, fence.start())
+                    ):
+                        # The fence is content of this damaged container. Its
+                        # contents are not results, and nothing after it can be
+                        # separated from the container that never closed.
+                        return None
                     next_fence = fence.start() if fence else len(text)
                     boundary = None
                 if end is None:
                     # Keep recovery inside an incomplete container's section;
                     # its unfinished string must not consume the next fence.
                     if boundary is None:
-                        boundary = _ResumeBoundary(text[:next_fence])
+                        boundary = _ResumeBoundary(text, next_fence)
                     pos = _incomplete_candidate_resume(boundary, start, error)
                 else:
                     # Never promote an inner object from an invalid container.
@@ -419,18 +459,28 @@ def _mask_resume_token(match: re.Match[str]) -> str:
 
 
 class _ResumeBoundary:
-    def __init__(self, text: str):
-        self.text = text
-        self.start = len(text)
+    """Masked view of one recovery section of the response.
+
+    The whole response is kept and reads stop at `limit`, so repeated section
+    recovery never copies a growing prefix.
+    """
+
+    def __init__(self, text: str, limit: Optional[int] = None):
+        self.full = text
+        self.limit = len(text) if limit is None else min(limit, len(text))
+        self.start = self.limit
         self.masked = ""
+
+    def section(self, start: int, stop: int) -> str:
+        return self.full[start:min(stop, self.limit)]
 
     def mask_from(self, start: int) -> Tuple[str, int]:
         # If the opener survived masking, it was outside the previous pass's
         # strings and can reuse that suffix. Otherwise mask from it afresh.
         offset = start - self.start
-        if offset < 0 or self.masked[offset] != self.text[start]:
+        if offset < 0 or offset >= len(self.masked) or self.masked[offset] != self.full[start]:
             self.start = start
-            self.masked = _JSON_RESUME_TOKENS.sub(_mask_resume_token, self.text[start:])
+            self.masked = _JSON_RESUME_TOKENS.sub(_mask_resume_token, self.full[start:self.limit])
             offset = 0
         return self.masked, offset
 
@@ -438,7 +488,7 @@ class _ResumeBoundary:
 def _incomplete_candidate_resume(
     boundary: _ResumeBoundary, start: int, error: ValueError | RecursionError
 ) -> int:
-    text = boundary.text
+    text = boundary.section(0, boundary.limit)
     error_pos = start + 1
     inside_string = False
     if isinstance(error, json.JSONDecodeError):
