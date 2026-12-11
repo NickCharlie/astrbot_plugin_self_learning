@@ -18,6 +18,16 @@ from .app import create_app, register_blueprints
 from .dependencies import get_container
 
 
+def _probe_tcp(host: str, port: int, timeout: float) -> bool:
+    """同步 TCP connect 探测，供异步方法放入线程池执行，避免阻塞事件循环"""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(timeout)
+            return s.connect_ex((host, port)) == 0
+    except OSError:
+        return False
+
+
 class Server:
     """WebUI 服务器（守护线程模式）"""
 
@@ -75,7 +85,7 @@ class Server:
                 return
 
             # 检查端口是否可用，不可用则尝试清理
-            if not self._is_port_available(self.port):
+            if not await self._is_port_available(self.port):
                 logger.warning(f"[WebUI] 端口 {self.port} 被占用，尝试清理...")
                 await self._kill_port_holder(self.port)
 
@@ -146,17 +156,12 @@ class Server:
         except Exception as e:
             logger.error(f"[WebUI] 停止服务器失败: {e}", exc_info=True)
 
-    def _is_port_available(self, port: int) -> bool:
+    async def _is_port_available(self, port: int) -> bool:
         """检查端口是否已有监听者（connect 探测，避免绑定通配地址）"""
         check_host = "127.0.0.1" if self.host in ("0.0.0.0", "::", "") else self.host
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.settimeout(0.2)
-                # connect 失败 = 无人监听 = 可用；成功 = 已被占用
-                return s.connect_ex((check_host, port)) != 0
-        except OSError:
-            # 无法探测时视为可用，真正绑定时如有冲突会由 uvicorn 报错
-            return True
+        loop = asyncio.get_running_loop()
+        # connect 失败 = 无人监听 = 可用；成功 = 已被占用
+        return not await loop.run_in_executor(None, _probe_tcp, check_host, port, 0.2)
 
     async def _kill_port_holder(self, port: int):
         """清理占用端口的进程（exec + 参数列表，避免 shell 拼接）"""
@@ -208,15 +213,6 @@ class Server:
 
     async def _verify_tcp(self) -> bool:
         """验证服务器端口是否已监听"""
-        loop = asyncio.get_event_loop()
-
-        def check():
-            try:
-                check_host = "127.0.0.1" if self.host == "0.0.0.0" else self.host
-                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                    s.settimeout(1)
-                    return s.connect_ex((check_host, self.port)) == 0
-            except Exception:
-                return False
-
-        return await loop.run_in_executor(None, check)
+        check_host = "127.0.0.1" if self.host in ("0.0.0.0", "::", "") else self.host
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, _probe_tcp, check_host, self.port, 1.0)
