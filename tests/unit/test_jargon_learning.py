@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -6,7 +7,31 @@ import pytest
 from astrbot_plugin_self_learning.services.core_learning.v2_learning_integration import (
     V2LearningIntegration,
 )
+from astrbot_plugin_self_learning.services.jargon.jargon_miner import JargonMiner
 from astrbot_plugin_self_learning.services.learning.jargon_learning import JargonLearningModule
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+@pytest.mark.parametrize("needs_repair", [False, True])
+async def test_extract_candidates_keeps_model_array_and_exact_source_text(needs_repair):
+    candidates = [
+        {"content": "qv猫", "raw_content": ['群友说 "qv猫" <think>引用</think>,]']},
+        {"content": "zq喵", "raw_content": ["原话：[thought]zq喵[/thought] value: True\x7f结尾"]},
+    ]
+    body = json.dumps(candidates, ensure_ascii=False)
+    if needs_repair:
+        body = body[:-1] + ",]"
+    response = (
+        '<think>{"content": "example"}</think>\n'
+        '输出示例 "{}"，实际结果如下：\n'
+        '["{"]\n'
+        f'```json\n{body}\n```'
+    )
+    llm = SimpleNamespace(generate_response=AsyncMock(return_value=response))
+    miner = JargonMiner("group-a", llm, None, SimpleNamespace())
+
+    assert await miner.extract_candidates("合成聊天原文") == candidates
 
 
 @pytest.mark.unit

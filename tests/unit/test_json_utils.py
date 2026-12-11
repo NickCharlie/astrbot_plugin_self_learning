@@ -11,6 +11,9 @@ Tests LLM response parsing, markdown cleanup, and JSON validation:
 - validate_json_structure for schema validation
 - detect_llm_provider for model name detection
 """
+import json
+import sys
+
 import pytest
 
 from utils.json_utils import (
@@ -286,6 +289,217 @@ class TestSafeParseLlmJson:
         text = "{'key': 'value'}"
         result = safe_parse_llm_json(text)
         assert result == {"key": "value"}
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('[{"word": "first"}]', [{"word": "first"}]),
+            (
+                'Results: [{"word": "first"}, {"word": "second"}] [end]',
+                [{"word": "first"}, {"word": "second"}],
+            ),
+            ('```json\n[{"word": "first"}]\n```', [{"word": "first"}]),
+            (
+                '[note] {"items": [{"word": "first"}]} [end]',
+                {"items": [{"word": "first"}]},
+            ),
+            ('[123] {"word": "first"} [end]', {"word": "first"}),
+        ],
+    )
+    def test_preserve_array_boundary_in_llm_response(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('["{"] {"word": "first"} [end]', {"word": "first"}),
+            ('["{}"] [{"word": "first"}]', [{"word": "first"}]),
+            ('Result {draft marker}: [{"word": "first"}]', [{"word": "first"}]),
+            ('[123] text ["{}", {"word": "first"}] [end]', ["{}", {"word": "first"}]),
+            (r'[{"word": "escaped \" and []{}"}]', [{"word": 'escaped " and []{}'}]),
+            ('["{"]', ["{"]),
+            ('[[{"word": "first"}]]', [[{"word": "first"}]]),
+            (
+                '[{"word": "comma,]"}, {"word": "flag: True"}]',
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+            (
+                '{"word": "comma,}", "note": "value: NULL"}',
+                {"word": "comma,}", "note": "value: NULL"},
+            ),
+            ('{"score": NaN}', {"score": None}),
+        ],
+    )
+    def test_parse_json_without_treating_strings_as_syntax(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
+    def test_keep_valid_json_unchanged_in_cleanup(self):
+        text = '[{"word": "comma,]"}, {"word": "flag: True"}]'
+        assert clean_llm_json_response(f"```json\n{text}\n```") == text
+
+    def test_ignore_thinking_json_but_preserve_thinking_tags_inside_values(self):
+        values = [{"raw_content": '引用 <think>思考</think> [thought]推演[/thought],]\x7f'}]
+        text = json.dumps(values, ensure_ascii=False)
+        response = f'<THINK>{{"example": 1}}</THINK>\n结果：\n```json\n{text}\n```'
+        assert clean_llm_json_response(response) == text
+        assert safe_parse_llm_json(response) == values
+        assert safe_parse_llm_json(response, remove_thinking=False) == {"example": 1}
+
+    @pytest.mark.parametrize("tag", ["thinking", "thought"])
+    def test_skip_bracketed_thinking_blocks_before_json(self, tag):
+        text = f'[123] [{tag}]{{"example": 1}}[/{tag}] [{{"word": "real"}}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+        assert safe_parse_llm_json(text, remove_thinking=False) == {"example": 1}
+
+    def test_quoted_thinking_tag_cannot_hide_later_json(self):
+        text = '["<think>"] [{"word": "first"}] </think>'
+        assert safe_parse_llm_json(text) == [{"word": "first"}]
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            '<think>分析</think> "原文 {} <think>引用</think>"',
+            '"原文 {} <think>引用</think>" <think>备注</think>',
+            "'原文 {} <think>引用</think>'",
+        ],
+    )
+    def test_preserve_complete_scalar_string(self, text):
+        assert safe_parse_llm_json(text) == "原文 {} <think>引用</think>"
+
+    def test_quoted_prefix_does_not_hide_later_container(self):
+        text = '"example {}" [{"word": "real"}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+        assert extract_json_content(text) == '[{"word": "real"}]'
+        assert extract_json_content('"standalone {}"') == '"standalone {}"'
+
+    @pytest.mark.parametrize(
+        "prefix",
+        [
+            '说明 "这里有 {}"：',
+            '"example {}":',
+            "例如“样例 {}”再看结果：",
+            r"Model's note: 'don\'t emit {}'; result:",
+            'Unmatched quote " on the previous line:',
+        ],
+    )
+    def test_ignore_braces_in_quoted_prose_before_json(self, prefix):
+        result = '[{"word":"real"}]'
+        text = f'{prefix}\n```json\n{result}\n```'
+        assert extract_json_content(text) == result
+        assert clean_llm_json_response(text) == result
+        assert safe_parse_llm_json(text, auto_fix=False) == [{"word": "real"}]
+
+    def test_stray_quote_does_not_consume_inline_json(self):
+        text = 'Unmatched quote " before the result: [{"word":"real"}]'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+
+    def test_thinking_tags_quoted_in_prose_do_not_hide_the_result(self):
+        text = '引文："<think>"\n[{"word":"real"}]\n引文："</think>"'
+        assert safe_parse_llm_json(text) == [{"word": "real"}]
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('```json [{"word":"first"}]\n```', [{"word": "first"}]),
+            ('```true```', True),
+            ('```JSON\n"原文 {}"\n``` <think>备注</think>', '原文 {}'),
+        ],
+    )
+    def test_parse_inline_fences_and_trailing_thinking(self, text, expected):
+        assert safe_parse_llm_json(text, auto_fix=False) == expected
+
+    @pytest.mark.parametrize("quote", ['"', "'"])
+    def test_preserve_raw_controls_and_markdown_inside_repaired_strings(self, quote):
+        source = "before\x7fafter\x00\n```\nsecond\tline"
+        text = f'```json\n[{{"raw_content":{quote}{source}{quote}}},]\n```'
+        expected = [{"raw_content": source}]
+        assert safe_parse_llm_json(text) == expected
+        assert json.loads(clean_llm_json_response(text)) == expected
+        assert safe_parse_llm_json(text, auto_fix=False) is None
+
+    @pytest.mark.parametrize(
+        "text", ['[{"word":"first"},]', "[{'word':'first'}]", '[{"word":NaN}]']
+    )
+    def test_auto_fix_false_rejects_malformed_candidates_but_keeps_scanning(self, text):
+        assert safe_parse_llm_json(text, fallback_result="fallback", auto_fix=False) == "fallback"
+        assert safe_parse_llm_json(f'{text} [{{"word": "last"}}]', auto_fix=False) == [{"word": "last"}]
+
+    def test_repair_constants_and_escaped_apostrophes_in_array(self):
+        text = r"""[{'word': 'don\'t edit,]', 'signals': [True, False, None, NaN, -Infinity,],},]"""
+        expected = [{"word": "don't edit,]", "signals": [True, False, None, None, None]}]
+        assert safe_parse_llm_json(text) == expected
+        assert json.loads(clean_llm_json_response(text)) == expected
+
+    def test_parse_valid_json_null_does_not_return_fallback(self):
+        assert safe_parse_llm_json('null', fallback_result="fallback") is None
+
+    def test_oversize_number_in_unrelated_array_does_not_hide_object(self):
+        previous_limit = sys.get_int_max_str_digits()
+        try:
+            sys.set_int_max_str_digits(sys.int_info.str_digits_check_threshold)
+            number = "9" * (sys.get_int_max_str_digits() + 1)
+            assert safe_parse_llm_json(f'[{number}] {{"word": "first"}}') == {"word": "first"}
+        finally:
+            sys.set_int_max_str_digits(previous_limit)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            (
+                'Result: {"items": [{"word": "first"}], "flag": True} [end]',
+                {"items": [{"word": "first"}], "flag": True},
+            ),
+            (
+                '[note] [{"word": "comma,]"}, {"word": "flag: True"},] [end]',
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+            (
+                "[{'word': 'comma,]'}, {'word': 'flag: True'}]",
+                [{"word": "comma,]"}, {"word": "flag: True"}],
+            ),
+        ],
+    )
+    def test_repair_whole_container_instead_of_using_an_inner_value(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
+    @pytest.mark.parametrize(
+        "text",
+        ['[{"word": "first"}, {"word": INVALID}]', '[{"word": "first"}, INVALID]'],
+    )
+    def test_unrepairable_container_is_not_reduced_to_first_element(self, text):
+        assert safe_parse_llm_json(text) is None
+
+    @pytest.mark.parametrize(
+        "text",
+        ['[{"word": "first"}, {"word":', '{"nested": [{"word": "first"}]'],
+    )
+    def test_truncated_container_is_not_reduced_to_a_child(self, text):
+        assert safe_parse_llm_json(text) is None
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    @pytest.mark.parametrize(
+        "text", ['{"flag": True, "items":[{"word":"first"}]', "{'items':[{\"word\":\"first\"}]"]
+    )
+    def test_truncated_container_with_repairable_token_does_not_yield_child(self, text, auto_fix):
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        assert safe_parse_llm_json(f'{text} [{{"word":"real"}}]', auto_fix=auto_fix) == [{"word": "real"}]
+
+    @pytest.mark.parametrize("auto_fix", [True, False])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            '[{"word":"first"}, INVALID, {"word":"second"}',
+            '[{"word":"first"}, {"word":"unfinished {}',
+        ],
+    )
+    def test_corrupt_truncated_container_does_not_yield_child(self, text, auto_fix):
+        assert safe_parse_llm_json(text, auto_fix=auto_fix) is None
+        response = f'{text}\nResult: [{{"word":"real"}}]'
+        assert safe_parse_llm_json(response, auto_fix=auto_fix) == [{"word": "real"}]
+
+    def test_unmatched_prose_bracket_does_not_hide_later_result(self):
+        response = '[未闭合的说明\n结果: [{"word": "first"}]'
+        assert safe_parse_llm_json(response) == [{"word": "first"}]
 
     def test_parse_nested_json(self):
         """Test parsing nested JSON structure."""

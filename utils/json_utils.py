@@ -4,7 +4,7 @@ JSON解析工具 - 处理LLM返回结果的markdown清理和格式化
 """
 import json
 import re
-from typing import Any, Optional, List, Tuple
+from typing import Any, NamedTuple, NoReturn, Optional, List, Tuple
 from enum import Enum
 
 from astrbot.api import logger
@@ -156,6 +156,9 @@ def clean_markdown_blocks(text: str) -> str:
     return cleaned_text
 
 
+_NON_JSON_CONTROL = r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]"
+
+
 def clean_control_characters(text: str) -> str:
     """
     移除或转义无效的控制字符
@@ -173,44 +176,211 @@ def clean_control_characters(text: str) -> str:
         return text
 
     # 移除无效的控制字符（保留 \t \n \r）
-    cleaned_text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+    cleaned_text = re.sub(_NON_JSON_CONTROL, '', text)
 
     return cleaned_text
+
+
+def _reject_json_constant(value: str) -> NoReturn:
+    # Python's decoder otherwise accepts NaN and Infinity without repair.
+    raise ValueError(f"Non-standard JSON constant: {value}")
+
+
+_JSON_DECODER = json.JSONDecoder(parse_constant=_reject_json_constant)
+
+
+def _balanced_container_end(text: str, start: int) -> Optional[int]:
+    """Find the boundary for a repair attempt without cutting out inner values."""
+    closers: List[str] = []
+    quote = None
+    escaped = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+        elif char in ('"', "'"):
+            quote = char
+        elif char in "[{":
+            closers.append("]" if char == "[" else "}")
+        elif char in "]}":
+            if char != closers.pop():
+                return None
+            if not closers:
+                return index + 1
+    return None
+
+
+def _contains_json_object(value: Any) -> bool:
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            return True
+        if isinstance(item, list):
+            pending.extend(item)
+    return False
+
+
+class _JsonCandidate(NamedTuple):
+    original: str
+    normalized: str
+    value: Any
+
+
+# Between containers, skip complete single-line quotations before considering
+# their contents as JSON or thinking tags. Do not treat contractions or a stray
+# opening quote followed by a JSON key as a quotation.
+_PROSE_QUOTE = (
+    r"(?P<quote>(?<![\w\\])(?:"
+    r'"(?:[^"\\\r\n]|\\[^\r\n])*"'
+    r"|'(?:[^'\\\r\n]|\\[^\r\n])*')(?![\w\"'])"
+    r"|“[^“”\r\n]*”|‘[^‘’\r\n]*’)"
+)
+_JSON_START = re.compile(_PROSE_QUOTE + r"|[\[{]")
+_JSON_OR_THINKING_START = re.compile(
+    _PROSE_QUOTE
+    + r"|(?P<thinking>"
+    + "|".join(
+        f"(?i:{pattern})" if flags & re.IGNORECASE else pattern
+        for pattern, flags in ThinkingTagPattern.PATTERNS
+    )
+    + r")|[\[{]",
+    re.DOTALL,
+)
+
+
+def _repair_json(text: str) -> str:
+    return _fix_json_tokens(text, repair_strings=True)
+
+
+def _select_json_candidate(
+    text: str, *, auto_fix: bool, remove_thinking: bool = False, pos: int = 0
+) -> Optional[_JsonCandidate]:
+    starts = _JSON_OR_THINKING_START if remove_thinking else _JSON_START
+    first_array = None
+    while (match := starts.search(text, pos)) is not None:
+        start, pos = match.span()
+        if match.lastgroup is not None:
+            continue
+        try:
+            value, pos = _JSON_DECODER.raw_decode(text, start)
+        except (ValueError, RecursionError) as error:
+            end = _balanced_container_end(text, start)
+            if end is None:
+                # In a truncated container, skip children the decoder already
+                # consumed, while still allowing a new result after the error.
+                if isinstance(error, json.JSONDecodeError):
+                    pos = max(pos, _incomplete_candidate_resume(text, start, error))
+                continue
+            # Do not promote an inner object from an invalid outer container.
+            pos = end
+            if not auto_fix:
+                continue
+            fragment = text[start:pos]
+            normalized = _repair_json(fragment)
+            if normalized == fragment:
+                continue
+            try:
+                value = _JSON_DECODER.decode(normalized)
+            except (ValueError, RecursionError):
+                continue
+            candidate = _JsonCandidate(fragment, normalized, value)
+        else:
+            fragment = text[start:pos]
+            candidate = _JsonCandidate(fragment, fragment, value)
+
+        # Preserve standalone arrays, but in mixed text prefer an object or
+        # an array of actual objects over an earlier array of strings/numbers.
+        if (start == 0 and pos == len(text)) or _contains_json_object(value):
+            return candidate
+        if first_array is None:
+            first_array = candidate
+
+    return first_array
 
 
 def extract_json_content(text: str) -> str:
-    """
-    从文本中提取JSON内容
-
-    自动识别JSON对象或数组的边界
-
-    Args:
-        text: 可能包含JSON的文本
-
-    Returns:
-        提取的JSON字符串
-    """
+    """Extract a JSON object or array without treating its strings as syntax."""
     if not text:
         return text
-
     cleaned_text = text.strip()
+    candidate = _select_json_candidate(cleaned_text, auto_fix=True)
+    return candidate.original if candidate is not None else cleaned_text
 
-    # 首先尝试查找JSON对象 {...}
-    json_start = cleaned_text.find('{')
-    json_end = cleaned_text.rfind('}')
 
-    if json_start != -1 and json_end != -1 and json_end > json_start:
-        return cleaned_text[json_start:json_end + 1]
+_QUOTED_STRING = r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'"
+_NONSTANDARD_CONSTANT = r"(?:True|False|None|NULL|(?i:nan|-?infinity))\b"
+_REPAIRABLE_SCALAR = re.compile(_QUOTED_STRING + "|" + _NONSTANDARD_CONSTANT, re.DOTALL)
+_JSON_REPAIR_TOKENS = re.compile(
+    r"(?P<string>" + _QUOTED_STRING + r")|,\s*(?=[}\]])"
+    r"|(?<![\w.+-])(?P<constant>" + _NONSTANDARD_CONSTANT + r")(?=\s*(?:[,}\]]|$))"
+    r"|(?P<control>" + _NON_JSON_CONTROL + r")",
+    re.DOTALL,
+)
+_STRING_CONTROL = re.compile(r"\\.|(?P<raw>[\x00-\x1f])", re.DOTALL)
 
-    # 如果找不到JSON对象，尝试查找JSON数组 [...]
-    array_start = cleaned_text.find('[')
-    array_end = cleaned_text.rfind(']')
 
-    if array_start != -1 and array_end != -1 and array_end > array_start:
-        return cleaned_text[array_start:array_end + 1]
+# An invalid bare value followed by a delimiter still belongs to the outer
+# container. Mask it only when finding the resume position, never when repairing.
+_JSON_RESUME_TOKENS = re.compile(
+    _JSON_REPAIR_TOKENS.pattern + r"|\b(?P<unknown>[A-Za-z_]\w*)(?=\s*[,}\]])",
+    re.DOTALL,
+)
 
-    # 如果都找不到，返回原文本
-    return cleaned_text
+
+def _incomplete_candidate_resume(
+    text: str, start: int, error: json.JSONDecodeError
+) -> int:
+    if error.msg == "Unterminated string starting at":
+        # The decoder reached EOF inside a string, not a new candidate.
+        return len(text)
+    error_pos = error.pos
+    if not _JSON_RESUME_TOKENS.match(text, error_pos):
+        return error_pos
+
+    def mask_token(match: re.Match[str]) -> str:
+        # Use placeholders of the same width so the new error position still
+        # indexes the original response. This pass never supplies a value.
+        placeholder = {'string': '""', 'constant': '0', 'unknown': '0'}.get(match.lastgroup, '')
+        return placeholder.ljust(len(match[0]))
+
+    masked = _JSON_RESUME_TOKENS.sub(mask_token, text[start:])
+    try:
+        _JSON_DECODER.raw_decode(masked)
+    except json.JSONDecodeError as masked_error:
+        if masked_error.msg == "Unterminated string starting at":
+            return len(text)
+        return max(error_pos, start + masked_error.pos)
+    except (ValueError, RecursionError):
+        pass
+    return error_pos
+
+def _fix_json_tokens(text: str, *, repair_strings: bool) -> str:
+    def replace_token(match: re.Match[str]) -> str:
+        kind = match.lastgroup
+        token = match[0]
+        if kind == "constant":
+            return token.lower() if token in ("True", "False") else "null"
+        if kind == "control":
+            return "" if repair_strings else token
+        if kind == "string":
+            if not repair_strings:
+                return token
+            # Escape literal C0 controls without deleting source text or touching
+            # existing escapes. DEL is valid inside a JSON string as-is.
+            token = _STRING_CONTROL.sub(
+                lambda char: json.dumps(char[0])[1:-1] if char.lastgroup else char[0],
+                token,
+            )
+            return _convert_single_quotes(token) if token[0] == "'" else token
+        return ""  # trailing comma
+
+    return _JSON_REPAIR_TOKENS.sub(replace_token, text)
 
 
 def fix_common_json_errors(text: str) -> str:
@@ -219,9 +389,8 @@ def fix_common_json_errors(text: str) -> str:
 
     修复项：
     - 尾随逗号
-    - 单引号替换为双引号
-    - 未转义的特殊字符
     - 布尔值和null的大小写
+    - NaN和Infinity等非标准常量
 
     Args:
         text: 可能有格式错误的JSON文本
@@ -232,25 +401,7 @@ def fix_common_json_errors(text: str) -> str:
     if not text:
         return text
 
-    fixed_text = text
-
-    # 修复尾随逗号（数组和对象中）
-    fixed_text = re.sub(r',\s*}', '}', fixed_text)
-    fixed_text = re.sub(r',\s*]', ']', fixed_text)
-
-    # 修复布尔值和null的大小写
-    # 使用更精确的模式避免误替换字符串内容
-    fixed_text = re.sub(r':\s*True\b', ': true', fixed_text)
-    fixed_text = re.sub(r':\s*False\b', ': false', fixed_text)
-    fixed_text = re.sub(r':\s*None\b', ': null', fixed_text)
-    fixed_text = re.sub(r':\s*NULL\b', ': null', fixed_text)
-
-    # 修复可能的NaN和Infinity（Python特有）
-    fixed_text = re.sub(r':\s*nan\b', ': null', fixed_text, flags=re.IGNORECASE)
-    fixed_text = re.sub(r':\s*infinity\b', ': null', fixed_text, flags=re.IGNORECASE)
-    fixed_text = re.sub(r':\s*-infinity\b', ': null', fixed_text, flags=re.IGNORECASE)
-
-    return fixed_text
+    return _fix_json_tokens(text, repair_strings=False)
 
 
 def clean_llm_json_response(response_text: str, remove_thinking: bool = True) -> str:
@@ -273,26 +424,73 @@ def clean_llm_json_response(response_text: str, remove_thinking: bool = True) ->
     if not response_text:
         return response_text
 
-    # 清理流程：
-    # 1. 移除思考内容（如果启用）
-    if remove_thinking:
-        cleaned_text = remove_thinking_content(response_text)
-    else:
-        cleaned_text = response_text
-
-    # 2. 清理markdown代码块
-    cleaned_text = clean_markdown_blocks(cleaned_text)
-
-    # 3. 清理控制字符
-    cleaned_text = clean_control_characters(cleaned_text)
-
-    # 4. 提取JSON内容
-    cleaned_text = extract_json_content(cleaned_text)
-
-    # 5. 修复常见JSON错误
-    cleaned_text = fix_common_json_errors(cleaned_text)
-
+    cleaned_text, _ = _parse_llm_json_response(response_text, remove_thinking, auto_fix=True)
     return cleaned_text
+
+
+_UNPARSED = object()
+_RESPONSE_WHITESPACE = re.compile(r"\s*")
+# A word after an opening fence can be a language label or a bare JSON scalar.
+_OPENING_FENCE = re.compile(
+    r"```(?:[ \t]*(?!(?:true|false|null|none|nan|infinity)\b)"
+    r"[a-z][\w+-]*(?=\s|```|$))?",
+    re.IGNORECASE,
+)
+
+
+def _skip_response_wrappers(
+    text: str, pos: int, *, remove_thinking: bool, opening: bool = False
+) -> int:
+    while True:
+        pos = _RESPONSE_WHITESPACE.match(text, pos).end()
+        if text.startswith("```", pos):
+            pos = _OPENING_FENCE.match(text, pos).end() if opening else pos + 3
+            continue
+        if remove_thinking:
+            match = _JSON_OR_THINKING_START.match(text, pos)
+            if match and match.lastgroup == "thinking":
+                pos = match.end()
+                continue
+        return pos
+
+
+def _parse_llm_json_response(
+    response_text: str, remove_thinking: bool, auto_fix: bool
+) -> Tuple[str, Any]:
+    # Peel wrappers at value boundaries, not inside the source text being parsed.
+    text = response_text.strip()
+    start = _skip_response_wrappers(text, 0, remove_thinking=remove_thinking, opening=True)
+    if start < len(text) and text[start] not in "[{":
+        try:
+            value, end = _JSON_DECODER.raw_decode(text, start)
+        except (ValueError, RecursionError):
+            match = _REPAIRABLE_SCALAR.match(text, start) if auto_fix else None
+            if match and _skip_response_wrappers(
+                text, match.end(), remove_thinking=remove_thinking
+            ) == len(text):
+                normalized = _repair_json(match[0])
+                try:
+                    return normalized, _JSON_DECODER.decode(normalized)
+                except (ValueError, RecursionError):
+                    pass
+        else:
+            if _skip_response_wrappers(text, end, remove_thinking=remove_thinking) == len(text):
+                return text[start:end], value
+
+    candidate = _select_json_candidate(
+        text, auto_fix=auto_fix, remove_thinking=remove_thinking, pos=start
+    )
+    if candidate is not None:
+        return candidate.normalized, candidate.value
+    body = text[start:].removesuffix("```").rstrip()
+    if auto_fix and body and body[0] not in "[{":
+        normalized = _repair_json(body)
+        if normalized != body:
+            try:
+                return normalized, _JSON_DECODER.decode(normalized)
+            except (ValueError, RecursionError):
+                pass
+    return body, _UNPARSED
 
 
 def safe_parse_llm_json(
@@ -323,33 +521,10 @@ def safe_parse_llm_json(
         return fallback_result
 
     try:
-        # 清理响应文本
-        cleaned_text = clean_llm_json_response(response_text, remove_thinking)
+        _, value = _parse_llm_json_response(response_text, remove_thinking, auto_fix)
+        if value is not _UNPARSED:
+            return value
 
-        # 第一次尝试：直接解析
-        try:
-            return json.loads(cleaned_text)
-        except json.JSONDecodeError:
-            pass
-
-        # 第二次尝试：如果启用了自动修复，尝试修复后再解析
-        if auto_fix:
-            fixed_text = fix_common_json_errors(cleaned_text)
-            try:
-                return json.loads(fixed_text)
-            except json.JSONDecodeError:
-                pass
-
-        # 第三次尝试：尝试使用更宽松的解析
-        # 处理可能的单引号问题
-        try:
-            # 只在字符串外部替换单引号为双引号
-            relaxed_text = _convert_single_quotes(cleaned_text)
-            return json.loads(relaxed_text)
-        except (json.JSONDecodeError, Exception):
-            pass
-
-        # 所有尝试都失败了
         logger.debug(f"JSON解析失败，原始响应（前200字符）: {response_text[:200]}...")
         return fallback_result
 
@@ -380,7 +555,11 @@ def _convert_single_quotes(text: str) -> str:
 
     for char in text:
         if escape_next:
-            result.append(char)
+            if char == "'" and string_char == "'":
+                # Apostrophes need no escape in the converted double-quoted string.
+                result[-1] = char
+            else:
+                result.append(char)
             escape_next = False
             continue
 
