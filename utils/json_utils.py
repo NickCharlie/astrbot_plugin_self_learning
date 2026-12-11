@@ -197,6 +197,7 @@ def _container_end(text: str, start: int, unclosed: set[int]) -> Optional[int]:
     if start in unclosed:
         return None
     closers: List[Tuple[int, str]] = []
+    closer_counts = {"]": 0, "}": 0}
     quote = None
     escaped = False
     for index in range(start, len(text)):
@@ -211,15 +212,17 @@ def _container_end(text: str, start: int, unclosed: set[int]) -> Optional[int]:
         elif char in ('"', "'"):
             quote = char
         elif char in "[{":
-            closers.append((index, "]" if char == "[" else "}"))
+            closer = "]" if char == "[" else "}"
+            closers.append((index, closer))
+            closer_counts[closer] += 1
         elif char in "]}":
-            if char != closers[-1][1] and any(closer == char for _, closer in closers):
+            if char != closers[-1][1] and closer_counts[char]:
                 # Close up to the matching opener if an inner closer is missing.
                 while closers[-1][1] != char:
-                    closers.pop()
+                    closer_counts[closers.pop()[1]] -= 1
             # Otherwise consume the closer for the innermost opener anyway.
             # The real decoder still rejects the mismatched delimiters.
-            closers.pop()
+            closer_counts[closers.pop()[1]] -= 1
             if not closers:
                 return index + 1
     # These openers were outside strings and still had no boundary at EOF.
@@ -245,13 +248,13 @@ class _JsonCandidate(NamedTuple):
     value: Any
 
 
-# Between containers, skip complete single-line quotations before considering
-# their contents as JSON or thinking tags. Do not treat contractions or a stray
-# opening quote followed by a JSON key as a quotation.
+# Skip complete quotations before considering their contents as JSON or
+# thinking tags. The guards keep contractions and most stray quotes from
+# consuming a subsequent JSON key.
 _PROSE_QUOTE = (
     r"(?P<quote>(?<![\w\\])(?:"
-    r'"(?:[^"\\\r\n]|\\[^\r\n])*"'
-    r"|'(?:[^'\\\r\n]|\\[^\r\n])*')(?![\w\"'])"
+    r'"(?:[^"\\]|\\[\s\S])*"'
+    r"|'(?:[^'\\]|\\[\s\S])*')(?![\w\"'])"
     r"|“[^“”\r\n]*”|‘[^‘’\r\n]*’)"
 )
 _JSON_START = re.compile(_PROSE_QUOTE + r"|[\[{]")
@@ -267,8 +270,51 @@ _JSON_OR_THINKING_START = re.compile(
 )
 
 
+# A labeled opening fence or adjacent closing/opening fences mark a separate
+# result. Only use these boundaries after decoding and repair fail.
+_JSON_FENCE_RESTART = re.compile(
+    r"^[ \t]*```[ \t]*(?:json[ \t]*|\r?\n(?:[ \t]*\r?\n)*[ \t]*```[ \t]*)(?=\r?$)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _opener_before_key_quote(text: str, quote: int, minimum: int) -> Optional[int]:
+    opening = quote
+    while opening > minimum and text[opening - 1] in "[{ \t\r\n":
+        opening -= 1
+    opening = _RESPONSE_WHITESPACE.match(text, opening).end()
+    return opening if opening < quote and text[opening] in "[{" else None
+
+
+def _container_after_stray_quote(text: str, match: re.Match[str]) -> Optional[int]:
+    quote = match.end() - 1
+    if text[match.start()] != '"' or "\n" not in match[0]:
+        return None
+    opening = _opener_before_key_quote(text, quote, match.start() + 1)
+    if opening is not None:
+        # A key can start with punctuation or whitespace, so checking only
+        # the character after the quote is insufficient across lines.
+        try:
+            _, key_end = _JSON_DECODER.raw_decode(text, quote)
+        except json.JSONDecodeError:
+            return None
+        if text.startswith(":", _RESPONSE_WHITESPACE.match(text, key_end).end()):
+            return opening
+    return None
+
+
 def _repair_json(text: str) -> str:
     return _fix_json_tokens(text, repair_strings=True)
+
+
+def _repair_candidate(fragment: str) -> Optional[_JsonCandidate]:
+    normalized = _repair_json(fragment)
+    if normalized != fragment:
+        try:
+            return _JsonCandidate(fragment, normalized, _JSON_DECODER.decode(normalized))
+        except (ValueError, RecursionError):
+            pass
+    return None
 
 
 def _select_json_candidate(
@@ -277,32 +323,44 @@ def _select_json_candidate(
     starts = _JSON_OR_THINKING_START if remove_thinking else _JSON_START
     first_array = None
     unclosed: set[int] = set()
+    next_fence = 0
+    boundary = None
+    if pos < len(text) and text[pos] in ('"', "'") and not starts.match(text, pos):
+        # An unfinished leading string cannot contain a separate JSON value.
+        fence = _JSON_FENCE_RESTART.search(text, pos + 1)
+        if fence is None:
+            return None
+        pos = fence.end()
     while (match := starts.search(text, pos)) is not None:
         start, pos = match.span()
         if match.lastgroup is not None:
+            if match.lastgroup == "quote":
+                opening = _container_after_stray_quote(text, match)
+                if opening is not None:
+                    pos = opening
             continue
         try:
             value, pos = _JSON_DECODER.raw_decode(text, start)
         except (ValueError, RecursionError) as error:
             end = _container_end(text, start, unclosed)
-            if end is None:
-                # Skip children of an incomplete container while still
-                # allowing a new result after a syntax error.
-                pos = _incomplete_candidate_resume(text, start, error)
+            candidate = _repair_candidate(text[start:end]) if end is not None and auto_fix else None
+            if candidate is None:
+                if start >= next_fence:
+                    fence = _JSON_FENCE_RESTART.search(text, start + 1)
+                    next_fence = fence.start() if fence else len(text)
+                    boundary = None
+                if end is None:
+                    # Keep recovery inside an incomplete container's section;
+                    # its unfinished string must not consume the next fence.
+                    if boundary is None:
+                        boundary = _ResumeBoundary(text[:next_fence])
+                    pos = _incomplete_candidate_resume(boundary, start, error)
+                else:
+                    # Never promote an inner object from an invalid container.
+                    pos = min(end, next_fence)
                 continue
-            # Do not promote an inner object from an invalid outer container.
             pos = end
-            if not auto_fix:
-                continue
-            fragment = text[start:pos]
-            normalized = _repair_json(fragment)
-            if normalized == fragment:
-                continue
-            try:
-                value = _JSON_DECODER.decode(normalized)
-            except (ValueError, RecursionError):
-                continue
-            candidate = _JsonCandidate(fragment, normalized, value)
+            value = candidate.value
         else:
             fragment = text[start:pos]
             candidate = _JsonCandidate(fragment, fragment, value)
@@ -342,67 +400,78 @@ _STRING_CONTROL = re.compile(r"\\.|(?P<raw>[\x00-\x1f])", re.DOTALL)
 # container. Mask it only when finding the resume position, never when repairing.
 _JSON_RESUME_TOKENS = re.compile(
     _JSON_REPAIR_TOKENS.pattern
-    + r"|(?<![\w.+-])(?P<number>[+-]?(?:[0-9]|\.[0-9])[\w.+-]*)(?=\s*[,}\]])"
+    + r"|(?<![\w.+-])(?P<number>[+-]?(?:[0-9]|\.[0-9])[\w.+/-]*)(?=\s*[,}\]])"
     + r"|\b(?P<unknown>[^\W\d]\w*)(?=\s*[,}\]])",
     re.DOTALL,
 )
 
 
+def _mask_resume_token(match: re.Match[str]) -> str:
+    # Preserve offsets into the original response. These placeholders are
+    # never used to construct the returned result.
+    if match.lastgroup == "string":
+        placeholder = '""'
+    elif match.lastgroup in ("constant", "number", "unknown"):
+        placeholder = "0"
+    else:
+        placeholder = ""
+    return placeholder.ljust(len(match[0]))
+
+
+class _ResumeBoundary:
+    def __init__(self, text: str):
+        self.text = text
+        self.start = len(text)
+        self.masked = ""
+
+    def mask_from(self, start: int) -> Tuple[str, int]:
+        # If the opener survived masking, it was outside the previous pass's
+        # strings and can reuse that suffix. Otherwise mask from it afresh.
+        offset = start - self.start
+        if offset < 0 or self.masked[offset] != self.text[start]:
+            self.start = start
+            self.masked = _JSON_RESUME_TOKENS.sub(_mask_resume_token, self.text[start:])
+            offset = 0
+        return self.masked, offset
+
+
 def _incomplete_candidate_resume(
-    text: str, start: int, error: ValueError | RecursionError
+    boundary: _ResumeBoundary, start: int, error: ValueError | RecursionError
 ) -> int:
+    text = boundary.text
     error_pos = start + 1
-    string_line_break = False
+    inside_string = False
     if isinstance(error, json.JSONDecodeError):
         error_pos = error.pos
-        if error.msg == "Unterminated string starting at":
+        if error_pos >= len(text) or error.msg == "Unterminated string starting at":
             return len(text)
         # The reported offset can be inside a string or after the valid prefix
         # of a malformed number (for example, 0 in 01 or 1 in 1e+).
-        invalid_control = error.msg.startswith("Invalid control character")
-        inside_string = invalid_control or error.msg.startswith("Invalid \\")
-        string_line_break = invalid_control and text[error_pos] in "\r\n"
+        inside_string = error.msg.startswith(("Invalid control character", "Invalid \\"))
         after_digit = error_pos > start and text[error_pos - 1] in "0123456789"
         if not (inside_string or after_digit or _JSON_RESUME_TOKENS.match(text, error_pos)):
             return error_pos
 
-    def mask_token(match: re.Match[str]) -> str:
-        # Use placeholders of the same width so the new error position still
-        # indexes the original response. This pass never supplies a value.
-        if match.lastgroup == "string":
-            placeholder = '""'
-        elif match.lastgroup in ("constant", "number", "unknown"):
-            placeholder = "0"
-        else:
-            placeholder = ""
-        return placeholder.ljust(len(match[0]))
-
-    masked = _JSON_RESUME_TOKENS.sub(mask_token, text[start:])
+    masked, offset = boundary.mask_from(start)
     try:
-        _, end = _JSON_BOUNDARY_DECODER.raw_decode(masked)
+        _, end = _JSON_BOUNDARY_DECODER.raw_decode(masked, offset)
     except json.JSONDecodeError as masked_error:
-        if masked_error.msg == "Unterminated string starting at":
+        if masked_error.msg == "Unterminated string starting at" or masked_error.msg.startswith("Invalid \\"):
             return len(text)
-        if masked_error.msg.startswith("Invalid \\"):
-            # A string without a closing quote could not be masked. Do not
-            # interpret its remaining same-line text as another candidate.
-            newline = text.find("\n", start + masked_error.pos)
-            return len(text) if newline == -1 else max(error_pos, newline)
-        resume = start + masked_error.pos
-        if string_line_break and resume > error_pos and text[resume - 1] == '"':
-            # A raw line break may be where a truncated string gives way to
-            # a fresh result. If masking used its opening key quote to close
-            # that string, resume at the opening delimiter, not inside the key.
-            opening = resume - 1
-            while opening > error_pos and text[opening - 1] in "[{ \t\r\n":
-                opening -= 1
-            opening = _RESPONSE_WHITESPACE.match(text, opening).end()
-            if opening < resume - 1 and text[opening] in "[{":
-                return opening
+        resume = boundary.start + masked_error.pos
+        if inside_string and resume > error_pos and text[resume - 1] == '"':
+            # A later key quote may look like the end of the damaged string.
+            # Only rewind on a separate, labeled result line.
+            opening = _opener_before_key_quote(text, resume - 1, error_pos)
+            if opening is not None:
+                newline = max(text.rfind("\n", error_pos, opening), text.rfind("\r", error_pos, opening))
+                if newline != -1 and text[newline + 1:opening].rstrip().endswith((":", "：")):
+                    return opening
+                return len(text)
         return max(error_pos, resume)
     except RecursionError:
         return len(text)
-    return max(error_pos, start + end)
+    return max(error_pos, boundary.start + end)
 
 
 def _fix_json_tokens(text: str, *, repair_strings: bool) -> str:
