@@ -195,11 +195,21 @@ def extract_json_content(text: str) -> str:
 
     cleaned_text = text.strip()
 
-    # 首先尝试查找JSON对象 {...}
     json_start = cleaned_text.find('{')
     json_end = cleaned_text.rfind('}')
 
-    if json_start != -1 and json_end != -1 and json_end > json_start:
+    if json_start != -1 and json_end > json_start:
+        # 如果首个对象属于合法数组，保留数组边界。说明文字中的
+        # 方括号或先出现的独立数组不能覆盖后续对象。
+        decoder = json.JSONDecoder()
+        for match in re.finditer(r"\[", cleaned_text[:json_start]):
+            try:
+                _, end = decoder.raw_decode(cleaned_text, match.start())
+            except json.JSONDecodeError:
+                continue
+            if end > json_start:
+                return cleaned_text[match.start():end]
+
         return cleaned_text[json_start:json_end + 1]
 
     # 如果找不到JSON对象，尝试查找JSON数组 [...]

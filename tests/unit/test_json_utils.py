@@ -287,6 +287,25 @@ class TestSafeParseLlmJson:
         result = safe_parse_llm_json(text)
         assert result == {"key": "value"}
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ('[{"word": "first"}]', [{"word": "first"}]),
+            (
+                'Results: [{"word": "first"}, {"word": "second"}] [end]',
+                [{"word": "first"}, {"word": "second"}],
+            ),
+            ('```json\n[{"word": "first"}]\n```', [{"word": "first"}]),
+            (
+                '[note] {"items": [{"word": "first"}]} [end]',
+                {"items": [{"word": "first"}]},
+            ),
+            ('[123] {"word": "first"} [end]', {"word": "first"}),
+        ],
+    )
+    def test_preserve_array_boundary_in_llm_response(self, text, expected):
+        assert safe_parse_llm_json(text) == expected
+
     def test_parse_nested_json(self):
         """Test parsing nested JSON structure."""
         text = '{"outer": {"inner": [1, 2, 3]}, "flag": true}'
