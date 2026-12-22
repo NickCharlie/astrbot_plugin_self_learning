@@ -2,18 +2,14 @@
 社交关系智能分析服务 - 基于LLM的群组成员关系分析
 使用LLM一次性分析群组消息，识别成员之间的社交关系
 """
-import asyncio
-import time
-import json
-from typing import List, Dict, Optional, Any, Tuple
-from datetime import datetime, timedelta
-from dataclasses import dataclass, asdict
+from typing import List, Dict, Any
+from datetime import datetime
+from dataclasses import dataclass
 
 from astrbot.api import logger
 
 from ...config import PluginConfig
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
-from ...exceptions import MessageAnalysisError
 from ...utils.json_utils import safe_parse_llm_json
 from ...utils.learning_ignore_patterns import matches_learning_ignore_pattern
 

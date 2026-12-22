@@ -8,8 +8,6 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import and_, or_, select
-from ....repositories.user_profile_repository import UserProfileRepository
-from ....repositories.user_preferences_repository import UserPreferencesRepository
 from ....models.orm.social_relation import (
     UserPreferences,
     UserProfile,

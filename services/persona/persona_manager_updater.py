@@ -3,8 +3,7 @@ PersonaManager增量更新服务
 基于AstrBot框架的PersonaManager实现增量人格更新功能
 """
 import time
-import json
-from typing import Dict, List, Optional, Any
+from typing import Dict, List
 from datetime import datetime
 
 from astrbot.api import logger

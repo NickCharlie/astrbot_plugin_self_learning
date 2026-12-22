@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import math
-import re
 import time
 from datetime import datetime
 from itertools import groupby
 from typing import Any, Dict, Iterable, List, Optional
 
+# STYLE_SAMPLE_JSON_MARKER / decode / encode 在此再导出：风格学习各模块与
+# 测试统一从 conversation_samples 取样本编解码入口，避免各自直连 utils。
 from ...utils.style_samples import (
-    MAX_DIALOG_SAMPLE_LENGTH,
-    STYLE_SAMPLE_JSON_MARKER,
-    decode_style_samples,
-    encode_style_samples,
+    STYLE_SAMPLE_JSON_MARKER,  # noqa: F401
+    decode_style_samples,  # noqa: F401
+    encode_style_samples,  # noqa: F401
     sanitize_style_sample,
 )
 

@@ -2,7 +2,7 @@
 对话目标系统相关的 ORM 模型
 会话级动态目标管理
 """
-from sqlalchemy import Column, Integer, String, Text, Float, Index, BigInteger, JSON
+from sqlalchemy import Column, Integer, String, Index, BigInteger, JSON
 from .base import Base
 
 

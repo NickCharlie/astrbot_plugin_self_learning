@@ -13,7 +13,7 @@ from ..services.metrics_service import (
     summarize_llm_call_statistics,
 )
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 metrics_bp = Blueprint('metrics', __name__, url_prefix='/api')
 

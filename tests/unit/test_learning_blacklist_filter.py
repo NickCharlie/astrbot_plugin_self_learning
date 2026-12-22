@@ -6,7 +6,6 @@ issue #284：``target_blacklist`` 只在入站采集时被 ``QQFilter`` 用一�
 ``style_learning_no_filter``）。修复后黑名单在取数层排除，配置改动立即对旧数据生效。
 """
 
-import asyncio
 import sys
 import time
 from pathlib import Path

@@ -10,7 +10,7 @@ import time
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional
 
-from sqlalchemy import and_, desc, func, or_, select
+from sqlalchemy import desc, func, or_, select
 
 from ..models.orm.message import RawMessage
 from ..models.orm.shadow import ShadowProfile

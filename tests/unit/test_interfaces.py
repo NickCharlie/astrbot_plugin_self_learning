@@ -10,7 +10,6 @@ Tests the core data classes, enums, and interface definitions:
 - AnalysisType enum values
 """
 import pytest
-from unittest.mock import MagicMock
 
 from astrbot_plugin_self_learning.core.interfaces import (
     ServiceLifecycle,

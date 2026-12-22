@@ -6,7 +6,6 @@ from typing import Any, Dict, Optional, Callable, Iterator
 from collections import OrderedDict, defaultdict
 from collections.abc import MutableMapping
 from functools import wraps
-import asyncio
 import time
 from astrbot.api import logger
 

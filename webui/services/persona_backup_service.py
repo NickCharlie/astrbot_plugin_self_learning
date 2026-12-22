@@ -1,7 +1,7 @@
 """
 人格备份 WebUI 服务 - 封装备份列表、详情、恢复与删除。
 """
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from astrbot.api import logger
 

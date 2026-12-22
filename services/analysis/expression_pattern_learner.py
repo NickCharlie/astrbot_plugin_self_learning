@@ -3,10 +3,8 @@ MaiBot式表达模式学习器 - 实现场景-表达映射的细粒度学习
 基于MaiBot的expression_learner.py思路，实现场景化的语言风格学习
 """
 import time
-import json
 import random
-from typing import Dict, List, Optional, Tuple, Any
-from datetime import datetime
+from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, asdict
 
 from astrbot.api import logger
@@ -14,8 +12,7 @@ from astrbot.api import logger
 from ...core.interfaces import MessageData, ServiceLifecycle
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 from ...config import PluginConfig
-from ...exceptions import ExpressionLearningError, ModelAccessError
-from ...utils.json_utils import safe_parse_llm_json
+from ...exceptions import ExpressionLearningError
 from ...utils.persona_selection import normalize_persona_scope
 from ..database import DatabaseManager
 from ..learning.conversation_samples import (

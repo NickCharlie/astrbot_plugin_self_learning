@@ -3,7 +3,7 @@
 提供黑话数据的访问方法
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc, func, or_
+from sqlalchemy import select, and_, desc, func
 from typing import List, Optional, Dict, Any
 from astrbot.api import logger
 

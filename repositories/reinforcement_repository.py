@@ -1,7 +1,7 @@
 """强化学习相关的Repository层"""
 import json
 import time
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 from astrbot.api import logger

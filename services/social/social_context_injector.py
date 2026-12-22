@@ -8,7 +8,6 @@
 - 好感度/社交关系联动分析
 """
 import asyncio
-import time
 from typing import Dict, Any, List, Optional, Tuple
 
 from astrbot.api import logger

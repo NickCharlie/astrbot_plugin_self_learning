@@ -6,17 +6,16 @@
 import json
 import time
 import hashlib
-from typing import Dict, List, Optional, Tuple, Any, Set
+from typing import Dict, List, Tuple, Any, Set
 from collections import defaultdict
 
-from sqlalchemy import select, update, func, or_
+from sqlalchemy import select, func, or_
 
 from astrbot.api import logger
 
-from ...core.interfaces import MessageData, ServiceLifecycle
+from ...core.interfaces import ServiceLifecycle
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 from ...config import PluginConfig
-from ...exceptions import KnowledgeGraphError, ModelAccessError
 from ...utils.json_utils import safe_parse_llm_json
 from ...models.orm.knowledge_graph import KGEntity, KGRelation, KGParagraphHash
 

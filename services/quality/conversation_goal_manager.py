@@ -7,7 +7,6 @@ from typing import Any
 from datetime import datetime
 import hashlib
 import json
-import re
 from astrbot.api import logger
 
 from ...repositories.conversation_goal_repository import ConversationGoalRepository

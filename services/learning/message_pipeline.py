@@ -15,11 +15,7 @@ from ...utils.learning_scope import (
 from ...utils.text_utils import clean_db_text
 from ..monitoring.instrumentation import monitored
 from .jargon_learning import JargonLearningModule
-from .sample_filter import (
-    extract_learning_event_metadata,
-    filter_learning_messages,
-    should_ignore_learning_sample,
-)
+from .sample_filter import extract_learning_event_metadata, should_ignore_learning_sample
 from ...utils.persona_selection import get_event_persona_scope
 
 

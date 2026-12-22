@@ -1,7 +1,6 @@
 """
 人格备份管理器 - 管理人格数据的备份和恢复
 """
-import json
 import time
 from typing import Dict, List, Optional, Any
 from datetime import datetime

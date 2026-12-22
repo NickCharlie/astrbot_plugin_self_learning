@@ -6,8 +6,8 @@ import json
 import time
 import os
 import re
-from typing import Dict, List, Optional, Any, Tuple, Set
-from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Any
+from datetime import datetime
 from collections import defaultdict, Counter
 from dataclasses import dataclass, asdict
 
@@ -21,7 +21,7 @@ from astrbot.api import logger
 from ...config import PluginConfig
 from ...core.patterns import AsyncServiceBase
 from ...utils.json_utils import safe_parse_llm_json
-from ...core.interfaces import IDataStorage, IPersonaManager, ServiceLifecycle
+from ...core.interfaces import IDataStorage, IPersonaManager
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 
 

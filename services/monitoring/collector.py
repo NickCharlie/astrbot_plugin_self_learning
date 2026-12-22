@@ -11,7 +11,7 @@ for consistent querying via ``/api/monitoring/metrics``.
 """
 
 import asyncio
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 try:
     import psutil

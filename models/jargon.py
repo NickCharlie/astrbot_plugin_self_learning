@@ -4,7 +4,7 @@
 基于 MaiBot 的黑话学习系统设计，实现三步推断法智能识别群组黑话
 """
 from dataclasses import dataclass
-from typing import Optional, List
+from typing import Optional
 from datetime import datetime
 
 

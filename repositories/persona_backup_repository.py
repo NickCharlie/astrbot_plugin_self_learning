@@ -1,10 +1,9 @@
 """
 人格备份 Repository — PersonaBackup 表的数据访问
 """
-import time
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func, delete
-from typing import List, Optional, Dict, Any
+from sqlalchemy import select, desc
+from typing import List, Optional
 
 from astrbot.api import logger
 from .base_repository import BaseRepository

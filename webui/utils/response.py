@@ -2,7 +2,7 @@
 统一响应格式
 """
 from ..compat import jsonify
-from typing import Any, Optional
+from typing import Any
 
 
 def add_no_store_headers(response):

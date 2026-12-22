@@ -2,7 +2,7 @@
 社交关系服务 - 处理社交关系分析相关业务逻辑
 直接使用 db_manager 方法获取数据（与旧 webui 保持一致）
 """
-from typing import Dict, Any, List, Tuple, Optional
+from typing import Dict, Any, List, Tuple
 from astrbot.api import logger
 
 

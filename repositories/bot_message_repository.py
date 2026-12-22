@@ -3,7 +3,7 @@ Bot 消息 Repository — BotMessage 表的数据访问
 """
 import time
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func, delete
+from sqlalchemy import select, desc, func
 from typing import List, Optional, Dict, Any
 
 from astrbot.api import logger

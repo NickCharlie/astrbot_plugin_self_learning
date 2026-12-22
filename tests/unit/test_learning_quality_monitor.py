@@ -15,8 +15,8 @@ Tests the learning quality monitoring service:
 - Quality report generation
 """
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
-from datetime import datetime, timedelta
+from unittest.mock import MagicMock
+from datetime import datetime
 
 from astrbot_plugin_self_learning.services.quality.learning_quality_monitor import (
     LearningQualityMonitor,

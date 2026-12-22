@@ -10,9 +10,7 @@ This module provides reusable test fixtures for WebUI testing:
 import pytest
 import asyncio
 from types import SimpleNamespace
-from typing import Dict, Any, Optional
-from unittest.mock import Mock, AsyncMock, MagicMock
-from datetime import datetime
+from unittest.mock import Mock, AsyncMock
 import time
 
 

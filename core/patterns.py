@@ -8,10 +8,12 @@ from astrbot.api import logger
 
 
 from .interfaces import (
-    IServiceFactory, ILearningStrategy,
-    IAsyncService, ServiceLifecycle, LearningStrategyType,
-    MessageData, AnalysisResult, IMessageCollector, IStyleAnalyzer,
-    IQualityMonitor, IPersonaManager, ServiceError
+    ILearningStrategy,
+    IAsyncService,
+    ServiceLifecycle,
+    LearningStrategyType,
+    MessageData,
+    AnalysisResult,
 )
 
 

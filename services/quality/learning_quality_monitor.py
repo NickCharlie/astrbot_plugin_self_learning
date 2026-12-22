@@ -2,8 +2,6 @@
 学习质量监控服务 - 监控学习效果，防止人格崩坏
 """
 import asyncio
-import json
-import time
 import re # 移动到文件顶部
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta

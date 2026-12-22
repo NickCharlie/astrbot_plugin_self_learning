@@ -8,7 +8,7 @@ from ..dependencies import get_container
 from ..services.persona_service import PersonaService
 from ..services.persona_backup_service import PersonaBackupService
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 personas_bp = Blueprint('personas', __name__, url_prefix='/api')
 

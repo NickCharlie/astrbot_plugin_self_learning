@@ -7,7 +7,7 @@ import time
 import json
 from typing import Dict, List, Optional, Any
 
-from sqlalchemy import select, and_, func, desc, or_, case
+from sqlalchemy import select, and_, func, or_, case
 from sqlalchemy.exc import IntegrityError
 
 from ._base import BaseFacade

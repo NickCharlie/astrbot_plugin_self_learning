@@ -12,7 +12,6 @@ import astrbot_plugin_self_learning.webui.blueprints.hub as hub_module
 import astrbot_plugin_self_learning.webui.middleware.hub_aspects as hub_aspects_module
 from astrbot_plugin_self_learning.webui.blueprints.hub import hub_bp
 from astrbot_plugin_self_learning.webui.middleware.hub_aspects import HubApiError
-from astrbot_plugin_self_learning.webui.services.hub_service import HubService
 import sys
 from pathlib import Path
 

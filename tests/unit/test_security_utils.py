@@ -7,9 +7,7 @@ Tests the security infrastructure:
 - SecurityValidator: password strength, input sanitization, token validation
 - Password migration: plaintext/MD5 to PBKDF2 format
 """
-import time
 import pytest
-from unittest.mock import patch
 
 from astrbot_plugin_self_learning.utils.security_utils import (
     PasswordHasher,

@@ -1,7 +1,7 @@
 """
 记忆系统相关的 ORM 模型
 """
-from sqlalchemy import Column, Integer, String, Text, Float, Index, BigInteger
+from sqlalchemy import Column, Integer, String, Text, Index, BigInteger
 from .base import Base
 
 

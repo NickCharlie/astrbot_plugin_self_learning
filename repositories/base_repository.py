@@ -4,7 +4,7 @@ Repository 基类 - 提供通用的数据库操作
 """
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete, update, func, or_
-from typing import TypeVar, Generic, Type, List, Optional, Dict, Any, Iterable
+from typing import TypeVar, Generic, Type, List, Optional, Any, Iterable
 from astrbot.api import logger
 
 

@@ -1,20 +1,15 @@
 """
 高级学习机制服务 - 实现场景切换、情境感知、对抗性学习等高级功能
 """
-import asyncio
-import json
 import time
-import os
-import random
-from typing import Dict, List, Optional, Any, Tuple
-from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Any
 from collections import deque, defaultdict
 from dataclasses import dataclass
 
 
 from ...config import PluginConfig
 from ...core.patterns import AsyncServiceBase
-from ...core.interfaces import IDataStorage, IPersonaManager, ServiceLifecycle
+from ...core.interfaces import IPersonaManager, ServiceLifecycle
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 
 

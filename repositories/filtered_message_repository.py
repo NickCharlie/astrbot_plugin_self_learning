@@ -3,7 +3,7 @@
 """
 import time
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, and_, desc, func, delete
+from sqlalchemy import select, update, desc
 from typing import List, Optional, Dict, Any
 
 from astrbot.api import logger

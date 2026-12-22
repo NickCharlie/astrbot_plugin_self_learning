@@ -11,16 +11,15 @@
 import json
 import time
 from typing import Dict, List, Optional, Any, Tuple
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from astrbot.api import logger
-from sqlalchemy import select, and_, or_, func
+from sqlalchemy import select, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.patterns import AsyncServiceBase
 from ...models.orm.message import RawMessage, BotMessage, FilteredMessage
-from ...repositories.base_repository import BaseRepository
 from ..learning.sample_filter import should_ignore_learning_sample
 
 

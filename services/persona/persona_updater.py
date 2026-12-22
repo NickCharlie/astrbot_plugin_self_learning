@@ -1,7 +1,6 @@
 """
 人格更新服务 - 基于AstrBot框架的人格管理
 """
-import os
 import time # 导入 time 模块
 from datetime import datetime
 from typing import Dict, List, Any, Optional

@@ -12,10 +12,8 @@ import os
 import json
 import tempfile
 import pytest
-from unittest.mock import patch, MagicMock
 
 from astrbot_plugin_self_learning.config import (
-    DEFAULT_DATA_DIR,
     DEFAULT_DB_TYPE,
     PLUGIN_NAME,
     PluginConfig,

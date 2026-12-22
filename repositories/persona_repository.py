@@ -3,17 +3,12 @@
 提供人格多样性、属性权重、演化快照的数据访问方法
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc, func
-from typing import List, Optional, Dict, Any
+from typing import Optional
 from astrbot.api import logger
 import time
 
 from .base_repository import BaseRepository
-from ..models.orm import (
-    PersonaDiversityScore,
-    PersonaAttributeWeight,
-    PersonaEvolutionSnapshot
-)
+from ..models.orm import PersonaAttributeWeight
 
 
 class PersonaAttributeWeightRepository(BaseRepository[PersonaAttributeWeight]):

@@ -10,7 +10,6 @@ Tests the unified cache management system:
 - Unknown cache name handling
 """
 import pytest
-from unittest.mock import patch
 
 from astrbot_plugin_self_learning.utils.cache_manager import CacheManager, get_cache_manager, cached, async_cached
 import sys

@@ -2,7 +2,6 @@
 好感度 Facade — 好感度与情绪状态的业务入口
 """
 import time
-import json
 from typing import Dict, List, Optional, Any
 
 

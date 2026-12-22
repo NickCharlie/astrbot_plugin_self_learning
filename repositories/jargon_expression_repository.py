@@ -3,19 +3,12 @@
 提供黑话使用频率、表达生成结果、自适应响应模板的数据访问方法
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc, func, or_
-from typing import List, Optional, Dict, Any
+from sqlalchemy import select, and_
+from typing import Optional
 from astrbot.api import logger
-import time
 
 from .base_repository import BaseRepository
-from ..models.orm import (
-    Jargon,
-    JargonUsageFrequency,
-    ExpressionPattern,
-    ExpressionGenerationResult,
-    AdaptiveResponseTemplate
-)
+from ..models.orm import JargonUsageFrequency
 
 
 class JargonUsageFrequencyRepository(BaseRepository[JargonUsageFrequency]):

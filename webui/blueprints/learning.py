@@ -8,7 +8,7 @@ from ..dependencies import get_container
 from ..services.learning_service import LearningService
 from ..services.learning_content_service import LearningContentService
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 learning_bp = Blueprint('learning', __name__, url_prefix='/api')
 

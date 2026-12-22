@@ -9,12 +9,16 @@ from typing import Any, Dict, Iterable, List, Optional
 
 
 from ...config import split_learning_blacklist
+# 学习样本过滤的统一入口：忽略正则与黑名单/风格上下文标记在此再导出，
+# 调用方（采集器、批量学习、Facade、测试）只依赖 sample_filter 一个模块。
 from ...utils.learning_ignore_patterns import (
-    configure_learning_ignore_patterns,
+    configure_learning_ignore_patterns,  # noqa: F401
     matches_learning_ignore_pattern,
 )
 from ...utils.learning_scope import (
-    is_learning_blacklisted, mark_style_context_messages, mask_blacklisted_messages,
+    is_learning_blacklisted,  # noqa: F401
+    mark_style_context_messages,  # noqa: F401
+    mask_blacklisted_messages,  # noqa: F401
 )
 
 

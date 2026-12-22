@@ -1,7 +1,6 @@
 """
 Facade 基类 — 提供会话管理和通用工具方法
 """
-import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Union

@@ -2,7 +2,6 @@
 增强的社交关系管理器 - 管理用户之间的多维度社交关系
 支持多种关系类型的数值化管理,每种关系都有独立的数值[0,1]和变化难度系数
 """
-import asyncio
 import random
 import time
 import json
@@ -15,11 +14,10 @@ from ...core.interfaces import IDataStorage
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 
 from ...models.social_relation import (
-    BloodRelationType, GeographicalRelationType, CareerRelationType,
-    EmotionalRelationType, InterestRelationType,
-    IntimacyLevel, RelationDuration, PowerStructure,
-    SocialRelationComponent, UserSocialProfile,
-    RelationChangeRule, RelationInfluenceOnPsychology
+    SocialRelationComponent,
+    UserSocialProfile,
+    RelationChangeRule,
+    RelationInfluenceOnPsychology,
 )
 
 

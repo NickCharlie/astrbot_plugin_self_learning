@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from enum import Enum
 
 from astrbot.api.event import AstrMessageEvent
-from astrbot.api.star import Context
 
 
 class ServiceLifecycle(Enum):
@@ -430,15 +429,5 @@ class AnalysisType(Enum):
     QUALITY = "quality"
 
 
-# 异常类型 (从 exceptions.py 导入，避免重复定义)
-from ..exceptions import (
-    SelfLearningError,
-    ConfigurationError,
-    DataStorageError,
-    MessageCollectionError,
-    StyleAnalysisError,
-    PersonaUpdateError,
-    ModelAccessError,
-    LearningSchedulerError,
-    ServiceError,
-)
+# 异常类型 (从 exceptions.py 导入，避免重复定义)；core.__init__ 经此再导出
+from ..exceptions import ServiceError  # noqa: F401

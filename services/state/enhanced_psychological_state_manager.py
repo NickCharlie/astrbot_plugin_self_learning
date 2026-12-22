@@ -3,8 +3,6 @@
 使用 CacheManager、Repository 和 TaskScheduler，与现有接口兼容
 """
 import time
-import json
-import random
 from typing import Dict, List, Optional, Any
 from datetime import datetime
 
@@ -25,13 +23,12 @@ from ...repositories import (
 
 # 导入原有的模型和枚举
 from ...models.psychological_state import (
-    EmotionPositiveType, EmotionNegativeType, EmotionNeutralType,
-    AttentionState, ThinkingState, MemoryState,
-    WillStrengthState, ActionTendencyState, GoalOrientationState,
-    SelfAcceptanceState, PersonalityTendencyState,
-    SocialAttitudeState, SocialBehaviorState,
-    EnergyState, InterestMotivationState,
-    PsychologicalStateComponent, CompositePsychologicalState
+    EmotionPositiveType,
+    EmotionNeutralType,
+    AttentionState,
+    EnergyState,
+    PsychologicalStateComponent,
+    CompositePsychologicalState,
 )
 
 

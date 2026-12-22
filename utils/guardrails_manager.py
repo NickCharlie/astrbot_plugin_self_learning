@@ -2,7 +2,7 @@
 Guardrails AI 管理器
 用于管理 LLM 的结构化输出,确保数据格式正确且符合约束
 """
-from typing import Dict, List, Optional, Any, Type
+from typing import List, Optional, Any, Type
 import json
 import re
 from pydantic import BaseModel, Field, field_validator

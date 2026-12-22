@@ -7,7 +7,7 @@ from astrbot.api import logger
 from ..dependencies import get_container
 from ..services.persona_review_service import PersonaReviewService
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 persona_reviews_bp = Blueprint('persona_reviews', __name__, url_prefix='/api')
 

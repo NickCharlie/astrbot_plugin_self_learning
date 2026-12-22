@@ -2,12 +2,12 @@
 记忆系统相关的 Repository
 """
 import time
-from sqlalchemy import select, and_, or_
-from typing import Optional, List
+from sqlalchemy import and_
+from typing import Optional
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-from ..models.orm import Memory, MemoryEmbedding, MemorySummary
+from ..models.orm import Memory
 
 
 class MemoryRepository(BaseRepository[Memory]):

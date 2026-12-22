@@ -7,7 +7,7 @@ import time
 import asyncio
 import hashlib
 from typing import Dict, List, Optional, Any, Tuple
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from astrbot.api import logger
 from astrbot.api.star import Context
@@ -22,7 +22,6 @@ from .persona_manager_updater import PersonaManagerUpdater
 
 from ...statics.temp_persona_messages import TemporaryPersonaMessages
 
-from ...statics.prompts import MULTIDIMENSIONAL_ANALYZER_FILTER_MESSAGE_PROMPT
 
 from ...exceptions import SelfLearningError
 from ...utils.persona_selection import get_persona_identifier, resolve_target_persona

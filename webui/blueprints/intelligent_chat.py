@@ -6,7 +6,7 @@ from astrbot.api import logger
 
 from ..dependencies import get_container
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 intelligent_chat_bp = Blueprint('intelligent_chat', __name__, url_prefix='/api/intelligent_chat')
 

@@ -3,8 +3,7 @@
 """
 import json
 import time
-import random # 移动到文件顶部
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, List, Optional, Any
 from datetime import datetime
 
 from astrbot.api import logger
@@ -663,7 +662,6 @@ class IntelligentResponder:
         """记录回复信息用于学习"""
         try:
             async with self.db_manager.get_session() as session:
-                from sqlalchemy import select
                 from ...models.orm.message import FilteredMessage
 
                 now = int(time.time())

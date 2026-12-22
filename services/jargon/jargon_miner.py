@@ -338,7 +338,6 @@ class JargonMiner(AsyncServiceBase):
         chat_messages: str
     ) -> List[Dict[str, Any]]:
         """使用LLM提取候选黑话"""
-        import re
 
         prompt = self.extract_prompt_template.format(chat_str=chat_messages)
 

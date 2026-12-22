@@ -3,8 +3,8 @@ Bot 情绪 Repository — BotMood 表的数据访问
 """
 import time
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, and_, desc, func
-from typing import List, Optional, Dict, Any
+from sqlalchemy import select, update, and_, desc
+from typing import Optional, Dict, Any
 
 from astrbot.api import logger
 from .base_repository import BaseRepository

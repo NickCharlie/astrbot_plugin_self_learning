@@ -6,7 +6,7 @@ from ..compat import Blueprint, request, jsonify
 from astrbot.api import logger
 from ..dependencies import get_container
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 from ...services.monitoring.metrics import REGISTRY, has_prometheus
 from ...services.monitoring.health_checker import HealthChecker
 from ...services.monitoring.profiler import ProfileSession

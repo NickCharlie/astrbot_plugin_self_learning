@@ -8,7 +8,7 @@ from ..dependencies import get_container
 from ..services.social_service import SocialService
 from ..services.graph_share_service import GraphShareService
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 social_bp = Blueprint('social', __name__, url_prefix='/api')
 

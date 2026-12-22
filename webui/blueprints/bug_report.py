@@ -7,7 +7,7 @@ from astrbot.api import logger
 from ..dependencies import get_container
 from ..services.bug_report_service import BugReportService
 from ..middleware.auth import require_auth
-from ..utils.response import success_response, error_response
+from ..utils.response import error_response
 
 bug_report_bp = Blueprint('bug_report', __name__, url_prefix='/api')
 

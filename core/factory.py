@@ -4,16 +4,22 @@
 from typing import Dict, Any, Optional
 import asyncio
 import functools
-import json # 导入json模块，因为MessageFilter中使用了
 
 from astrbot.api import logger
 
 from astrbot.api.star import Context
 
 from .interfaces import (
-    IServiceFactory, IMessageCollector, IStyleAnalyzer, ILearningStrategy,
-    IQualityMonitor, IPersonaManager, IPersonaUpdater, IMLAnalyzer, IIntelligentResponder,
-    IMessageRelationshipAnalyzer, LearningStrategyType
+    IServiceFactory,
+    IMessageCollector,
+    IStyleAnalyzer,
+    ILearningStrategy,
+    IQualityMonitor,
+    IPersonaManager,
+    IPersonaUpdater,
+    IMLAnalyzer,
+    IIntelligentResponder,
+    LearningStrategyType,
 )
 from .patterns import StrategyFactory, ServiceRegistry
 from .framework_llm_adapter import FrameworkLLMAdapter # 导入框架LLM适配器
@@ -22,7 +28,6 @@ from .framework_llm_adapter import FrameworkLLMAdapter # 导入框架LLM适配�
 from ..config import PluginConfig, normalize_identifier_list, split_learning_blacklist
 from ..exceptions import ServiceError
 from ..statics import prompts
-from ..utils.json_utils import safe_parse_llm_json
 
 
 def cached_service(key):

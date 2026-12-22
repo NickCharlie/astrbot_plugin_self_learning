@@ -1,7 +1,7 @@
 """
 好感度系统相关的 ORM 模型
 """
-from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey, Index, BigInteger
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, Index, BigInteger
 from sqlalchemy.orm import relationship
 from .base import Base
 

@@ -9,10 +9,8 @@ Tests the design pattern implementations:
 - ProgressiveLearningStrategy execution
 - BatchLearningStrategy execution
 """
-import asyncio
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
-from datetime import datetime
+from unittest.mock import AsyncMock
 
 from astrbot_plugin_self_learning.core.interfaces import (
     ServiceLifecycle,

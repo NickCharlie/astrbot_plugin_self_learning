@@ -9,7 +9,6 @@ Tests the two-tier learning trigger mechanism:
 - force_tier2 fast-path triggering
 - Per-group state tracking and statistics
 """
-import asyncio
 import time
 import pytest
 from unittest.mock import AsyncMock, patch
@@ -18,8 +17,6 @@ from astrbot_plugin_self_learning.core.interfaces import MessageData
 from astrbot_plugin_self_learning.services.quality.tiered_learning_trigger import (
     TieredLearningTrigger,
     BatchTriggerPolicy,
-    TriggerResult,
-    _GroupTriggerState,
 )
 import sys
 from pathlib import Path

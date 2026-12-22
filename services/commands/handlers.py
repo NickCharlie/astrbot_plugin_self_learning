@@ -4,7 +4,7 @@ from typing import Any, AsyncGenerator
 
 from astrbot.api import logger
 
-from ...statics.messages import CommandMessages, LogMessages
+from ...statics.messages import CommandMessages
 from ...utils.persona_selection import get_event_persona_scope
 from ...utils.reply_locale import ReplyTranslator
 

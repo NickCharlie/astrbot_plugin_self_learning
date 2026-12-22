@@ -4,8 +4,7 @@ MaiBot增强学习管理器 - 集成所有MaiBot功能的统一学习管理器
 """
 import time
 import asyncio
-from typing import Dict, List, Optional, Tuple, Any
-from datetime import datetime
+from typing import Dict, List, Any
 
 from astrbot.api import logger
 

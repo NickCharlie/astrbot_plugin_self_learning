@@ -3,10 +3,8 @@
 负责计算学习效率、置信度等智能化指标
 """
 
-import time
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 
 from astrbot.api import logger
 from ...config import PluginConfig

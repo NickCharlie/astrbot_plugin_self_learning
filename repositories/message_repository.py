@@ -3,18 +3,12 @@
 提供对话上下文、主题聚类、质量指标、相似度缓存的数据访问方法
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc, func
-from typing import List, Optional, Dict, Any, Tuple
+from sqlalchemy import select, and_
+from typing import Optional
 from astrbot.api import logger
-import time
 
 from .base_repository import BaseRepository
-from ..models.orm import (
-    ConversationContext,
-    ConversationTopicClustering,
-    ConversationQualityMetrics,
-    ContextSimilarityCache
-)
+from ..models.orm import ConversationTopicClustering
 
 
 class ConversationTopicClusteringRepository(BaseRepository[ConversationTopicClustering]):

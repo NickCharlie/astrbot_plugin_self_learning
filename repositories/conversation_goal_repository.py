@@ -3,7 +3,7 @@
 """
 from typing import Optional, List
 from datetime import datetime, timedelta
-from sqlalchemy import select, and_, or_, delete
+from sqlalchemy import select, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.orm.conversation_goal import ConversationGoal

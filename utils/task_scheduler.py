@@ -3,7 +3,7 @@
 支持定时任务、周期任务、cron 任务
 """
 from typing import Callable, Optional
-from datetime import datetime, timedelta
+from datetime import datetime
 from astrbot.api import logger
 
 try:

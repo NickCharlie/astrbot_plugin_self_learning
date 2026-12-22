@@ -2,9 +2,7 @@
 心理状态系统相关的 Repository
 """
 import time
-from sqlalchemy import select, and_
 from typing import Optional, List
-from astrbot.api import logger
 
 from .base_repository import BaseRepository
 from ..models.orm import (

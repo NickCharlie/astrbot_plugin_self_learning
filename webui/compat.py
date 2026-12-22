@@ -36,7 +36,7 @@ from fastapi.staticfiles import StaticFiles
 from itsdangerous import TimestampSigner
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from starlette.datastructures import MutableHeaders
-from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.cors import CORSMiddleware  # noqa: F401  (app.py 经此再导出)
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request as StarletteRequest
 from starlette.responses import (

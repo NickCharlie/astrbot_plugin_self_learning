@@ -6,7 +6,6 @@ import difflib
 import inspect
 import time
 from typing import Dict, List, Optional, Any
-from dataclasses import asdict
 
 from astrbot.api import logger
 

@@ -2,17 +2,12 @@
 好感度相关的 Repository
 """
 import time
-from sqlalchemy import select, and_
-from typing import Optional, List, Dict
+from sqlalchemy import select
+from typing import Optional
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-from ..models.orm import (
-    UserAffection,
-    AffectionInteraction,
-    UserConversationHistory,
-    UserDiversity
-)
+from ..models.orm import UserAffection, UserDiversity
 
 
 class AffectionRepository(BaseRepository[UserAffection]):

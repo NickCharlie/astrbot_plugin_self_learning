@@ -9,7 +9,6 @@ from typing import Any, Dict, Optional
 
 from .graph_service import GraphService
 from .integration_service import IntegrationService
-from .learning_service import LearningService
 from .metrics_service import MetricsService
 from .persona_review_service import PersonaReviewService
 

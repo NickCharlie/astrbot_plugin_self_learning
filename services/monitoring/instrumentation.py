@@ -37,7 +37,7 @@ from typing import Any, Callable, Dict, Optional
 
 from astrbot.api import logger
 
-from .metrics import REGISTRY, has_prometheus
+from .metrics import REGISTRY
 
 # Re-import Counter / Histogram from our own metrics module (which provides
 # stubs when prometheus_client is unavailable).

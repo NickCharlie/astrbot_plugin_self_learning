@@ -1,7 +1,7 @@
 """
 管理操作 Facade — 批量清理、导出等管理功能的业务入口
 """
-from typing import Dict, List, Optional, Any
+from typing import Dict, Any
 
 
 from ._base import BaseFacade

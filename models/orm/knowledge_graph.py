@@ -4,7 +4,7 @@
 注意：字段长度受 MySQL utf8mb4 索引限制（最大 3072 字节），
 组合唯一约束中的总字符数 * 4 不得超过 3072。
 """
-from sqlalchemy import Column, Integer, String, Text, Float, Index, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, Index, UniqueConstraint
 from .base import Base
 
 
