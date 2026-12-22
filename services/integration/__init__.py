@@ -12,7 +12,6 @@ from typing import Any
 
 
 _EXPORTS = {
-    "MaiBotIntegrationFactory": ".maibot_integration_factory",
     "MaiBotStyleAnalyzer": ".maibot_adapters",
     "MaiBotLearningStrategy": ".maibot_adapters",
     "MaiBotQualityMonitor": ".maibot_adapters",

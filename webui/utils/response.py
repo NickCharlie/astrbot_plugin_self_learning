@@ -54,27 +54,3 @@ def error_response(message: str = "失败", status_code: int = 400, data: Any = 
         response['data'] = data
 
     return jsonify(response), status_code
-
-
-def paginated_response(items: list, total: int, page: int = 1, page_size: int = 20):
-    """
-    分页响应
-
-    Args:
-        items: 当前页数据
-        total: 总数
-        page: 当前页码
-        page_size: 每页数量
-
-    Returns:
-        JSON 响应
-    """
-    return success_response({
-        'items': items,
-        'pagination': {
-            'total': total,
-            'page': page,
-            'page_size': page_size,
-            'total_pages': (total + page_size - 1) // page_size
-        }
-    })

@@ -309,19 +309,3 @@ class PersonaWebManager:
         except Exception as e:
             logger.error(f"通过Web界面删除人格失败: {e}", exc_info=True)
             return {"success": False, "error": str(e)}
-
-
-# 全局实例
-persona_web_manager: Optional[PersonaWebManager] = None
-
-
-def get_persona_web_manager() -> Optional[PersonaWebManager]:
-    """获取人格Web管理器实例"""
-    return persona_web_manager
-
-
-def set_persona_web_manager(astrbot_persona_manager: Optional[Any] = None):
-    """设置人格Web管理器实例"""
-    global persona_web_manager
-    persona_web_manager = PersonaWebManager(astrbot_persona_manager)
-    return persona_web_manager

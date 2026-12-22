@@ -25,11 +25,7 @@ from ...utils.cache_manager import get_cache_manager, async_cached
 from ...utils.task_scheduler import get_task_scheduler
 
 # 导入 Repository
-from ...repositories import (
-    MemoryRepository,
-    MemoryEmbeddingRepository,
-    MemorySummaryRepository
-)
+from ...repositories import MemoryRepository
 
 
 class SimpleGraph:
