@@ -13,15 +13,12 @@ from .interfaces import (
     IServiceFactory,
     IMessageCollector,
     IStyleAnalyzer,
-    ILearningStrategy,
     IQualityMonitor,
     IPersonaManager,
     IPersonaUpdater,
     IMLAnalyzer,
-    IIntelligentResponder,
-    LearningStrategyType,
 )
-from .patterns import StrategyFactory, ServiceRegistry
+from .patterns import ServiceRegistry
 from .framework_llm_adapter import FrameworkLLMAdapter # 导入框架LLM适配器
 
 # 使用单例模式导入配置和异常
@@ -180,41 +177,6 @@ class ServiceFactory(IServiceFactory):
             self._logger.error(f"导入消息关系分析器失败: {e}", exc_info=True)
             raise ServiceError(f"创建消息关系分析器失败: {str(e)}")
 
-    def create_learning_strategy(self, strategy_type: str) -> ILearningStrategy:
-        """创建学习策略 - 优先使用MaiBot增强版本"""
-        try:
-            # 如果启用了MaiBot增强功能，使用MaiBot学习策略
-            if getattr(self.config, 'enable_maibot_features', False):
-                try:
-                    from ..services.integration import MaiBotLearningStrategy
-                    strategy = MaiBotLearningStrategy(self.config, self.create_database_manager())
-                    self._logger.info("创建MaiBot学习策略成功")
-                    return strategy
-                except ImportError as e:
-                    self._logger.warning(f"MaiBot学习策略不可用，回退到默认实现: {e}")
-            
-            # 转换字符串为枚举
-            if isinstance(strategy_type, str):
-                strategy_enum = LearningStrategyType(strategy_type)
-            else:
-                strategy_enum = strategy_type
-            
-            # 使用策略工厂创建
-            strategy_config = {
-                'batch_size': self.config.max_messages_per_batch,
-                'min_messages': self.config.min_messages_for_learning,
-                'min_interval_hours': self.config.learning_interval_hours
-            }
-            
-            strategy = StrategyFactory.create_strategy(strategy_enum, strategy_config)
-            self._logger.info(f"创建学习策略成功: {strategy_type}")
-            
-            return strategy
-            
-        except ValueError as e:
-            self._logger.error(f"不支持的策略类型: {strategy_type}", exc_info=True)
-            raise ServiceError(f"创建学习策略失败: {str(e)}")
-    
     @cached_service("quality_monitor")
     def create_quality_monitor(self) -> IQualityMonitor:
         """创建质量监控器 - 优先使用MaiBot增强版本"""
@@ -294,42 +256,6 @@ class ServiceFactory(IServiceFactory):
         except ImportError as e:
             self._logger.error(f"导入ML分析器失败: {e}", exc_info=True)
             raise ServiceError(f"创建ML分析器失败: {str(e)}")
-    
-    @cached_service("intelligent_responder")
-    def create_intelligent_responder(self) -> IIntelligentResponder:
-        """创建智能回复器"""
-        try:
-            from ..services.response import IntelligentResponder
-
-            # 需要数据库管理器
-            db_manager = self.create_database_manager()
-
-            # 获取好感度管理器（如果已创建）
-            affection_manager = self._service_cache.get("affection_manager")
-
-            # 获取多样性管理器（如果已创建）
-            diversity_manager = self._service_cache.get("response_diversity_manager")
-
-            # 获取社交上下文注入器（如果已创建）
-            social_context_injector = self._service_cache.get("social_context_injector")
-
-            service = IntelligentResponder(
-                self.config,
-                self.context,
-                db_manager,
-                llm_adapter=self.create_framework_llm_adapter(), # 传递框架适配器
-                prompts=self.get_prompts(), # 传递 prompts
-                affection_manager=affection_manager, # 传递好感度管理器
-                diversity_manager=diversity_manager, # 传递多样性管理器
-                social_context_injector=social_context_injector # 传递社交上下文注入器
-            )
-
-            self._logger.info("创建智能回复器成功")
-            return service
-
-        except ImportError as e:
-            self._logger.error(f"导入智能回复器失败: {e}", exc_info=True)
-            raise ServiceError(f"创建智能回复器失败: {str(e)}")
     
     @cached_service("persona_manager")
     def create_persona_manager(self) -> IPersonaManager:
@@ -509,67 +435,6 @@ class ServiceFactory(IServiceFactory):
         """获取服务注册表"""
         return self._registry
 
-    async def initialize_all_services(
-        self,
-        skip_intelligent_responder: bool = False,
-    ) -> bool:
-        """初始化所有服务"""
-        self._logger.info("开始初始化所有服务")
-
-        try:
-            # 按依赖顺序创建服务
-            self.create_database_manager()
-            self.create_temporary_persona_updater() # 临时人格更新器需要优先创建
-            self.create_message_collector()
-            self.create_style_analyzer()
-            self.create_quality_monitor()
-            self.create_ml_analyzer()
-
-            # 创建响应多样性管理器（在intelligent_responder之前）- 使用工厂方法
-            try:
-                self.create_response_diversity_manager() # 使用ServiceFactory的方法
-            except Exception as e:
-                self._logger.warning(f"创建响应多样性管理器失败（继续使用默认行为）: {e}")
-
-            # 社交上下文注入器由 ComponentFactory 创建（plugin_lifecycle.py）
-
-            if skip_intelligent_responder:
-                self._logger.info("已跳过本地智能回复器初始化，回复由外部插件接管")
-            else:
-                self.create_intelligent_responder()
-            self.create_persona_manager()
-            self.create_multidimensional_analyzer()
-            self.create_progressive_learning()
-
-            # Enable function-level monitoring when debug_mode is active.
-            try:
-                from ..services.monitoring.instrumentation import (
-                    set_debug_mode,
-                    set_trace_enabled,
-                )
-                set_debug_mode(self.config.debug_mode)
-                set_trace_enabled(getattr(self.config, "log_level", "") == "trace")
-            except ImportError:
-                if self.config.debug_mode:
-                    self._logger.warning(
-                        "prometheus_client 未安装，函数级性能监控不可用。"
-                        "安装 prometheus_client 后重启即可启用。"
-                    )
-
-            # 启动所有注册的服务
-            success = await self._registry.start_all_services()
-
-            if success:
-                self._logger.info("所有服务初始化成功")
-            else:
-                self._logger.error("部分服务初始化失败")
-
-            return success
-            
-        except Exception as e:
-            self._logger.error(f"服务初始化异常: {e}", exc_info=True)
-            return False
-    
     async def shutdown_all_services(self) -> bool:
         """关闭所有服务"""
         self._logger.info("开始关闭所有服务")
@@ -1142,4 +1007,3 @@ class FactoryManager:
         
         self._service_factory = None
         self._component_factory = None
-

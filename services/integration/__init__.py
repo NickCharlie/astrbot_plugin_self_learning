@@ -13,7 +13,6 @@ from typing import Any
 
 _EXPORTS = {
     "MaiBotStyleAnalyzer": ".maibot_adapters",
-    "MaiBotLearningStrategy": ".maibot_adapters",
     "MaiBotQualityMonitor": ".maibot_adapters",
     "MaiBotEnhancedLearningManager": ".maibot_enhanced_learning_manager",
     "MaiBotLearningImporter": ".maibot_learning_importer",

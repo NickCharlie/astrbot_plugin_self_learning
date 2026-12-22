@@ -123,20 +123,6 @@ class IStyleAnalyzer(ABC):
         pass
 
 
-class ILearningStrategy(ABC):
-    """学习策略接口"""
-    
-    @abstractmethod
-    async def execute_learning_cycle(self, messages: List[MessageData]) -> AnalysisResult:
-        """执行学习周期"""
-        pass
-    
-    @abstractmethod
-    async def should_learn(self, context: Dict[str, Any]) -> bool:
-        """判断是否应该学习"""
-        pass
-
-
 class IQualityMonitor(ABC):
     """质量监控器接口"""
     
@@ -277,11 +263,6 @@ class IServiceFactory(ABC):
         pass
     
     @abstractmethod
-    def create_learning_strategy(self, strategy_type: str) -> ILearningStrategy:
-        """创建学习策略"""
-        pass
-    
-    @abstractmethod
     def create_quality_monitor(self) -> IQualityMonitor:
         """创建质量监控器"""
         pass
@@ -412,14 +393,6 @@ class IPersonaManagerUpdater(ABC):
 
 
 # 策略枚举
-class LearningStrategyType(Enum):
-    """学习策略类型"""
-    PROGRESSIVE = "progressive"
-    BATCH = "batch"
-    REALTIME = "realtime"
-    HYBRID = "hybrid"
-
-
 class AnalysisType(Enum):
     """分析类型"""
     STYLE = "style"

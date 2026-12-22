@@ -10,14 +10,16 @@ from typing import Dict, List, Optional, Any
 from astrbot.api import logger
 
 from ...core.interfaces import (
-    IStyleAnalyzer, ILearningStrategy, IQualityMonitor,
-    MessageData, AnalysisResult, ServiceLifecycle
+    IStyleAnalyzer,
+    IQualityMonitor,
+    MessageData,
+    AnalysisResult,
+    ServiceLifecycle,
 )
 from ...config import PluginConfig
 from ..database import DatabaseManager
 from ..analysis import ExpressionPatternLearner
 from ..state.enhanced_memory_graph_manager import MemoryGraphManager
-from .knowledge_graph_manager import KnowledgeGraphManager
 from ..state import TimeDecayManager
 
 
@@ -170,132 +172,6 @@ class MaiBotStyleAnalyzer(IStyleAnalyzer):
         except Exception as e:
             logger.error(f"获取风格趋势失败: {e}")
             return {"error": f"获取风格趋势失败: {e}"}
-
-
-class MaiBotLearningStrategy(ILearningStrategy):
-    """
-    MaiBot学习策略适配器 - 实现ILearningStrategy接口
-    集成MaiBot的智能学习触发机制
-    """
-    
-    def __init__(self, config: PluginConfig, db_manager: DatabaseManager):
-        self.config = config
-        self.db_manager = db_manager
-        self.expression_learner = ExpressionPatternLearner.get_instance()
-        self.memory_graph_manager = MemoryGraphManager.get_instance(
-            config,
-            db_manager,
-        )
-        self.knowledge_graph_manager = KnowledgeGraphManager.get_instance()
-        self.knowledge_graph_manager.configure(config, db_manager, None)
-        self._status = ServiceLifecycle.CREATED
-    
-    async def start(self) -> bool:
-        """启动服务"""
-        self._status = ServiceLifecycle.RUNNING
-        return True
-    
-    async def stop(self) -> bool:
-        """停止服务"""
-        self._status = ServiceLifecycle.STOPPED
-        return True
-    
-    async def should_learn(self, context: Dict[str, Any]) -> bool:
-        """
-        判断是否应该学习 - 使用MaiBot的学习触发条件
-        
-        Args:
-            context: 学习上下文
-            
-        Returns:
-            是否应该学习
-        """
-        try:
-            messages = context.get("messages", [])
-            group_id = context.get("group_id", "")
-            
-            if not messages or not group_id:
-                return False
-            
-            # 使用MaiBot的学习触发逻辑
-            return self.expression_learner.should_trigger_learning(group_id, messages)
-            
-        except Exception as e:
-            logger.error(f"判断学习条件失败: {e}")
-            return False
-    
-    async def execute_learning_cycle(self, messages: List[MessageData]) -> AnalysisResult:
-        """
-        执行学习周期 - 使用MaiBot的综合学习机制
-        
-        Args:
-            messages: 消息列表
-            
-        Returns:
-            学习结果
-        """
-        try:
-            if not messages:
-                return AnalysisResult(
-                    success=False,
-                    confidence=0.0,
-                    data={},
-                    error="没有提供消息"
-                )
-            
-            group_id = messages[0].group_id
-            results = {
-                "expression_learning": False,
-                "memory_updates": 0,
-                "knowledge_updates": 0,
-                "group_id": group_id
-            }
-            
-            # 1. 表达模式学习
-            try:
-                success = await self.expression_learner.trigger_learning_for_group(group_id, messages)
-                results["expression_learning"] = success
-            except Exception as e:
-                logger.error(f"表达学习失败: {e}")
-            
-            # 2. 记忆图更新
-            try:
-                for message in messages:
-                    await self.memory_graph_manager.add_memory_from_message(message, group_id)
-                    results["memory_updates"] += 1
-            except Exception as e:
-                logger.error(f"记忆图更新失败: {e}")
-            
-            # 3. 知识图谱更新
-            try:
-                for message in messages:
-                    await self.knowledge_graph_manager.process_message_for_knowledge_graph(message, group_id)
-                    results["knowledge_updates"] += 1
-            except Exception as e:
-                logger.error(f"知识图谱更新失败: {e}")
-            
-            # 计算总体成功度
-            success_rate = (
-                (1 if results["expression_learning"] else 0) +
-                min(results["memory_updates"] / len(messages), 1) +
-                min(results["knowledge_updates"] / len(messages), 1)
-            ) / 3
-            
-            return AnalysisResult(
-                success=success_rate > 0,
-                confidence=success_rate,
-                data=results,
-                timestamp=time.time()
-            )
-            
-        except Exception as e:
-            logger.error(f"执行学习周期失败: {e}")
-            return AnalysisResult(
-                success=False,
-                confidence=0.0,
-                data={},
-                error=str(e)
-            )
 
 
 class MaiBotQualityMonitor(IQualityMonitor):

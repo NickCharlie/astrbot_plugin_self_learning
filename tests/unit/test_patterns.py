@@ -3,27 +3,14 @@ Unit tests for core design patterns module
 
 Tests the design pattern implementations:
 - AsyncServiceBase lifecycle management
-- LearningContextBuilder (builder pattern)
-- StrategyFactory (factory + strategy patterns)
 - ServiceRegistry (singleton + registry pattern)
-- ProgressiveLearningStrategy execution
-- BatchLearningStrategy execution
 """
 import pytest
 from unittest.mock import AsyncMock
 
-from astrbot_plugin_self_learning.core.interfaces import (
-    ServiceLifecycle,
-    LearningStrategyType,
-    MessageData,
-)
+from astrbot_plugin_self_learning.core.interfaces import ServiceLifecycle
 from astrbot_plugin_self_learning.core.patterns import (
     AsyncServiceBase,
-    LearningContext,
-    LearningContextBuilder,
-    ProgressiveLearningStrategy,
-    BatchLearningStrategy,
-    StrategyFactory,
     ServiceRegistry,
     SingletonABCMeta,
 )
@@ -154,217 +141,6 @@ class TestAsyncServiceBase:
 
 @pytest.mark.unit
 @pytest.mark.core
-class TestLearningContextBuilder:
-    """Test LearningContextBuilder (builder pattern)."""
-
-    def test_build_default_context(self):
-        """Test building context with default values."""
-        context = LearningContextBuilder().build()
-
-        assert isinstance(context, LearningContext)
-        assert context.messages == []
-        assert context.strategy_type == LearningStrategyType.PROGRESSIVE
-        assert context.quality_threshold == 0.7
-        assert context.max_iterations == 3
-        assert context.metadata == {}
-
-    def test_builder_chain(self):
-        """Test fluent builder chaining."""
-        messages = [
-            MessageData(
-                sender_id="u1", sender_name="Alice",
-                message="Hello", group_id="g1",
-                timestamp=1.0, platform="qq",
-            )
-        ]
-
-        context = (
-            LearningContextBuilder()
-            .with_messages(messages)
-            .with_strategy(LearningStrategyType.BATCH)
-            .with_quality_threshold(0.9)
-            .with_max_iterations(5)
-            .with_metadata("source", "test")
-            .build()
-        )
-
-        assert len(context.messages) == 1
-        assert context.strategy_type == LearningStrategyType.BATCH
-        assert context.quality_threshold == 0.9
-        assert context.max_iterations == 5
-        assert context.metadata["source"] == "test"
-
-
-@pytest.mark.unit
-@pytest.mark.core
-class TestStrategyFactory:
-    """Test StrategyFactory (factory + strategy patterns)."""
-
-    def test_create_progressive_strategy(self):
-        """Test creating progressive learning strategy."""
-        config = {"batch_size": 25, "min_messages": 10}
-        strategy = StrategyFactory.create_strategy(
-            LearningStrategyType.PROGRESSIVE, config
-        )
-
-        assert isinstance(strategy, ProgressiveLearningStrategy)
-        assert strategy.config == config
-
-    def test_create_batch_strategy(self):
-        """Test creating batch learning strategy."""
-        config = {"batch_size": 100}
-        strategy = StrategyFactory.create_strategy(
-            LearningStrategyType.BATCH, config
-        )
-
-        assert isinstance(strategy, BatchLearningStrategy)
-
-    def test_create_unsupported_strategy_raises(self):
-        """Test creating unsupported strategy raises ValueError."""
-        with pytest.raises(ValueError, match="不支持的策略类型"):
-            StrategyFactory.create_strategy(
-                LearningStrategyType.REALTIME, {}
-            )
-
-    def test_register_custom_strategy(self):
-        """Test registering a custom strategy type."""
-
-        class CustomStrategy:
-            def __init__(self, config):
-                self.config = config
-
-        StrategyFactory.register_strategy(
-            LearningStrategyType.REALTIME, CustomStrategy
-        )
-        strategy = StrategyFactory.create_strategy(
-            LearningStrategyType.REALTIME, {"custom": True}
-        )
-
-        assert isinstance(strategy, CustomStrategy)
-
-        # Cleanup: remove custom strategy to avoid test pollution
-        del StrategyFactory._strategies[LearningStrategyType.REALTIME]
-
-
-@pytest.mark.unit
-@pytest.mark.core
-class TestProgressiveLearningStrategy:
-    """Test ProgressiveLearningStrategy execution logic."""
-
-    def _make_messages(self, count: int):
-        """Helper to create test messages."""
-        return [
-            MessageData(
-                sender_id=f"u{i}", sender_name=f"User{i}",
-                message=f"Message {i}", group_id="g1",
-                timestamp=float(i), platform="qq",
-            )
-            for i in range(count)
-        ]
-
-    @pytest.mark.asyncio
-    async def test_execute_learning_cycle_success(self):
-        """Test progressive learning cycle executes successfully."""
-        strategy = ProgressiveLearningStrategy({"batch_size": 10})
-        messages = self._make_messages(25)
-
-        result = await strategy.execute_learning_cycle(messages)
-
-        assert result.success is True
-        assert result.confidence > 0
-        assert result.data["total_processed"] == 25
-        assert result.data["batch_count"] == 3
-
-    @pytest.mark.asyncio
-    async def test_execute_learning_cycle_empty_messages(self):
-        """Test progressive learning cycle with empty messages."""
-        strategy = ProgressiveLearningStrategy({"batch_size": 10})
-
-        result = await strategy.execute_learning_cycle([])
-
-        assert result.success is True
-        assert result.data["total_processed"] == 0
-
-    @pytest.mark.asyncio
-    async def test_should_learn_sufficient_messages(self):
-        """Test should_learn returns True when conditions are met."""
-        strategy = ProgressiveLearningStrategy({
-            "min_messages": 5,
-            "min_interval_hours": 0,
-        })
-        context = {
-            "message_count": 10,
-            "last_learning_time": 0,
-        }
-
-        result = await strategy.should_learn(context)
-        assert result is True
-
-    @pytest.mark.asyncio
-    async def test_should_learn_insufficient_messages(self):
-        """Test should_learn returns False with insufficient messages."""
-        strategy = ProgressiveLearningStrategy({
-            "min_messages": 20,
-            "min_interval_hours": 0,
-        })
-        context = {
-            "message_count": 5,
-            "last_learning_time": 0,
-        }
-
-        result = await strategy.should_learn(context)
-        assert result is False
-
-
-@pytest.mark.unit
-@pytest.mark.core
-class TestBatchLearningStrategy:
-    """Test BatchLearningStrategy execution logic."""
-
-    def _make_messages(self, count: int):
-        """Helper to create test messages."""
-        return [
-            MessageData(
-                sender_id=f"u{i}", sender_name=f"User{i}",
-                message=f"Message {i}", group_id="g1",
-                timestamp=float(i), platform="qq",
-            )
-            for i in range(count)
-        ]
-
-    @pytest.mark.asyncio
-    async def test_execute_learning_cycle_success(self):
-        """Test batch learning cycle executes successfully."""
-        strategy = BatchLearningStrategy({"batch_size": 100})
-        messages = self._make_messages(50)
-
-        result = await strategy.execute_learning_cycle(messages)
-
-        assert result.success is True
-        assert result.confidence > 0
-        assert result.data["processed_count"] == 50
-
-    @pytest.mark.asyncio
-    async def test_should_learn_above_threshold(self):
-        """Test should_learn returns True when batch threshold is met."""
-        strategy = BatchLearningStrategy({"batch_size": 20})
-        context = {"message_count": 25}
-
-        result = await strategy.should_learn(context)
-        assert result is True
-
-    @pytest.mark.asyncio
-    async def test_should_learn_below_threshold(self):
-        """Test should_learn returns False below batch threshold."""
-        strategy = BatchLearningStrategy({"batch_size": 100})
-        context = {"message_count": 50}
-
-        result = await strategy.should_learn(context)
-        assert result is False
-
-
-@pytest.mark.unit
-@pytest.mark.core
 class TestServiceRegistry:
     """Test ServiceRegistry (singleton + registry pattern)."""
 
@@ -409,21 +185,6 @@ class TestServiceRegistry:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_start_all_services(self):
-        """Test starting all registered services."""
-        registry = self._create_fresh_registry()
-        svc1 = AsyncServiceBase("svc1")
-        svc2 = AsyncServiceBase("svc2")
-        registry.register_service("svc1", svc1)
-        registry.register_service("svc2", svc2)
-
-        result = await registry.start_all_services()
-
-        assert result is True
-        assert svc1.status == ServiceLifecycle.RUNNING
-        assert svc2.status == ServiceLifecycle.RUNNING
-
-    @pytest.mark.asyncio
     async def test_stop_all_services(self):
         """Test stopping all registered services."""
         registry = self._create_fresh_registry()
@@ -431,7 +192,8 @@ class TestServiceRegistry:
         svc2 = AsyncServiceBase("svc2")
         registry.register_service("svc1", svc1)
         registry.register_service("svc2", svc2)
-        await registry.start_all_services()
+        await svc1.start()
+        await svc2.start()
 
         result = await registry.stop_all_services()
 

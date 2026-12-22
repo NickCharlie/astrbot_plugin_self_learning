@@ -8,15 +8,11 @@ _FACTORY_EXPORTS = {"ServiceFactory"}
 _PATTERN_EXPORTS = {
     "ServiceRegistry",
     "AsyncServiceBase",
-    "LearningContext",
-    "LearningContextBuilder",
-    "StrategyFactory",
 }
 _INTERFACE_EXPORTS = {
     "IMessageCollector",
     "IMessageFilter",
     "IStyleAnalyzer",
-    "ILearningStrategy",
     "IQualityMonitor",
     "IPersonaManager",
     "IPersonaUpdater",
@@ -29,7 +25,6 @@ _INTERFACE_EXPORTS = {
     "ServiceLifecycle",
     "MessageData",
     "AnalysisResult",
-    "LearningStrategyType",
     "AnalysisType",
     "ServiceError",
     "StyleAnalysisError",

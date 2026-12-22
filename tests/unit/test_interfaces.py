@@ -6,7 +6,6 @@ Tests the core data classes, enums, and interface definitions:
 - AnalysisResult dataclass construction and defaults
 - PersonaUpdateRecord dataclass construction and defaults
 - ServiceLifecycle enum values
-- LearningStrategyType enum values
 - AnalysisType enum values
 """
 import pytest
@@ -16,7 +15,6 @@ from astrbot_plugin_self_learning.core.interfaces import (
     MessageData,
     AnalysisResult,
     PersonaUpdateRecord,
-    LearningStrategyType,
     AnalysisType,
 )
 import sys
@@ -213,23 +211,6 @@ class TestServiceLifecycleEnum:
     def test_enum_count(self):
         """Test the total number of lifecycle states."""
         assert len(ServiceLifecycle) == 6
-
-
-@pytest.mark.unit
-@pytest.mark.core
-class TestLearningStrategyTypeEnum:
-    """Test LearningStrategyType enum."""
-
-    def test_all_strategies_exist(self):
-        """Test all expected strategy types exist."""
-        assert LearningStrategyType.PROGRESSIVE.value == "progressive"
-        assert LearningStrategyType.BATCH.value == "batch"
-        assert LearningStrategyType.REALTIME.value == "realtime"
-        assert LearningStrategyType.HYBRID.value == "hybrid"
-
-    def test_enum_count(self):
-        """Test the total number of strategy types."""
-        assert len(LearningStrategyType) == 4
 
 
 @pytest.mark.unit

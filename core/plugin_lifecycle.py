@@ -239,23 +239,17 @@ class PluginLifecycle:
                 else p.feature_delegation.should_delegate_reply()
             )
             if delegated:
-                p.intelligent_responder = None
                 target = {
                     p.feature_delegation.REPLY_KIND_GROUP_CHAT_PLUS: "Group Chat Plus",
                     p.feature_delegation.REPLY_KIND_LIVINGHELLO: "LivingHello",
                 }.get(reply_kind, "外部回复插件")
                 if reply_kind == p.feature_delegation.REPLY_KIND_LIVINGHELLO:
                     logger.info(
-                        "[功能融合] 已跳过本地 IntelligentResponder，接话判定由 "
-                        f"{target} 接管，并与 AstrBot 协作处理回复链路"
+                        f"[功能融合] 接话判定由 {target} 接管，"
+                        "并与 AstrBot 协作处理回复链路"
                     )
                 else:
-                    logger.info(
-                        "[功能融合] 已跳过本地 IntelligentResponder，"
-                        f"回复决策和生成由 {target} 接管"
-                    )
-            else:
-                p.intelligent_responder = p.service_factory.create_intelligent_responder()
+                    logger.info(f"[功能融合] 回复决策和生成由 {target} 接管")
             p.temporary_persona_updater = p.service_factory.create_temporary_persona_updater()
 
             # ------ group_id 映射表传递 ------

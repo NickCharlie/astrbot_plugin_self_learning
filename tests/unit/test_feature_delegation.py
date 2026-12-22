@@ -12,7 +12,6 @@ if str(PARENT) not in sys.path:
 
 from astrbot_plugin_self_learning.config import PluginConfig
 from astrbot_plugin_self_learning.core.feature_delegation import FeatureDelegation
-from astrbot_plugin_self_learning.core.factory import ServiceFactory
 from astrbot_plugin_self_learning.services.hooks import llm_hook_handler as llm_hook_module
 from astrbot_plugin_self_learning.services.hooks.llm_hook_handler import LLMHookHandler
 from astrbot_plugin_self_learning.webui.services.metrics_service import MetricsService
@@ -461,39 +460,6 @@ async def test_metrics_service_falls_back_to_legacy_calculate_metrics():
 
     assert metrics["overall_score"] == 12
     legacy.calculate_metrics.assert_awaited_once_with("group-a")
-
-
-@pytest.mark.asyncio
-async def test_service_factory_initialize_all_services_can_skip_local_responder():
-    factory = ServiceFactory.__new__(ServiceFactory)
-    factory.config = SimpleNamespace(debug_mode=False)
-    factory._logger = SimpleNamespace(
-        info=lambda *args, **kwargs: None,
-        warning=lambda *args, **kwargs: None,
-        error=lambda *args, **kwargs: None,
-    )
-    factory._registry = SimpleNamespace(start_all_services=AsyncMock(return_value=True))
-    calls = []
-
-    for name in (
-        "create_database_manager",
-        "create_temporary_persona_updater",
-        "create_message_collector",
-        "create_style_analyzer",
-        "create_quality_monitor",
-        "create_ml_analyzer",
-        "create_response_diversity_manager",
-        "create_intelligent_responder",
-        "create_persona_manager",
-        "create_multidimensional_analyzer",
-        "create_progressive_learning",
-    ):
-        setattr(factory, name, lambda name=name: calls.append(name))
-
-    success = await factory.initialize_all_services(skip_intelligent_responder=True)
-
-    assert success is True
-    assert "create_intelligent_responder" not in calls
 
 
 def test_feature_delegation_detects_livinghello_but_keeps_local_reply_by_default():
