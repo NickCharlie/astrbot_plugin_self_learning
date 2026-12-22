@@ -7,7 +7,7 @@ from typing import Optional
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-from ..models.orm import UserAffection, UserDiversity
+from ..models.orm import UserAffection
 
 
 class AffectionRepository(BaseRepository[UserAffection]):

@@ -3,12 +3,12 @@
 提供人格学习和风格学习的数据访问方法
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc, func
-from typing import List, Optional, Dict, Any
+from sqlalchemy import select, func
+from typing import Dict, Any
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-from ..models.orm import PersonaLearningReview, StyleLearningReview, LearningBatch, LearningSession
+from ..models.orm import StyleLearningReview
 
 
 class StyleLearningReviewRepository(BaseRepository[StyleLearningReview]):

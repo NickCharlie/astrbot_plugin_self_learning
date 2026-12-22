@@ -77,8 +77,6 @@ Sourcery 另提了两条，核对后不改：
 - Group Chat Plus 面板探测改用 `aiohttp` 异步请求，同一事件循环内合并并发探测，不再占用线程池。
 - 测试与 CI 改用真实目录名 `astrbot_plugin_self_learning` 导入，不再依赖 `self_learning_EterU` junction。CI 里的软链/junction 步骤一并删除，本地跑测试也不用再建这个别名。
 
-## [Unreleased]
-
 ## [5.0.2] - 2026-12-07
 
 ### 修复：私聊判定改用 AstrBot UMO 会话类型（PR #331）
@@ -1614,7 +1612,7 @@ Sourcery 另提了两条，核对后不改：
 
 ---
 
-## [Next-2.0.0] - 2026-02-21
+## [Next-2.0.0-arch] - 2026-02-21
 
 ### 🏗️ 架构重构
 
