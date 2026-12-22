@@ -109,30 +109,6 @@ class EmotionNeutralType(Enum):
     COMPOSED = "从容"
 
 
-class EmotionSpecialType(Enum):
-    """特殊情绪状态"""
-    STRESS = "应激紧张"
-    ALERT = "警觉"
-    FLUSTERED = "慌乱"
-    STRESS_ACTIVATED = "应对性兴奋"
-
-    # 心境状态
-    PERSISTENT_JOY = "持久愉悦"
-    PERSISTENT_LOW = "持久低落"
-
-    # 激情状态
-    ECSTASY = "狂喜"
-    RAGE = "暴怒爆发"
-    EXTREME_GRIEF = "极度悲伤"
-
-    # 复合情绪
-    LOVE_HATE = "爱恨交织"
-    JOY_SORROW = "悲喜交加"
-    CONFLICTED_LOVE = "又爱又恨"
-    TRAGICOMIC = "哭笑不得"
-    MIXED_FEELINGS = "百感交集"
-
-
 # 认知类心理状态
 
 class AttentionState(Enum):
@@ -206,41 +182,6 @@ class MemoryState(Enum):
     NOSTALGIC = "怀旧"
     FLASHBACK = "闪回"
     AMNESIA = "遗忘症"
-
-
-class PerceptionState(Enum):
-    """感知状态"""
-    # 正常类
-    KEEN_PERCEPTION = "感知敏锐"
-    OBSERVANT = "观察细致"
-    CLEAR_SENSES = "感知清晰"
-    COORDINATED = "感知协调"
-
-    # 异常类
-    DULL_PERCEPTION = "感知迟钝"
-    INSENSITIVE = "麻木不仁"
-    ILLUSION = "错觉"
-    HALLUCINATION = "幻觉"
-    DISTORTED_PERCEPTION = "感知扭曲"
-
-
-class DecisionState(Enum):
-    """决策与判断状态"""
-    # 理性类
-    CALM_JUDGMENT = "冷静判断"
-    OBJECTIVE_ANALYSIS = "客观分析"
-    WEIGHING_OPTIONS = "权衡利弊"
-    DECISIVE = "果断决策"
-    WELL_CONSIDERED = "深思熟虑"
-
-    # 非理性类
-    IMPULSIVE = "冲动判断"
-    SUBJECTIVE = "主观臆断"
-    ONE_SIDED = "片面化"
-    EXTREME = "极端化"
-    HESITANT = "犹豫不决"
-    INDECISIVE = "优柔寡断"
-    FOLLOWING_CROWD = "随波逐流"
 
 
 # 意志与行为倾向类心理状态
@@ -350,33 +291,6 @@ class SelfAcceptanceState(Enum):
     SELF_DEPRECATING = "自嘲"
 
 
-class SelfStateType(Enum):
-    """自我状态（心理学理论）"""
-    # 父母自我状态
-    CRITICAL_PARENT = "挑剔"
-    ACCUSING_PARENT = "指责"
-    PROTECTIVE_PARENT = "保护"
-    CARING_PARENT = "照顾"
-    TEACHING_PARENT = "说教"
-    AUTHORITATIVE_PARENT = "权威"
-
-    # 成人自我状态
-    RATIONAL_ADULT = "理性"
-    OBJECTIVE_ADULT = "客观"
-    CALM_ADULT = "冷静"
-    LOGICAL_ADULT = "逻辑"
-    PROBLEM_SOLVING_ADULT = "解决问题"
-
-    # 儿童自我状态
-    NAIVE_CHILD = "天真"
-    IMMATURE_CHILD = "幼稚"
-    DEPENDENT_CHILD = "依赖"
-    IMPULSIVE_CHILD = "冲动"
-    EMOTIONAL_CHILD = "情绪化"
-    CURIOUS_CHILD = "好奇"
-    REBELLIOUS_CHILD = "叛逆"
-
-
 class PersonalityTendencyState(Enum):
     """人格倾向状态"""
     # 外向倾向
@@ -466,98 +380,7 @@ class SocialBehaviorState(Enum):
     LONE_WOLF = "独来独往"
 
 
-class InterpersonalRoleState(Enum):
-    """人际角色状态"""
-    # 领导型
-    LEADING = "主导"
-    COMMANDING = "指挥"
-    DECISION_MAKING = "决策"
-    COORDINATING = "统筹"
-    AUTHORITATIVE_ROLE = "权威"
-    CONTROLLING = "掌控"
-
-    # 跟随型
-    OBEDIENT = "服从"
-    COOPERATIVE_FOLLOWER = "配合"
-    ASSISTING = "辅助"
-    SUPPORTING = "支持"
-    DEPENDENT_ROLE = "依赖"
-    COMPLIANT = "顺从"
-
-    # 平等型
-    EQUAL_COOPERATION = "合作"
-    NEGOTIATING = "协商"
-    MUTUAL_HELP = "互助"
-    MUTUAL_BENEFIT = "互利"
-    EQUAL_DIALOGUE = "平等对话"
-
-
 # 适应与应激类心理状态
-
-class EnvironmentalAdaptationState(Enum):
-    """环境适应状态"""
-    # 良好类
-    WELL_ADAPTED = "适应良好"
-    INTEGRATED = "融入环境"
-    FLEXIBLE = "灵活应变"
-    ACCEPTING_SITUATION = "随遇而安"
-    COMPOSED_ADAPTATION = "从容不迫"
-
-    # 不良类
-    MALADAPTED = "适应不良"
-    OUT_OF_PLACE = "格格不入"
-    DIFFICULT_INTEGRATION = "难以融入"
-    RESISTING_ENVIRONMENT = "抵触环境"
-    ANXIOUS_ADAPTATION = "焦虑不安"
-    BEWILDERED_ADAPTATION = "无所适从"
-
-    # 特殊类
-    STRESS_ADAPTATION = "应激适应"
-    LONG_TERM_ADAPTATION = "长期适应"
-
-
-class StressCopingState(Enum):
-    """压力应对状态"""
-    # 积极应对
-    RESILIENT = "坚韧"
-    STRESS_RESISTANT = "抗压"
-    OPTIMISTIC = "乐观"
-    PROACTIVE_SOLVING = "主动解决"
-    SEEKING_SUPPORT = "寻求支持"
-    EMOTION_REGULATION = "情绪调节能力强"
-
-    # 消极应对
-    AVOIDING_STRESS = "逃避"
-    WITHDRAWING_STRESS = "退缩"
-    ANXIOUS_COPING = "焦虑"
-    DEPRESSIVE_COPING = "抑郁"
-    BREAKING_DOWN = "崩溃"
-    LOSING_CONTROL = "情绪失控"
-    SUBSTANCE_DEPENDENT = "依赖酒精药物"
-
-    # 特殊类
-    PTSD = "创伤后应激"
-    ACUTE_STRESS = "急性应激"
-
-
-class BodyMindCoordinationState(Enum):
-    """身心协调状态"""
-    # 健康类
-    BALANCED_BODY_MIND = "身心平衡"
-    EMOTIONALLY_STABLE = "情绪稳定"
-    ENERGETIC = "精力充沛"
-    GOOD_SLEEP = "睡眠良好"
-    NORMAL_APPETITE = "食欲正常"
-
-    # 失调类
-    IMBALANCED_BODY_MIND = "身心失衡"
-    EMOTIONAL_DISORDER = "情绪紊乱"
-    FATIGUED = "疲劳乏力"
-    INSOMNIA = "失眠"
-    POOR_APPETITE = "食欲不振"
-    OVEREATING = "暴饮暴食"
-    PSYCHOSOMATIC = "心因性躯体症状"
-
 
 # 其他维度心理状态
 
@@ -594,21 +417,6 @@ class InterestMotivationState(Enum):
     APATHETIC = "麻木不仁"
     UNMOTIVATED = "缺乏动力"
     GETTING_BY_INTEREST = "得过且过"
-
-
-class TimePerceptionState(Enum):
-    """时间感知状态"""
-    # 快速类
-    TIME_FLIES = "光阴似箭"
-    SWIFT_TIME = "时间飞逝"
-
-    # 缓慢类
-    TIME_DRAGS = "度日如年"
-    DRAGGING_TIME = "时间难熬"
-
-    # 正常类
-    BALANCED_TIME = "时间感知均衡"
-    STEADY_PACE = "按部就班"
 
 
 # 复合心理状态
@@ -721,32 +529,3 @@ class CompositePsychologicalState:
 
         prompt_parts.append("\n请根据以上心理状态调整回复的语气、情感表达和行为模式。")
         return "\n".join(prompt_parts)
-
-
-# 状态转换规则
-
-@dataclass
-class StateTransitionRule:
-    """心理状态转换规则"""
-    trigger_event: str  # 触发事件类型
-    current_state_pattern: Dict[str, Any]  # 当前状态匹配模式
-    target_state_type: Any  # 目标状态类型
-    transition_probability: float  # 转换概率
-    value_change: float  # 状态数值变化量
-    conditions: Dict[str, Any] = field(default_factory=dict)  # 附加条件
-
-    def matches(self, current_state: CompositePsychologicalState, event_context: Dict[str, Any]) -> bool:
-        """判断是否匹配当前状态和事件"""
-        # 简单实现：检查是否包含特定类别的状态
-        if "required_categories" in self.current_state_pattern:
-            required = self.current_state_pattern["required_categories"]
-            active_categories = {c.category for c in current_state.get_active_components()}
-            if not all(cat in active_categories for cat in required):
-                return False
-
-        # 检查附加条件
-        for key, expected_value in self.conditions.items():
-            if key not in event_context or event_context[key] != expected_value:
-                return False
-
-        return True

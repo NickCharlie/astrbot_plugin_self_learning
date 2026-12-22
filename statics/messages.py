@@ -193,40 +193,6 @@ class CommandMessages:
     STATUS_NEVER_EXECUTED = "从未执行"
 
 
-class DatabaseMessages:
-    """数据库相关消息"""
-    MANAGER_INITIALIZED = "数据库管理器初始化完成"
-    GLOBAL_INIT_SUCCESS = "全局消息数据库初始化成功"
-    GLOBAL_INIT_FAILED = "全局消息数据库初始化失败: {error}"
-    CONNECTIONS_CLOSED = "所有数据库连接已关闭"
-    GLOBAL_INIT_COMPLETE = "全局消息数据库初始化完成"
-
-
-class ServiceMessages:
-    """服务相关消息"""
-    PERSONA_MANAGER_STARTED = "PersonaManagerService started."
-    PERSONA_MANAGER_STOPPED = "PersonaManagerService stopped."
-    PERSONA_UPDATING = "PersonaManagerService: Updating persona for group {group_id}..."
-    PERSONA_UPDATE_SUCCESS = "PersonaManagerService: Persona updated successfully for group {group_id}."
-    PERSONA_UPDATE_FAILED = "PersonaManagerService: Persona update failed via PersonaUpdater for group {group_id}."
-
-
-class WebUIMessages:
-    """Web UI 相关消息"""
-    AUTH_REQUIRED = "Authentication required"
-    LOGIN_SUCCESS = "Login successful"
-    LOGIN_SUCCESS_MUST_CHANGE = "Login successful, but password must be changed"
-    PASSWORD_CHANGED = "Password changed successfully"
-    LOGOUT_SUCCESS = "Logged out successfully"
-    INVALID_PASSWORD = "Invalid password"
-    INVALID_OLD_PASSWORD = "Invalid old password"
-    
-    # API 错误消息
-    ERROR_PLUGIN_CONFIG_NOT_INIT = "Plugin config not initialized"
-    ERROR_PERSONA_UPDATER_NOT_INIT = "Persona updater not initialized"
-    ERROR_FAILED_UPDATE_REVIEW = "Failed to update persona review status"
-
-
 class FileNames:
     """文件和路径名称"""
     PASSWORD_CONFIG_FILE = "password.json"
@@ -235,53 +201,6 @@ class FileNames:
     DB_GROUP_FILE_TEMPLATE = "{group_id}_ID.db"
     MESSAGES_DB_FILE = "messages.db"
     LEARNING_LOG_FILE = "learning.log"
-
-
-class TemplateNames:
-    """HTML 模板名称"""
-    LOGIN = "login.html"
-    CHANGE_PASSWORD = "change_password.html"
-
-
-class RouteNames:
-    """路由路径"""
-    API_LOGIN = "/api/login"
-    API_INDEX = "/api/index"
-    API_CHANGE_PASSWORD = "/api/plugin_change_password"
-    API_LOGOUT = "/api/logout"
-
-
-class ConfigSections:
-    """配置文件分组名称"""
-    BASIC_SETTINGS = 'Self_Learning_Basic'
-    TARGET_SETTINGS = 'Target_Settings'
-    MODEL_CONFIG = 'Model_Configuration'
-    LEARNING_PARAMS = 'Learning_Parameters'
-    FILTER_PARAMS = 'Filter_Parameters'
-    STYLE_ANALYSIS = 'Style_Analysis'
-    ADVANCED_SETTINGS = 'Advanced_Settings'
-    ML_SETTINGS = 'Machine_Learning_Settings'
-    INTELLIGENT_REPLY_SETTINGS = 'Intelligent_Reply_Settings'
-    PERSONA_BACKUP_SETTINGS = 'Persona_Backup_Settings'
-
-
-class ValidationMessages:
-    """配置验证错误消息"""
-    LEARNING_INTERVAL_ERROR = "学习间隔必须大于0小时"
-    MIN_MESSAGES_ERROR = "最少学习消息数量必须大于0"
-    MAX_MESSAGES_ERROR = "每批最大消息数量必须大于0"
-    MESSAGE_LENGTH_ERROR = "消息最小长度必须小于最大长度"
-    CONFIDENCE_THRESHOLD_ERROR = "置信度阈值必须在0-1之间"
-    STYLE_THRESHOLD_ERROR = "风格更新阈值必须在0-1之间"
-    FILTER_MODEL_ERROR = "筛选模型名称不能为空"
-    REFINE_MODEL_ERROR = "提炼模型名称不能为空"
-    REINFORCE_MODEL_ERROR = "强化模型名称不能为空"
-
-
-class DefaultValues:
-    """默认值"""
-    DEFAULT_PASSWORD_CONFIG = {"must_change": False}
-    VALID_MOOD_TYPES = ['happy', 'sad', 'excited', 'calm', 'angry', 'anxious', 'playful', 'serious', 'nostalgic', 'curious']
 
 
 class LogMessages:
@@ -297,66 +216,6 @@ class LogMessages:
     PLUGIN_UNLOAD_SUCCESS = "自学习插件已安全卸载"
     PLUGIN_UNLOAD_CLEANUP_FAILED = "插件卸载清理失败: {error}"
     BACKGROUND_TASK_CANCEL_ERROR = "取消后台任务时发生错误: {error}"
-
-
-class SQLQueries:
-    """SQL 查询模板"""
-    CREATE_RAW_MESSAGES = '''
-    CREATE TABLE IF NOT EXISTS raw_messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        sender_id TEXT NOT NULL,
-        sender_name TEXT,
-        message TEXT NOT NULL,
-        timestamp REAL NOT NULL,
-        platform TEXT,
-        processed BOOLEAN DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-    '''
-    
-    CREATE_FILTERED_MESSAGES = '''
-    CREATE TABLE IF NOT EXISTS filtered_messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        raw_message_id INTEGER,
-        message TEXT NOT NULL,
-        sender_id TEXT NOT NULL,
-        timestamp REAL NOT NULL,
-        confidence REAL,
-        quality_score REAL,
-        style_features TEXT,
-        used_in_learning BOOLEAN DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (raw_message_id) REFERENCES raw_messages (id)
-    )
-    '''
-    
-    CREATE_LEARNING_BATCHES = '''
-    CREATE TABLE IF NOT EXISTS learning_batches (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        batch_id TEXT UNIQUE NOT NULL,
-        start_time TIMESTAMP,
-        end_time TIMESTAMP,
-        messages_count INTEGER,
-        style_updates INTEGER DEFAULT 0,
-        persona_updated BOOLEAN DEFAULT FALSE,
-        batch_quality REAL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-    '''
-    
-    CREATE_PERSONA_UPDATE_RECORDS = '''
-    CREATE TABLE IF NOT EXISTS persona_update_records (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        batch_id TEXT NOT NULL,
-        old_persona TEXT,
-        new_persona TEXT,
-        update_reason TEXT,
-        confidence REAL,
-        approved BOOLEAN DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (batch_id) REFERENCES learning_batches (batch_id)
-    )
-    '''
 
 
 # 更新类型常量和辅助函数（用于人格审查服务的统一类型标准化）
@@ -424,13 +283,3 @@ def get_review_source_from_update_type(raw_type: str) -> str:
         return 'persona_learning'
 
     return 'traditional'
-
-
-class TerminateMessages:
-    """插件卸载相关消息"""
-    LEARNING_SCHEDULER_STOP = "停止学习调度器"
-    BACKGROUND_TASKS_CANCEL = "取消所有后台任务"
-    SERVICES_CLEANUP = "停止所有服务"
-    STATE_SAVE = "保存最终状态"
-    WEB_SERVER_STOP = "停止 Web 服务器"
-    CONFIG_SAVE = "保存配置到文件"

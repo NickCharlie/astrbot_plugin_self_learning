@@ -68,11 +68,6 @@ class ExpressionLearningError(SelfLearningError):
     pass
 
 
-class MemoryGraphError(SelfLearningError):
-    """记忆图系统异常"""
-    pass
-
-
 class TimeDecayError(SelfLearningError):
     """时间衰减异常"""
     pass

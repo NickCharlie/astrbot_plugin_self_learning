@@ -177,67 +177,7 @@ class IntimacyLevel(Enum):
 
 # 按社会功能与互动场景分类
 
-class FamilyRelationType(Enum):
-    """家庭关系类型"""
-    CORE_FAMILY = "核心家庭"  # 夫妻、父母与未成年子女
-    EXTENDED_FAMILY = "扩展家庭"  # 祖孙、叔伯姑舅姨
-    SINGLE_PARENT = "单亲家庭"
-    BLENDED_FAMILY = "重组家庭"
-    DINK_FAMILY = "丁克家庭"
-    EMPTY_NEST = "空巢老人与子女"
-
-
-class WorkplaceRelationType(Enum):
-    """职场关系类型"""
-    MANAGEMENT = "管理关系"  # 上下级
-    COLLABORATION = "协作关系"  # 同事
-    SERVICE = "服务关系"  # 供应商客户
-    MENTORSHIP = "传承关系"  # 导师学徒
-
-
-class SocialRelationType(Enum):
-    """社交关系类型"""
-    CLOSE_FRIEND = "朋友关系"  # 挚友、普通朋友、酒肉朋友
-    COMMUNITY = "社群关系"  # 兴趣社群、公益组织
-    TEMPORARY = "临时社交"  # 活动参与者
-
-
-class NetworkRelationType(Enum):
-    """网络关系类型"""
-    VIRTUAL_FRIEND = "虚拟好友"  # 微信QQ好友
-    INTERACTIVE_ONLINE = "互动型网络"  # 游戏队友、直播
-    TRANSACTIONAL_ONLINE = "交易型网络"  # 电商、线上服务
-    STRANGER_ONLINE = "陌生网络"  # 评论区互动
-
-
-class PublicRelationType(Enum):
-    """公共关系类型"""
-    SERVICE_PUBLIC = "服务者与公众"  # 医生患者、警察市民
-    STRANGER_INTERACTION = "陌生人互动"  # 超市收银员、公交司机
-
-
 # 按法律与契约属性分类
-
-class LegalRelationType(Enum):
-    """法定关系类型"""
-    FAMILY_LEGAL = "亲属法定"  # 夫妻、父母子女
-    SOCIAL_LEGAL = "社会法定"  # 公民与国家机关
-    CONTRACT_LEGAL = "契约法定"  # 买卖、借贷、租赁
-
-
-class ContractualRelationType(Enum):
-    """契约关系类型"""
-    EMPLOYMENT = "职场契约"  # 雇佣合同
-    CIVIL_CONTRACT = "民事契约"  # 委托代理、担保
-    VERBAL_AGREEMENT = "口头契约"  # 朋友借款、临时合作
-
-
-class NonContractualRelationType(Enum):
-    """无契约关系类型"""
-    EMOTIONAL_RELATION = "情感类"  # 朋友、恋人
-    SOCIAL_RELATION = "社交类"  # 陌生人、兴趣社群
-    TEMPORARY_RELATION = "临时类"  # 同车乘客、活动参与者
-
 
 # 按其他关键维度分类
 
@@ -254,21 +194,6 @@ class PowerStructure(Enum):
     EQUAL = "平等关系"  # 朋友、同事
     SUBORDINATE = "从属关系"  # 上下级、师生
     DOMINANT = "支配关系"  # 霸凌、控制型
-
-
-class InterestRelevance(Enum):
-    """利益相关性"""
-    PURE_EMOTIONAL = "纯情感关系"  # 挚友、灵魂伴侣
-    PURE_INTEREST = "纯利益关系"  # 生意伙伴、借贷
-    MIXED = "混合关系"  # 夫妻、同事
-
-
-class CrossDimensional(Enum):
-    """跨维度特征"""
-    CROSS_GENERATION = "跨代关系"  # 祖孙、忘年交
-    CROSS_CULTURE = "跨文化关系"  # 不同国籍/民族
-    SPECIAL_INTERACTION = "特殊互动"  # 医患、律师委托人
-    CONFLICT = "冲突型关系"  # 仇人
 
 
 # 社交关系数值化数据模型

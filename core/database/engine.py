@@ -829,26 +829,3 @@ class DatabaseEngine:
 
 
 # 便捷函数
-
-def create_database_engine(database_url: str, echo: bool = False) -> DatabaseEngine:
-    """
-    创建数据库引擎（便捷函数）
-
-    Args:
-        database_url: 数据库连接 URL
-        echo: 是否打印 SQL 语句
-
-    Returns:
-        DatabaseEngine: 数据库引擎实例
-
-    Examples:
-        # SQLite
-        engine = create_database_engine('sqlite:///data/database.db')
-
-        # MySQL
-        engine = create_database_engine('mysql+aiomysql://user:pass@localhost/db')
-
-        # PostgreSQL
-        engine = create_database_engine('postgresql+asyncpg://user:pass@localhost/db')
-    """
-    return DatabaseEngine(database_url, echo)

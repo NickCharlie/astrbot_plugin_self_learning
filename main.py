@@ -46,21 +46,6 @@ from .statics.messages import StatusMessages, FileNames
 from .utils.framework_compat import compatibility_notes, supports_plugin_services
 
 
-def _safe(value: object) -> str:
-    """将任意值转为对 GBK 控制台安全的字符串。
-
-    Windows 中文版默认控制台编码为 GBK，logger 输出包含 emoji 或
-    生僻 Unicode 时会抛出 UnicodeEncodeError。此函数将不可编码
-    字符替换为 ``?``，保证日志不会因编码问题而中断。
-    """
-    try:
-        s = str(value)
-        s.encode("gbk")
-        return s
-    except (UnicodeEncodeError, UnicodeDecodeError):
-        return s.encode("gbk", errors="replace").decode("gbk")
-
-
 def _migrate_legacy_data_dir(plugin_data_dir: str) -> None:
     """Copy the previous default storage into the host directory if empty."""
     target = Path(plugin_data_dir)
@@ -723,3 +708,4 @@ class SelfLearningPlugin(Star):
             return
         async for result in self._command_handlers.set_mood(event):
             yield result
+

@@ -332,18 +332,6 @@ class IAsyncService(ABC):
         pass
 
 
-class IConfigurable(Protocol):
-    """可配置接口协议"""
-    
-    def update_config(self, config: Dict[str, Any]) -> bool:
-        """更新配置"""
-        ...
-    
-    def get_config(self) -> Dict[str, Any]:
-        """获取配置"""
-        ...
-
-
 class IMetricsProvider(Protocol):
     """指标提供者协议"""
     
@@ -354,30 +342,6 @@ class IMetricsProvider(Protocol):
     def reset_metrics(self) -> None:
         """重置指标"""
         ...
-
-
-class ILearningSession(ABC):
-    """学习会话接口"""
-    
-    @abstractmethod
-    async def start_session(self, context: Dict[str, Any]) -> str:
-        """开始学习会话"""
-        pass
-    
-    @abstractmethod
-    async def add_message(self, session_id: str, message: MessageData) -> bool:
-        """添加消息到会话"""
-        pass
-    
-    @abstractmethod
-    async def complete_session(self, session_id: str) -> AnalysisResult:
-        """完成学习会话"""
-        pass
-    
-    @abstractmethod
-    async def abort_session(self, session_id: str) -> bool:
-        """中止学习会话"""
-        pass
 
 
 class IMLAnalyzer(ABC):

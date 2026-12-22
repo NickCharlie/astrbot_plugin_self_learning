@@ -121,11 +121,6 @@ def get_event_persona_scope(event: Any, config: Any = None) -> str:
     return normalize_persona_scope(configured)
 
 
-def _warn(log: Any, message: str) -> None:
-    if log and hasattr(log, "warning"):
-        log.warning(message)
-
-
 def _warn_once(log: Any, message: str, *, key: Optional[str] = None) -> None:
     if not log or not hasattr(log, "warning"):
         return

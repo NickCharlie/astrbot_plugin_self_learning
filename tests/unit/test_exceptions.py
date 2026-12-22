@@ -23,7 +23,6 @@ from astrbot_plugin_self_learning.exceptions import (
     ResponseError,
     BackupError,
     ExpressionLearningError,
-    MemoryGraphError,
     TimeDecayError,
     MessageAnalysisError,
     KnowledgeGraphError,
@@ -58,8 +57,7 @@ class TestExceptionHierarchy:
         ResponseError,
         BackupError,
         ExpressionLearningError,
-        MemoryGraphError,
-        TimeDecayError,
+            TimeDecayError,
         MessageAnalysisError,
         KnowledgeGraphError,
     ])
@@ -80,8 +78,7 @@ class TestExceptionHierarchy:
         ResponseError,
         BackupError,
         ExpressionLearningError,
-        MemoryGraphError,
-        TimeDecayError,
+            TimeDecayError,
         MessageAnalysisError,
         KnowledgeGraphError,
     ])
