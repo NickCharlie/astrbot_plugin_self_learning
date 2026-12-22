@@ -845,27 +845,6 @@ class ComponentFactory:
             db_manager=self.service_factory.create_database_manager(),
         )
 
-    @cached_service("advanced_learning")
-    def create_advanced_learning_service(self):
-        """创建高级学习机制服务"""
-        try:
-            from ..services.core_learning import AdvancedLearningService
-
-            service = AdvancedLearningService(
-                self.config,
-                database_manager=self.service_factory.create_database_manager(),
-                persona_manager=self.service_factory.create_persona_manager(),
-                llm_adapter=self.service_factory.create_framework_llm_adapter() # 使用框架适配器
-            )
-            self._registry.register_service("advanced_learning", service)
-            
-            self._logger.info("创建高级学习服务成功")
-            return service
-            
-        except ImportError as e:
-            self._logger.error(f"导入高级学习服务失败: {e}", exc_info=True)
-            raise ServiceError(f"创建高级学习服务失败: {str(e)}")
-
     @cached_service("enhanced_interaction")
     def create_enhanced_interaction_service(self):
         """创建增强交互服务"""
@@ -885,27 +864,6 @@ class ComponentFactory:
         except ImportError as e:
             self._logger.error(f"导入增强交互服务失败: {e}", exc_info=True)
             raise ServiceError(f"创建增强交互服务失败: {str(e)}")
-
-    @cached_service("intelligence_enhancement")
-    def create_intelligence_enhancement_service(self):
-        """创建智能化提升服务"""
-        try:
-            from ..services.analysis import IntelligenceEnhancementService
-
-            service = IntelligenceEnhancementService(
-                self.config,
-                database_manager=self.service_factory.create_database_manager(),
-                persona_manager=self.service_factory.create_persona_manager(),
-                llm_adapter=self.service_factory.create_framework_llm_adapter() # 使用框架适配器
-            )
-            self._registry.register_service("intelligence_enhancement", service)
-            
-            self._logger.info("创建智能化提升服务成功")
-            return service
-            
-        except ImportError as e:
-            self._logger.error(f"导入智能化提升服务失败: {e}", exc_info=True)
-            raise ServiceError(f"创建智能化提升服务失败: {str(e)}")
 
     @cached_service("affection_manager")
     def create_affection_manager_service(self):
@@ -1184,3 +1142,4 @@ class FactoryManager:
         
         self._service_factory = None
         self._component_factory = None
+

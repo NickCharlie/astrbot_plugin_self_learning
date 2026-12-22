@@ -287,11 +287,6 @@ MESSAGE_FILTER_SUITABLE_FOR_LEARNING_PROMPT = """
 例如: {{"suitable": true, "confidence": 0.9}}
 """
 
-# intelligent_responder.py 中的 prompt
-INTELLIGENT_RESPONDER_DEFAULT_PERSONA_PROMPT = """
-
-"""
-
 # learning_quality_monitor.py 中缺失的 prompt
 LEARNING_QUALITY_MONITOR_EMOTIONAL_BALANCE_PROMPT = """
 请分析以下学习批次中消息的情感平衡性。评估消息集合在情感维度上是否多样化和平衡。
@@ -374,68 +369,6 @@ PROGRESSIVE_LEARNING_GENERATE_UPDATED_PERSONA_PROMPT = """
     "begin_dialogs": [],
     "mood_imitation_dialogs": []
 }}
-"""
-
-# MaiBot风格的高级对话prompt - 基于MaiBot的replyer_prompt设计
-MAIBOT_STYLE_CHAT_PROMPT = """
-{knowledge_context}
-{expression_patterns_block}
-{memory_context}
-
-你正在qq群里聊天，下面是群里正在聊的内容:
-{time_block}
-{background_dialogue_prompt}
-{core_dialogue_prompt}
-
-{reply_target_block}。
-{identity}
-你正在群里聊天,现在请你读读之前的聊天记录，然后给出日常且口语化的回复，平淡一些，
-尽量简短一些。{keywords_reaction_prompt}请注意把握聊天内容，不要回复的太有条理，可以有个性。
-{reply_style}
-请注意不要输出多余内容(包括前后缀，冒号和引号，括号，表情等)，只输出回复内容。
-{moderation_prompt}不要输出多余内容(包括前后缀，冒号和引号，括号，表情包，at或 @等 )。
-"""
-
-# MaiBot风格的私聊prompt
-MAIBOT_STYLE_PRIVATE_CHAT_PROMPT = """
-{knowledge_context}
-{expression_patterns_block}
-{memory_context}
-
-你正在和{sender_name}聊天，这是你们之前聊的内容:
-{time_block}
-{dialogue_prompt}
-
-{reply_target_block}。
-{identity}
-你正在和{sender_name}聊天,现在请你读读之前的聊天记录，然后给出日常且口语化的回复，平淡一些，
-尽量简短一些。{keywords_reaction_prompt}请注意把握聊天内容，不要回复的太有条理，可以有个性。
-{reply_style}
-请注意不要输出多余内容(包括前后缀，冒号和引号，括号，表情等)，只输出回复内容。
-{moderation_prompt}不要输出多余内容(包括前后缀，冒号和引号，括号，表情包，at或 @等 )。
-"""
-
-# 表达模式学习prompt - 完全采用MaiBot的设计
-EXPRESSION_PATTERN_LEARNING_PROMPT = """
-{chat_content}
-
-请从上面这段群聊中概括除了人名为"SELF"之外的人的语言风格
-1. 只考虑文字，不要考虑表情包和图片 
-2. 不要涉及具体的人名，但是可以涉及具体名词
-3. 思考有没有特殊的梗，一并总结成语言风格
-4. 例子仅供参考，请严格根据群聊内容总结!!!
-
-注意：总结成如下格式的规律，总结的内容要详细，但具有概括性：
-例如：当"AAAAA"时，可以"BBBBB", AAAAA代表某个具体的场景，不超过20个字。BBBBB代表对应的语言风格，特定句式或表达方式，不超过20个字。
-
-例如：
-当"对某件事表示十分惊叹"时，使用"我嘞个xxxx"
-当"表示讽刺的赞同，不讲道理"时，使用"对对对" 
-当"想说明某个具体的事实观点，但懒得明说"时，使用"懂的都懂"
-当"涉及游戏相关时，夸赞，略带戏谑意味"时，使用"这么强！"
-
-请注意：不要总结你自己（SELF）的发言，尽量保证总结内容的逻辑性
-现在请你概括
 """
 
 # 记忆整合prompt - 基于MaiBot的记忆融合机制

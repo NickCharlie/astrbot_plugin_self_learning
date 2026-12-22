@@ -23,7 +23,6 @@ _EXPORTS = {
     "KnowledgeGraphManager": ".knowledge_graph_manager",
     "LightRAGKnowledgeManager": ".lightrag_knowledge_manager",
     "Mem0MemoryManager": ".mem0_memory_manager",
-    "TrainingDataExporter": ".training_data_exporter",
 }
 
 __all__ = list(_EXPORTS)
