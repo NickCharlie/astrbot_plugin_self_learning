@@ -6,90 +6,47 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import delete as sa_delete, select, func
-try:
-    from ....models.orm.learning import (
-        LearningBatch, PersonaLearningReview, StyleLearningReview,
-        StyleLearningPattern, LearningSession, LearningReinforcementFeedback,
-        LearningOptimizationLog, InteractionRecord,
-    )
-    from ....models.orm.message import (
-        FilteredMessage, RawMessage, BotMessage,
-        ConversationContext, ConversationTopicClustering,
-        ConversationQualityMetrics, ContextSimilarityCache,
-    )
-    from ....models.orm.expression import (
-        ExpressionPattern, ExpressionGenerationResult,
-        AdaptiveResponseTemplate, StyleProfile,
-        StyleLearningRecord, LanguageStylePattern,
-    )
-    from ....models.orm.jargon import Jargon, JargonUsageFrequency
-    from ....models.orm.knowledge_graph import KGEntity, KGRelation, KGParagraphHash
-    from ....models.orm.memory import Memory, MemoryEmbedding, MemorySummary
-    from ....models.orm.performance import LearningPerformanceHistory
-    from ....models.orm.reinforcement import (
-        PersonaFusionHistory, ReinforcementLearningResult, StrategyOptimizationResult,
-    )
-    from ....models.orm.psychological import (
-        BotMood, CompositePsychologicalState, EmotionProfile,
-        PersonaAttributeWeight, PersonaBackup, PersonaDiversityScore,
-        PersonaEvolutionSnapshot, PsychologicalStateComponent,
-        PsychologicalStateHistory,
-    )
-    from ....models.orm.affection import (
-        AffectionInteraction, UserAffection, UserConversationHistory,
-        UserDiversity,
-    )
-    from ....models.orm.conversation_goal import ConversationGoal
-    from ....models.orm.exemplar import Exemplar
-    from ....models.orm.social_analysis import (
-        SocialNetworkEdge, SocialNetworkNode, SocialRelationAnalysisResult,
-    )
-    from ....models.orm.social_relation import (
-        SocialRelation, SocialRelationHistory, UserPreferences, UserProfile,
-        UserSocialProfile, UserSocialRelationComponent,
-    )
-except ImportError:
-    from models.orm.learning import (
-        LearningBatch, PersonaLearningReview, StyleLearningReview,
-        StyleLearningPattern, LearningSession, LearningReinforcementFeedback,
-        LearningOptimizationLog, InteractionRecord,
-    )
-    from models.orm.message import (
-        FilteredMessage, RawMessage, BotMessage,
-        ConversationContext, ConversationTopicClustering,
-        ConversationQualityMetrics, ContextSimilarityCache,
-    )
-    from models.orm.expression import (
-        ExpressionPattern, ExpressionGenerationResult,
-        AdaptiveResponseTemplate, StyleProfile,
-        StyleLearningRecord, LanguageStylePattern,
-    )
-    from models.orm.jargon import Jargon, JargonUsageFrequency
-    from models.orm.knowledge_graph import KGEntity, KGRelation, KGParagraphHash
-    from models.orm.memory import Memory, MemoryEmbedding, MemorySummary
-    from models.orm.performance import LearningPerformanceHistory
-    from models.orm.reinforcement import (
-        PersonaFusionHistory, ReinforcementLearningResult, StrategyOptimizationResult,
-    )
-    from models.orm.psychological import (
-        BotMood, CompositePsychologicalState, EmotionProfile,
-        PersonaAttributeWeight, PersonaBackup, PersonaDiversityScore,
-        PersonaEvolutionSnapshot, PsychologicalStateComponent,
-        PsychologicalStateHistory,
-    )
-    from models.orm.affection import (
-        AffectionInteraction, UserAffection, UserConversationHistory,
-        UserDiversity,
-    )
-    from models.orm.conversation_goal import ConversationGoal
-    from models.orm.exemplar import Exemplar
-    from models.orm.social_analysis import (
-        SocialNetworkEdge, SocialNetworkNode, SocialRelationAnalysisResult,
-    )
-    from models.orm.social_relation import (
-        SocialRelation, SocialRelationHistory, UserPreferences, UserProfile,
-        UserSocialProfile, UserSocialRelationComponent,
-    )
+from ....models.orm.learning import (
+    LearningBatch, PersonaLearningReview, StyleLearningReview,
+    StyleLearningPattern, LearningSession, LearningReinforcementFeedback,
+    LearningOptimizationLog, InteractionRecord,
+)
+from ....models.orm.message import (
+    FilteredMessage, RawMessage, BotMessage,
+    ConversationContext, ConversationTopicClustering,
+    ConversationQualityMetrics, ContextSimilarityCache,
+)
+from ....models.orm.expression import (
+    ExpressionPattern, ExpressionGenerationResult,
+    AdaptiveResponseTemplate, StyleProfile,
+    StyleLearningRecord, LanguageStylePattern,
+)
+from ....models.orm.jargon import Jargon, JargonUsageFrequency
+from ....models.orm.knowledge_graph import KGEntity, KGRelation, KGParagraphHash
+from ....models.orm.memory import Memory, MemoryEmbedding, MemorySummary
+from ....models.orm.performance import LearningPerformanceHistory
+from ....models.orm.reinforcement import (
+    PersonaFusionHistory, ReinforcementLearningResult, StrategyOptimizationResult,
+)
+from ....models.orm.psychological import (
+    BotMood, CompositePsychologicalState, EmotionProfile,
+    PersonaAttributeWeight, PersonaBackup, PersonaDiversityScore,
+    PersonaEvolutionSnapshot, PsychologicalStateComponent,
+    PsychologicalStateHistory,
+)
+from ....models.orm.affection import (
+    AffectionInteraction, UserAffection, UserConversationHistory,
+    UserDiversity,
+)
+from ....models.orm.conversation_goal import ConversationGoal
+from ....models.orm.exemplar import Exemplar
+from ....models.orm.social_analysis import (
+    SocialNetworkEdge, SocialNetworkNode, SocialRelationAnalysisResult,
+)
+from ....models.orm.social_relation import (
+    SocialRelation, SocialRelationHistory, UserPreferences, UserProfile,
+    UserSocialProfile, UserSocialRelationComponent,
+)
 
 
 class AdminFacade(BaseFacade):

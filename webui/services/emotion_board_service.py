@@ -15,22 +15,13 @@ from typing import Any, Dict, List
 
 from astrbot.api import logger
 
-try:
-    from ...models.orm import (
-        AffectionInteraction,
-        BotMood,
-        EmotionProfile,
-        LearningGateDailyStat,
-        UserAffection,
-    )
-except ImportError:
-    from models.orm import (
-        AffectionInteraction,
-        BotMood,
-        EmotionProfile,
-        LearningGateDailyStat,
-        UserAffection,
-    )
+from ...models.orm import (
+    AffectionInteraction,
+    BotMood,
+    EmotionProfile,
+    LearningGateDailyStat,
+    UserAffection,
+)
 
 MAX_TREND_DAYS = 90
 DEFAULT_TREND_DAYS = 14

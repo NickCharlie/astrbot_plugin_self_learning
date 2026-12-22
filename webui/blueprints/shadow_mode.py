@@ -3,10 +3,7 @@
 from astrbot.api import logger
 from ..compat import Blueprint, jsonify, request
 
-try:
-    from ...services.shadow_mode import ShadowModeService
-except ImportError:
-    from services.shadow_mode import ShadowModeService
+from ...services.shadow_mode import ShadowModeService
 
 from ..dependencies import get_container
 from ..middleware.auth import require_auth

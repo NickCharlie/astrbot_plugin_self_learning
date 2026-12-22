@@ -7,14 +7,9 @@ from ..dependencies import get_container
 from ..middleware.auth import require_auth
 from ..services.integration_service import IntegrationService
 from ..utils.response import error_response
-try:
-    from ...services.integration.maibot_learning_importer import MaiBotLearningImporter
-    from ...services.integration.qq_chat_history_importer import QQChatHistoryImporter
-    from ...services.integration.worldbook_importer import WorldBookImporter
-except ImportError:
-    from services.integration.maibot_learning_importer import MaiBotLearningImporter
-    from services.integration.qq_chat_history_importer import QQChatHistoryImporter
-    from services.integration.worldbook_importer import WorldBookImporter
+from ...services.integration.maibot_learning_importer import MaiBotLearningImporter
+from ...services.integration.qq_chat_history_importer import QQChatHistoryImporter
+from ...services.integration.worldbook_importer import WorldBookImporter
 
 integrations_bp = Blueprint("integrations", __name__, url_prefix="/api")
 

@@ -8,26 +8,15 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import and_, or_, select
-try:
-    from ....repositories.user_profile_repository import UserProfileRepository
-    from ....repositories.user_preferences_repository import UserPreferencesRepository
-    from ....models.orm.social_relation import (
-        UserPreferences,
-        UserProfile,
-        UserSocialProfile,
-        UserSocialRelationComponent,
-    )
-    from ....repositories.social_repository import SocialRelationComponentRepository
-except ImportError:
-    from repositories.user_profile_repository import UserProfileRepository
-    from repositories.user_preferences_repository import UserPreferencesRepository
-    from models.orm.social_relation import (
-        UserPreferences,
-        UserProfile,
-        UserSocialProfile,
-        UserSocialRelationComponent,
-    )
-    from repositories.social_repository import SocialRelationComponentRepository
+from ....repositories.user_profile_repository import UserProfileRepository
+from ....repositories.user_preferences_repository import UserPreferencesRepository
+from ....models.orm.social_relation import (
+    UserPreferences,
+    UserProfile,
+    UserSocialProfile,
+    UserSocialRelationComponent,
+)
+from ....repositories.social_repository import SocialRelationComponentRepository
 
 
 class SocialFacade(BaseFacade):

@@ -13,7 +13,13 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from webui.services.bug_report_service import BugReportService
+from astrbot_plugin_self_learning.webui.services.bug_report_service import BugReportService
+import sys
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 TEMPLATE = Path(__file__).resolve().parents[2] / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml"
 

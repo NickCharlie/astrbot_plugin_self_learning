@@ -5,18 +5,11 @@ from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime
 from astrbot.api import logger
 
-try:
-    from ...utils.persona_selection import (
-        normalize_persona_data,
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
-except ImportError:
-    from utils.persona_selection import (
-        normalize_persona_data,
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
+from ...utils.persona_selection import (
+    normalize_persona_data,
+    resolve_target_persona,
+    resolve_target_persona_from_web,
+)
 
 
 def _optional_container_attr(container, name: str, default=None):

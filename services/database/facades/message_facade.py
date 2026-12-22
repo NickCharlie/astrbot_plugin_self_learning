@@ -7,28 +7,16 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import and_, desc, distinct, func, or_, select
-try:
-    from ....repositories.raw_message_repository import RawMessageRepository
-    from ....repositories.filtered_message_repository import FilteredMessageRepository
-    from ....repositories.bot_message_repository import BotMessageRepository
-    from ....models.orm.memory import Memory
-    from ....models.orm.message import BotMessage, FilteredMessage, RawMessage
-    from ....models.orm.social_relation import SocialRelation
-    from ....utils.text_utils import clean_db_text
-    from ....utils.learning_scope import (
-        mark_style_context_messages, mask_blacklisted_messages, normalize_chat_type,
-    )
-except ImportError:
-    from models.orm.memory import Memory
-    from repositories.raw_message_repository import RawMessageRepository
-    from repositories.filtered_message_repository import FilteredMessageRepository
-    from repositories.bot_message_repository import BotMessageRepository
-    from models.orm.message import BotMessage, FilteredMessage, RawMessage
-    from models.orm.social_relation import SocialRelation
-    from utils.text_utils import clean_db_text
-    from utils.learning_scope import (
-        mark_style_context_messages, mask_blacklisted_messages, normalize_chat_type,
-    )
+from ....repositories.raw_message_repository import RawMessageRepository
+from ....repositories.filtered_message_repository import FilteredMessageRepository
+from ....repositories.bot_message_repository import BotMessageRepository
+from ....models.orm.memory import Memory
+from ....models.orm.message import BotMessage, FilteredMessage, RawMessage
+from ....models.orm.social_relation import SocialRelation
+from ....utils.text_utils import clean_db_text
+from ....utils.learning_scope import (
+    mark_style_context_messages, mask_blacklisted_messages, normalize_chat_type,
+)
 
 
 class MessageFacade(BaseFacade):

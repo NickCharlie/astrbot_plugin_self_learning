@@ -24,12 +24,8 @@ from .auth_service import (
     validate_password_strength,
 )
 
-try:
-    from ...config import PLUGIN_NAME, get_config_cost_warnings, resolve_plugin_data_dir
-    from ...statics.messages import FileNames
-except ImportError:
-    from config import PLUGIN_NAME, get_config_cost_warnings, resolve_plugin_data_dir
-    from statics.messages import FileNames
+from ...config import PLUGIN_NAME, get_config_cost_warnings, resolve_plugin_data_dir
+from ...statics.messages import FileNames
 
 
 @lru_cache(maxsize=1)
@@ -809,10 +805,7 @@ class ConfigService:
             task.add_done_callback(background_tasks.discard)
 
     async def _apply_webui_manager_state(self, manager: Any) -> None:
-        try:
-            from ..manager import get_server_instance
-        except ImportError:
-            from webui.manager import get_server_instance
+        from ..manager import get_server_instance
 
         try:
             if not getattr(self.plugin_config, "enable_web_interface", False):

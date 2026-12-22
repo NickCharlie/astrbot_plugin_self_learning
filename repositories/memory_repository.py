@@ -7,10 +7,7 @@ from typing import Optional, List
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-try:
-    from ..models.orm import Memory, MemoryEmbedding, MemorySummary
-except ImportError:
-    from models.orm import Memory, MemoryEmbedding, MemorySummary
+from ..models.orm import Memory, MemoryEmbedding, MemorySummary
 
 
 class MemoryRepository(BaseRepository[Memory]):

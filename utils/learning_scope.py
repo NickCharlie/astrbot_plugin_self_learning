@@ -2,10 +2,7 @@
 
 from typing import Any, Iterable, List, Optional
 
-try:
-    from ..config import normalize_identifier_list, split_learning_blacklist
-except ImportError:  # pragma: no cover - top-level plugin loading
-    from config import normalize_identifier_list, split_learning_blacklist
+from ..config import normalize_identifier_list, split_learning_blacklist
 
 
 # AstrBot UMO 的 message_type 段（MessageSession.__str__）。

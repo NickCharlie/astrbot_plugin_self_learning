@@ -81,14 +81,9 @@ def _parse_json(value, fallback):
 
 
 def _orm_models():
-    try:
-        from ...models.orm import (
-            ExpressionPattern, LearningBatch, RawMessage, StyleLearningReview,
-        )
-    except ImportError:
-        from models.orm import (
-            ExpressionPattern, LearningBatch, RawMessage, StyleLearningReview,
-        )
+    from ...models.orm import (
+        ExpressionPattern, LearningBatch, RawMessage, StyleLearningReview,
+    )
     return RawMessage, StyleLearningReview, ExpressionPattern, LearningBatch
 
 

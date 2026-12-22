@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-from utils.json_utils import (
+from astrbot_plugin_self_learning.utils.json_utils import (
     remove_thinking_content,
     extract_thinking_content,
     clean_markdown_blocks,
@@ -30,6 +30,12 @@ from utils.json_utils import (
     LLMProvider,
     _convert_single_quotes,
 )
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

@@ -327,12 +327,8 @@ class MaiBotLearningImporter:
         default_group_id: str,
         approve_checked: bool,
     ) -> None:
-        try:
-            from ...models.orm.expression import ExpressionPattern
-            from ...models.orm.learning import StyleLearningReview
-        except ImportError:
-            from models.orm.expression import ExpressionPattern
-            from models.orm.learning import StyleLearningReview
+        from ...models.orm.expression import ExpressionPattern
+        from ...models.orm.learning import StyleLearningReview
 
         now = time.time()
         async with self.database_manager.get_session() as session:
@@ -460,10 +456,7 @@ class MaiBotLearningImporter:
     ) -> None:
         if not package.memories:
             return
-        try:
-            from ...models.orm.learning import PersonaLearningReview
-        except ImportError:
-            from models.orm.learning import PersonaLearningReview
+        from ...models.orm.learning import PersonaLearningReview
 
         now = time.time()
         async with self.database_manager.get_session() as session:

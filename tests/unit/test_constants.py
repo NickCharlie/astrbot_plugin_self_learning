@@ -8,7 +8,7 @@ Tests the update type normalization and review source resolution:
 """
 import pytest
 
-from constants import (
+from astrbot_plugin_self_learning.constants import (
     UPDATE_TYPE_PROGRESSIVE_PERSONA_LEARNING,
     UPDATE_TYPE_STYLE_LEARNING,
     UPDATE_TYPE_EXPRESSION_LEARNING,
@@ -17,6 +17,13 @@ from constants import (
     normalize_update_type,
     get_review_source_from_update_type,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

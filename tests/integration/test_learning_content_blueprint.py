@@ -6,12 +6,19 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-import webui.blueprints.learning as learning_module
-from webui.blueprints.learning import learning_bp
-from models.orm import Base, ExpressionPattern, LearningBatch, RawMessage, StyleLearningReview
+import astrbot_plugin_self_learning.webui.blueprints.learning as learning_module
+from astrbot_plugin_self_learning.webui.blueprints.learning import learning_bp
+from astrbot_plugin_self_learning.models.orm import Base, ExpressionPattern, LearningBatch, RawMessage, StyleLearningReview
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.fixture

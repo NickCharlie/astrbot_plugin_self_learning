@@ -7,16 +7,10 @@ from astrbot.api import logger
 
 from .persona_service import _optional_container_attr
 
-try:
-    from ...utils.persona_selection import (
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
-except ImportError:
-    from utils.persona_selection import (
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
+from ...utils.persona_selection import (
+    resolve_target_persona,
+    resolve_target_persona_from_web,
+)
 
 
 class PersonaBackupService:

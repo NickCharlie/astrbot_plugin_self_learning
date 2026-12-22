@@ -21,10 +21,7 @@ import os
 import json
 from pathlib import Path
 
-try:
-    from ...models.orm import Base
-except ImportError:
-    from models.orm import Base
+from ...models.orm import Base
 
 
 class DatabaseEngine:

@@ -9,10 +9,7 @@ from astrbot.api import logger
 
 from ..monitoring.instrumentation import monitored
 
-try:
-    from ...utils.cache_manager import TTLCache
-except ImportError:
-    from utils.cache_manager import TTLCache
+from ...utils.cache_manager import TTLCache
 
 
 class JargonQueryService:

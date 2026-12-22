@@ -13,18 +13,11 @@ def _serialize(value):
         return json.dumps(value, ensure_ascii=False)
     return value
 
-try:
-    from ..models.orm.reinforcement import (
-        ReinforcementLearningResult,
-        PersonaFusionHistory,
-        StrategyOptimizationResult
-    )
-except ImportError:
-    from models.orm.reinforcement import (
-        ReinforcementLearningResult,
-        PersonaFusionHistory,
-        StrategyOptimizationResult
-    )
+from ..models.orm.reinforcement import (
+    ReinforcementLearningResult,
+    PersonaFusionHistory,
+    StrategyOptimizationResult
+)
 
 
 class ReinforcementLearningRepository:

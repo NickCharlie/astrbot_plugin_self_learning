@@ -8,20 +8,12 @@ from typing import Tuple, Dict, Any, Optional
 
 from astrbot.api import logger
 
-try:
-    from ...utils.security_utils import (
-        PasswordHasher,
-        login_attempt_tracker,
-        SecurityValidator,
-        verify_password_with_migration,
-    )
-except ImportError:
-    from utils.security_utils import (
-        PasswordHasher,
-        login_attempt_tracker,
-        SecurityValidator,
-        verify_password_with_migration,
-    )
+from ...utils.security_utils import (
+    PasswordHasher,
+    login_attempt_tracker,
+    SecurityValidator,
+    verify_password_with_migration,
+)
 
 
 PASSWORDLESS_PASSWORD_CONFIG = {"must_change": False}

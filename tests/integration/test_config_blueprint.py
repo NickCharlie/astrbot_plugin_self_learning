@@ -9,11 +9,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-import webui.blueprints.config as config_module
-from config import PluginConfig
-from webui.blueprints.config import config_bp
+import astrbot_plugin_self_learning.webui.blueprints.config as config_module
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.webui.blueprints.config import config_bp
+import sys
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def assert_no_store_headers(response):

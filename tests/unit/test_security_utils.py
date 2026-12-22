@@ -11,13 +11,20 @@ import time
 import pytest
 from unittest.mock import patch
 
-from utils.security_utils import (
+from astrbot_plugin_self_learning.utils.security_utils import (
     PasswordHasher,
     LoginAttemptTracker,
     SecurityValidator,
     migrate_password_to_hashed,
     verify_password_with_migration,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

@@ -18,11 +18,18 @@ import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 from datetime import datetime, timedelta
 
-from services.quality.learning_quality_monitor import (
+from astrbot_plugin_self_learning.services.quality.learning_quality_monitor import (
     LearningQualityMonitor,
     PersonaMetrics,
     LearningAlert,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _create_monitor(

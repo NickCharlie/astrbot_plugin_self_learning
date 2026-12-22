@@ -10,14 +10,20 @@ from sqlalchemy import select, text
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.engine import make_url
 
-from config import PluginConfig
-from core.database.engine import DatabaseEngine
-from models.orm import Base
-from models.orm.jargon import Jargon
-from models.orm.learning import StyleLearningReview
-from repositories.raw_message_repository import RawMessageRepository
-from services.database.facades.jargon_facade import JargonFacade
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.core.database.engine import DatabaseEngine
+from astrbot_plugin_self_learning.models.orm import Base
+from astrbot_plugin_self_learning.models.orm.jargon import Jargon
+from astrbot_plugin_self_learning.models.orm.learning import StyleLearningReview
+from astrbot_plugin_self_learning.repositories.raw_message_repository import RawMessageRepository
+from astrbot_plugin_self_learning.services.database.facades.jargon_facade import JargonFacade
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+import sys
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def test_orm_index_names_are_globally_unique():
@@ -970,7 +976,7 @@ def test_database_engine_mysql_uses_aiomysql_without_pool_pre_ping(monkeypatch):
         return SimpleNamespace(pool=SimpleNamespace())
 
     monkeypatch.setattr(
-        "core.database.engine.create_async_engine",
+        "astrbot_plugin_self_learning.core.database.engine.create_async_engine",
         fake_create_async_engine,
     )
 

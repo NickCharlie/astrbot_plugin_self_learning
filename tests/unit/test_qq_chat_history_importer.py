@@ -3,10 +3,17 @@ import json
 import pytest
 from sqlalchemy import select
 
-from config import PluginConfig
-from models.orm.message import RawMessage
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-from services.integration.qq_chat_history_importer import QQChatHistoryImporter
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.message import RawMessage
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.services.integration.qq_chat_history_importer import QQChatHistoryImporter
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _write_qce_export(root, extra_messages=()):

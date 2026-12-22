@@ -184,10 +184,7 @@ class DataManagementService:
             "memory", "context", "embedding_query", "relation",
             "affection", "state", "conversation", "summary", "general",
         ):
-            try:
-                from ...utils.cache_manager import get_cache_manager
-            except ImportError:
-                from utils.cache_manager import get_cache_manager
+            from ...utils.cache_manager import get_cache_manager
             try:
                 get_cache_manager().clear(cache_name)
             except Exception:
@@ -207,12 +204,8 @@ class DataManagementService:
         ):
             self._clear_learning_manager_cache(getattr(self.container, attr_name, None))
 
-        try:
-            from ...services.state import EnhancedMemoryGraphManager
-            from ...services.integration.knowledge_graph_manager import KnowledgeGraphManager
-        except ImportError:
-            from services.state import EnhancedMemoryGraphManager
-            from services.integration.knowledge_graph_manager import KnowledgeGraphManager
+        from ...services.state import EnhancedMemoryGraphManager
+        from ...services.integration.knowledge_graph_manager import KnowledgeGraphManager
 
         memory_manager = EnhancedMemoryGraphManager.get_instance()
         self._clear_learning_manager_cache(memory_manager)

@@ -4,10 +4,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from webui.services.auth_service import (
+from astrbot_plugin_self_learning.webui.services.auth_service import (
     INITIAL_WEBUI_PASSWORD_ENV_VAR,
     AuthService,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class TestAuthService:

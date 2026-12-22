@@ -12,7 +12,14 @@ Tests the unified cache management system:
 import pytest
 from unittest.mock import patch
 
-from utils.cache_manager import CacheManager, get_cache_manager, cached, async_cached
+from astrbot_plugin_self_learning.utils.cache_manager import CacheManager, get_cache_manager, cached, async_cached
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit
@@ -233,7 +240,7 @@ class TestGlobalCacheManager:
     def test_get_cache_manager_returns_instance(self):
         """Test get_cache_manager returns a CacheManager instance."""
         # Reset global to ensure clean state
-        import utils.cache_manager as module
+        import astrbot_plugin_self_learning.utils.cache_manager as module
         module._global_cache_manager = None
 
         mgr = get_cache_manager()
@@ -242,7 +249,7 @@ class TestGlobalCacheManager:
 
     def test_get_cache_manager_returns_same_instance(self):
         """Test get_cache_manager always returns the same singleton."""
-        import utils.cache_manager as module
+        import astrbot_plugin_self_learning.utils.cache_manager as module
         module._global_cache_manager = None
 
         mgr1 = get_cache_manager()

@@ -8,10 +8,7 @@ from typing import List, Optional, Dict, Any
 
 from astrbot.api import logger
 from .base_repository import BaseRepository
-try:
-    from ..models.orm.psychological import BotMood
-except ImportError:
-    from models.orm.psychological import BotMood
+from ..models.orm.psychological import BotMood
 
 
 class BotMoodRepository(BaseRepository[BotMood]):

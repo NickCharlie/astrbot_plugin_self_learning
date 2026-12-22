@@ -8,24 +8,14 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 
-try:
-    from ...config import split_learning_blacklist
-    from ...utils.learning_ignore_patterns import (
-        configure_learning_ignore_patterns,
-        matches_learning_ignore_pattern,
-    )
-    from ...utils.learning_scope import (
-        is_learning_blacklisted, mark_style_context_messages, mask_blacklisted_messages,
-    )
-except ImportError:  # pragma: no cover - AstrBot 以顶层目录加载插件时
-    from config import split_learning_blacklist
-    from utils.learning_ignore_patterns import (
-        configure_learning_ignore_patterns,
-        matches_learning_ignore_pattern,
-    )
-    from utils.learning_scope import (
-        is_learning_blacklisted, mark_style_context_messages, mask_blacklisted_messages,
-    )
+from ...config import split_learning_blacklist
+from ...utils.learning_ignore_patterns import (
+    configure_learning_ignore_patterns,
+    matches_learning_ignore_pattern,
+)
+from ...utils.learning_scope import (
+    is_learning_blacklisted, mark_style_context_messages, mask_blacklisted_messages,
+)
 
 
 _LOGGER = logger

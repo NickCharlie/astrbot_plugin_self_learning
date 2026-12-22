@@ -9,12 +9,8 @@ from typing import Any, Dict, List, Optional, Union
 from astrbot.api import logger
 
 
-try:
-    from ....config import PluginConfig, split_learning_blacklist
-    from ....core.database.engine import DatabaseEngine
-except ImportError:
-    from config import PluginConfig, split_learning_blacklist
-    from core.database.engine import DatabaseEngine
+from ....config import PluginConfig, split_learning_blacklist
+from ....core.database.engine import DatabaseEngine
 
 
 class BaseFacade:

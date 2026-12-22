@@ -3,7 +3,14 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from webui.services.jargon_service import JargonService
+from astrbot_plugin_self_learning.webui.services.jargon_service import JargonService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

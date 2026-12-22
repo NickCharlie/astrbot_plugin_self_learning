@@ -26,20 +26,12 @@ from typing import Any, Deque, Dict, Optional
 
 from astrbot.api import logger
 
-try:
-    from ...models.orm import (
-        BotMood,
-        EmotionProfile,
-        LearningGateDailyStat,
-        UserAffection,
-    )
-except ImportError:
-    from models.orm import (
-        BotMood,
-        EmotionProfile,
-        LearningGateDailyStat,
-        UserAffection,
-    )
+from ...models.orm import (
+    BotMood,
+    EmotionProfile,
+    LearningGateDailyStat,
+    UserAffection,
+)
 
 # 与 AffectionManager.InteractionType 对齐的极性映射（字符串值）
 POSITIVE_INTERACTIONS = {

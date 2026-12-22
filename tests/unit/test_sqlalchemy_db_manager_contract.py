@@ -1,7 +1,13 @@
 from inspect import signature
 from pathlib import Path
 
-from services.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.services.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+import sys
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 SQLALCHEMY_DB_MANAGER_PATH = (

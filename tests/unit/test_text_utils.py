@@ -1,5 +1,12 @@
 """clean_db_text / truncate_for_db 数据库文本安全回归（issue #273）。"""
-from utils.text_utils import clean_db_text, truncate_for_db
+from astrbot_plugin_self_learning.utils.text_utils import clean_db_text, truncate_for_db
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def test_clean_db_text_removes_nul_bytes():

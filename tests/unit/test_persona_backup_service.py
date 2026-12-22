@@ -4,7 +4,14 @@ from unittest.mock import Mock
 
 import pytest
 
-from webui.services.persona_backup_service import PersonaBackupService
+from astrbot_plugin_self_learning.webui.services.persona_backup_service import PersonaBackupService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.asyncio

@@ -6,14 +6,9 @@ database layer was split into the ``services.database`` package.
 """
 from typing import Any, Dict, List, Optional
 
-try:
-    from .database.sqlalchemy_database_manager import (
-        SQLAlchemyDatabaseManager as _SQLAlchemyDatabaseManager,
-    )
-except ImportError:
-    from services.database.sqlalchemy_database_manager import (
-        SQLAlchemyDatabaseManager as _SQLAlchemyDatabaseManager,
-    )
+from .database.sqlalchemy_database_manager import (
+    SQLAlchemyDatabaseManager as _SQLAlchemyDatabaseManager,
+)
 
 
 class SQLAlchemyDatabaseManager(_SQLAlchemyDatabaseManager):

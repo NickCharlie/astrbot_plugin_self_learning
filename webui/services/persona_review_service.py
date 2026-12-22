@@ -13,26 +13,15 @@ MAX_STYLE_BEGIN_DIALOG_PAIRS = 10
 STYLE_BEGIN_DIALOG_PREFIX = "[风格示范]"
 
 # Import update type constants
-try:
-    from ...utils.persona_selection import (
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
-    from ...statics.messages import (
-        UPDATE_TYPE_STYLE_LEARNING,
-        normalize_update_type,
-        get_review_source_from_update_type,
-    )
-except ImportError:
-    from utils.persona_selection import (
-        resolve_target_persona,
-        resolve_target_persona_from_web,
-    )
-    from statics.messages import (
-        UPDATE_TYPE_STYLE_LEARNING,
-        normalize_update_type,
-        get_review_source_from_update_type,
-    )
+from ...utils.persona_selection import (
+    resolve_target_persona,
+    resolve_target_persona_from_web,
+)
+from ...statics.messages import (
+    UPDATE_TYPE_STYLE_LEARNING,
+    normalize_update_type,
+    get_review_source_from_update_type,
+)
 
 
 def _optional_container_attr(container, name: str, default=None):
@@ -229,10 +218,7 @@ class PersonaReviewService:
     @staticmethod
     def _extract_style_dialog_pairs(review: Dict[str, Any]) -> List[Tuple[str, str]]:
         """Extract style review dialog pairs from structured patterns or few-shot text."""
-        try:
-            from ...utils.style_samples import sanitize_style_sample
-        except ImportError:
-            from utils.style_samples import sanitize_style_sample
+        from ...utils.style_samples import sanitize_style_sample
 
         dialog_pairs = []
         learned_patterns = review.get('learned_patterns', [])
@@ -1153,10 +1139,7 @@ class PersonaReviewService:
           A: xxx\\nB: yyy
           A（用户发言）: xxx\\nB（回复）: yyy
         """
-        try:
-            from ...utils.style_samples import decode_style_samples
-        except ImportError:
-            from utils.style_samples import decode_style_samples
+        from ...utils.style_samples import decode_style_samples
 
         structured_pairs = decode_style_samples(text)
         if structured_pairs is not None:

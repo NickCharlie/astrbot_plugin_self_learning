@@ -3,12 +3,19 @@ import json
 import pytest
 from sqlalchemy import select
 
-from config import PluginConfig
-from models.orm.jargon import Jargon
-from models.orm.knowledge_graph import KGEntity, KGRelation
-from models.orm.learning import PersonaLearningReview
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-from services.integration.worldbook_importer import WorldBookImporter
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.jargon import Jargon
+from astrbot_plugin_self_learning.models.orm.knowledge_graph import KGEntity, KGRelation
+from astrbot_plugin_self_learning.models.orm.learning import PersonaLearningReview
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.services.integration.worldbook_importer import WorldBookImporter
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _sample_worldbook():

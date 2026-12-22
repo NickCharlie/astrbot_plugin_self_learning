@@ -12,9 +12,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from config import PluginConfig
-from statics.messages import FileNames
-from webui.services.config_service import ConfigService
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.statics.messages import FileNames
+from astrbot_plugin_self_learning.webui.services.config_service import ConfigService
+import sys
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class SaveableConfig(UserDict):
@@ -448,7 +454,7 @@ class TestConfigServiceSchema:
     @pytest.mark.asyncio
     async def test_provider_schema_does_not_block_on_slow_sync_get_models(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "webui.services.config_service._PROVIDER_MODELS_TIMEOUT_SECONDS",
+            "astrbot_plugin_self_learning.webui.services.config_service._PROVIDER_MODELS_TIMEOUT_SECONDS",
             0.01,
         )
         plugin_config = PluginConfig.create_default()
@@ -502,7 +508,7 @@ class TestConfigServiceSchema:
     @pytest.mark.asyncio
     async def test_config_schema_falls_back_when_provider_discovery_exceeds_budget(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "webui.services.config_service._PROVIDER_SCHEMA_TIMEOUT_SECONDS",
+            "astrbot_plugin_self_learning.webui.services.config_service._PROVIDER_SCHEMA_TIMEOUT_SECONDS",
             0.01,
         )
 
@@ -1063,7 +1069,7 @@ class TestConfigServiceUpdate:
             async def immediate_start(self, db_manager_arg):
                 actions.append(("start", db_manager_arg))
 
-        monkeypatch.setattr("webui.manager.get_server_instance", lambda: None)
+        monkeypatch.setattr("astrbot_plugin_self_learning.webui.manager.get_server_instance", lambda: None)
         container.plugin_instance.background_tasks = set()
         container.plugin_instance._lifecycle = SimpleNamespace(
             _webui_manager=DummyWebUIManager(),

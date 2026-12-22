@@ -8,7 +8,14 @@ Tests persona management functionality including:
 """
 import pytest
 from unittest.mock import Mock, AsyncMock
-from webui.services.persona_service import PersonaService
+from astrbot_plugin_self_learning.webui.services.persona_service import PersonaService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class TestPersonaService:

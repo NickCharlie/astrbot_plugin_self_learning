@@ -12,10 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import aiohttp
 from astrbot.api import logger
 
-try:
-    from ...config import get_config_cost_warnings
-except ImportError:
-    from config import get_config_cost_warnings
+from ...config import get_config_cost_warnings
 
 _PANEL_PROBE_TIMEOUT = 2.0
 _PANEL_PROBE_TTL = 60.0

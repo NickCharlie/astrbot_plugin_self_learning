@@ -263,16 +263,10 @@ async def delete_style_learning_content_text(bucket: str, item_id: int):
         if not database_manager or not hasattr(database_manager, 'get_session'):
             return error_response("数据库管理器未初始化", 500)
 
-        try:
-            from ...models.orm import (
-                RawMessage, StyleLearningReview,
-                ExpressionPattern, LearningBatch,
-            )
-        except ImportError:
-            from models.orm import (
-                RawMessage, StyleLearningReview,
-                ExpressionPattern, LearningBatch,
-            )
+        from ...models.orm import (
+            RawMessage, StyleLearningReview,
+            ExpressionPattern, LearningBatch,
+        )
 
         bucket_models = {
             'dialogues': (RawMessage, '原始对话'),
@@ -343,10 +337,7 @@ async def delete_learning_batch(batch_id: int):
         if not database_manager or not hasattr(database_manager, 'get_session'):
             return error_response("数据库管理器未初始化", 500)
 
-        try:
-            from ...models.orm import LearningBatch
-        except ImportError:
-            from models.orm import LearningBatch
+        from ...models.orm import LearningBatch
 
         from sqlalchemy import delete as sql_delete
 

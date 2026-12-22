@@ -5,10 +5,7 @@ from typing import List, Optional
 from sqlalchemy import delete, desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-try:
-    from ..models.orm.shadow import ShadowProfile
-except ImportError:
-    from models.orm.shadow import ShadowProfile
+from ..models.orm.shadow import ShadowProfile
 
 
 class ShadowProfileRepository:

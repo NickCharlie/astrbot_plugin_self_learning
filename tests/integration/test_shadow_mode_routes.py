@@ -2,13 +2,20 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-from config import PluginConfig
-from models.orm.message import RawMessage
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-import webui.blueprints.shadow_mode as shadow_module
-from webui.blueprints.shadow_mode import shadow_mode_bp
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.message import RawMessage
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+import astrbot_plugin_self_learning.webui.blueprints.shadow_mode as shadow_module
+from astrbot_plugin_self_learning.webui.blueprints.shadow_mode import shadow_mode_bp
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.fixture

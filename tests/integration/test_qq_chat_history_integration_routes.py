@@ -2,14 +2,21 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 from sqlalchemy import select
 
-from config import PluginConfig
-from models.orm.message import RawMessage
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-import webui.blueprints.integrations as integrations_module
-from webui.blueprints.integrations import _qq_chat_source_args, integrations_bp
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.message import RawMessage
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+import astrbot_plugin_self_learning.webui.blueprints.integrations as integrations_module
+from astrbot_plugin_self_learning.webui.blueprints.integrations import _qq_chat_source_args, integrations_bp
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _write_qce_export(root):

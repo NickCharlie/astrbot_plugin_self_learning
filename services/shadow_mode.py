@@ -12,14 +12,9 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from sqlalchemy import and_, desc, func, or_, select
 
-try:
-    from ..models.orm.message import RawMessage
-    from ..models.orm.shadow import ShadowProfile
-    from ..repositories.shadow_profile_repository import ShadowProfileRepository
-except ImportError:
-    from models.orm.message import RawMessage
-    from models.orm.shadow import ShadowProfile
-    from repositories.shadow_profile_repository import ShadowProfileRepository
+from ..models.orm.message import RawMessage
+from ..models.orm.shadow import ShadowProfile
+from ..repositories.shadow_profile_repository import ShadowProfileRepository
 
 
 IMPORTED_MESSAGE_PREFIX = "qq-history:%"

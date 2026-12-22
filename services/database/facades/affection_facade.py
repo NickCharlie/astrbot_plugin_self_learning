@@ -7,12 +7,8 @@ from typing import Dict, List, Optional, Any
 
 
 from ._base import BaseFacade
-try:
-    from ....repositories.affection_repository import AffectionRepository
-    from ....repositories.bot_mood_repository import BotMoodRepository
-except ImportError:
-    from repositories.affection_repository import AffectionRepository
-    from repositories.bot_mood_repository import BotMoodRepository
+from ....repositories.affection_repository import AffectionRepository
+from ....repositories.bot_mood_repository import BotMoodRepository
 
 
 class AffectionFacade(BaseFacade):

@@ -3,7 +3,13 @@ import sys
 
 import pytest
 
-from webui.dependencies import ServiceContainer
+from astrbot_plugin_self_learning.webui.dependencies import ServiceContainer
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class _ServiceFactory:
@@ -193,8 +199,8 @@ def test_bind_plugin_reports_false_before_services_ready():
 
 @pytest.mark.asyncio
 async def test_webui_manager_passes_plugin_database_manager(monkeypatch):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     calls = {}
     webui_container = SimpleNamespace(perf_collector=None)
@@ -232,8 +238,8 @@ async def test_webui_manager_passes_plugin_database_manager(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_webui_manager_passes_v2_integration(monkeypatch):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     calls = {}
     webui_container = SimpleNamespace(perf_collector=None)
@@ -274,8 +280,8 @@ async def test_webui_manager_passes_v2_integration(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_webui_manager_starts_plugin_database_manager_before_registration(monkeypatch):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     class _DatabaseManager:
         def __init__(self):
@@ -328,8 +334,8 @@ async def test_webui_manager_starts_plugin_database_manager_before_registration(
 
 @pytest.mark.asyncio
 async def test_webui_manager_registers_services_when_database_start_returns_false(monkeypatch):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     class _DatabaseManager:
         def __init__(self):
@@ -380,8 +386,8 @@ async def test_webui_manager_registers_services_when_database_start_returns_fals
 
 @pytest.mark.asyncio
 async def test_webui_manager_registers_services_when_database_start_raises(monkeypatch):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     class _DatabaseManager:
         def __init__(self):
@@ -439,8 +445,8 @@ class _StartedDatabaseManager:
 
 
 def _webui_manager(monkeypatch, container, plugin, *, enable_web_interface):
-    from webui import dependencies as dependencies_module
-    from webui.manager import WebUIManager
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui.manager import WebUIManager
 
     monkeypatch.setattr(dependencies_module, "get_container", lambda: container)
 
@@ -486,7 +492,7 @@ def test_create_server_binds_container_when_webui_dependencies_missing(monkeypat
     manager = _webui_manager(
         monkeypatch, container, plugin, enable_web_interface=True
     )
-    monkeypatch.setitem(sys.modules, "webui.server", None)
+    monkeypatch.setitem(sys.modules, "astrbot_plugin_self_learning.webui.server", None)
 
     assert manager.create_server() is False
     assert manager._database_manager is plugin.db_manager
@@ -497,8 +503,8 @@ def test_create_server_binds_container_when_webui_dependencies_missing(monkeypat
 @pytest.mark.asyncio
 async def test_setup_and_start_binds_services_when_server_not_created(monkeypatch):
     """issue #283：Server 未创建（依赖缺失/端口占用）也不能跳过容器绑定。"""
-    from webui import dependencies as dependencies_module
-    from webui import manager as manager_module
+    from astrbot_plugin_self_learning.webui import dependencies as dependencies_module
+    from astrbot_plugin_self_learning.webui import manager as manager_module
 
     container = _fresh_container()
     plugin = _plugin_instance(database_manager=_StartedDatabaseManager())

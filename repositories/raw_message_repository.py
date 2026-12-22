@@ -8,14 +8,9 @@ from typing import List, Optional, Dict, Any
 
 from astrbot.api import logger
 from .base_repository import BaseRepository
-try:
-    from ..models.orm.message import RawMessage
-    from ..utils.learning_scope import normalize_chat_type
-    from ..utils.text_utils import clean_db_text, truncate_for_db
-except ImportError:
-    from models.orm.message import RawMessage
-    from utils.learning_scope import normalize_chat_type
-    from utils.text_utils import clean_db_text, truncate_for_db
+from ..models.orm.message import RawMessage
+from ..utils.learning_scope import normalize_chat_type
+from ..utils.text_utils import clean_db_text, truncate_for_db
 
 
 class RawMessageRepository(BaseRepository[RawMessage]):

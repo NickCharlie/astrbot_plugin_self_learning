@@ -7,22 +7,13 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import and_, func, select
-try:
-    from ....models.orm.learning import (
-        LearningBatch,
-        PersonaLearningReview,
-        StyleLearningPattern,
-        StyleLearningReview,
-    )
-    from ....models.orm.message import BotMessage, FilteredMessage, RawMessage
-except ImportError:
-    from models.orm.learning import (
-        LearningBatch,
-        PersonaLearningReview,
-        StyleLearningPattern,
-        StyleLearningReview,
-    )
-    from models.orm.message import BotMessage, FilteredMessage, RawMessage
+from ....models.orm.learning import (
+    LearningBatch,
+    PersonaLearningReview,
+    StyleLearningPattern,
+    StyleLearningReview,
+)
+from ....models.orm.message import BotMessage, FilteredMessage, RawMessage
 
 
 class MetricsFacade(BaseFacade):

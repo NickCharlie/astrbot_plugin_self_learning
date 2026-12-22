@@ -3,13 +3,19 @@ import sys
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-from webui.blueprints.config import (
+from astrbot_plugin_self_learning.webui.blueprints.config import (
     PIP_MIRROR_SOURCES,
     WEBUI_DEPENDENCY_INSTALL_SOURCE,
     config_bp,
 )
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class FakeProcess:
@@ -52,7 +58,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new_callable=AsyncMock,
         ) as create_process:
             response = await client.post("/api/dependencies/install", json={})
@@ -65,7 +71,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=FakeProcess()),
         ) as create_process:
             response = await client.post(
@@ -86,7 +92,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=FakeProcess()),
         ) as create_process:
             response = await client.post(
@@ -118,7 +124,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=FakeProcess()),
         ) as create_process:
             response = await client.post(
@@ -146,7 +152,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=FakeProcess()),
         ) as create_process:
             response = await client.post(
@@ -175,7 +181,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new_callable=AsyncMock,
         ) as create_process:
             response = await client.post(
@@ -195,7 +201,7 @@ class TestDependencyInstallEndpoint:
         await authenticate(client)
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new_callable=AsyncMock,
         ) as create_process:
             response = await client.post(
@@ -216,7 +222,7 @@ class TestDependencyInstallEndpoint:
         app.config["ENABLE_WEB_DEP_INSTALL"] = False
 
         with patch(
-            "webui.blueprints.config.asyncio.create_subprocess_exec",
+            "astrbot_plugin_self_learning.webui.blueprints.config.asyncio.create_subprocess_exec",
             new_callable=AsyncMock,
         ) as create_process:
             response = await client.post(

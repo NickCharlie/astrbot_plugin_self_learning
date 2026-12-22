@@ -12,7 +12,7 @@ Tests the core data classes, enums, and interface definitions:
 import pytest
 from unittest.mock import MagicMock
 
-from core.interfaces import (
+from astrbot_plugin_self_learning.core.interfaces import (
     ServiceLifecycle,
     MessageData,
     AnalysisResult,
@@ -20,6 +20,13 @@ from core.interfaces import (
     LearningStrategyType,
     AnalysisType,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

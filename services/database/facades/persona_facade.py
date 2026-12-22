@@ -8,14 +8,9 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import desc, select
-try:
-    from ....repositories.persona_backup_repository import PersonaBackupRepository
-    from ....models.orm.learning import PersonaLearningReview
-    from ....models.orm.psychological import PersonaBackup
-except ImportError:
-    from repositories.persona_backup_repository import PersonaBackupRepository
-    from models.orm.learning import PersonaLearningReview
-    from models.orm.psychological import PersonaBackup
+from ....repositories.persona_backup_repository import PersonaBackupRepository
+from ....models.orm.learning import PersonaLearningReview
+from ....models.orm.psychological import PersonaBackup
 
 
 class PersonaFacade(BaseFacade):

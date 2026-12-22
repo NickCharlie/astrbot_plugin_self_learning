@@ -1603,20 +1603,12 @@ class PluginPageApi:
         try:
             from sqlalchemy import delete as sql_delete
 
-            try:
-                from ..models.orm import (
-                    ExpressionPattern,
-                    LearningBatch,
-                    RawMessage,
-                    StyleLearningReview,
-                )
-            except ImportError:
-                from models.orm import (
-                    ExpressionPattern,
-                    LearningBatch,
-                    RawMessage,
-                    StyleLearningReview,
-                )
+            from ..models.orm import (
+                ExpressionPattern,
+                LearningBatch,
+                RawMessage,
+                StyleLearningReview,
+            )
 
             bucket_models = {
                 "dialogues": (RawMessage, "原始对话"),
@@ -1690,10 +1682,7 @@ class PluginPageApi:
         try:
             from sqlalchemy import and_, func, select
 
-            try:
-                from ..models.orm import RawMessage
-            except ImportError:
-                from models.orm import RawMessage
+            from ..models.orm import RawMessage
 
             async with database_manager.get_session() as session:
                 result = await session.execute(
@@ -1774,14 +1763,8 @@ class PluginPageApi:
         if checker is not None and hasattr(checker, "get_summary"):
             return checker.get_summary()
         try:
-            try:
-                from ..services.monitoring.health_checker import HealthChecker
-            except ImportError:
-                from services.monitoring.health_checker import HealthChecker
-            try:
-                from ..utils.cache_manager import get_cache_manager
-            except ImportError:
-                from utils.cache_manager import get_cache_manager
+            from ..services.monitoring.health_checker import HealthChecker
+            from ..utils.cache_manager import get_cache_manager
 
             registry = None
             try:
@@ -1801,22 +1784,13 @@ class PluginPageApi:
 
     def _function_metrics(self) -> dict[str, Any]:
         try:
-            try:
-                from ..services.monitoring.instrumentation import (
-                    _func_counters,
-                    _func_error_counters,
-                    _func_histograms,
-                    is_debug_mode,
-                    is_trace_enabled,
-                )
-            except ImportError:
-                from services.monitoring.instrumentation import (
-                    _func_counters,
-                    _func_error_counters,
-                    _func_histograms,
-                    is_debug_mode,
-                    is_trace_enabled,
-                )
+            from ..services.monitoring.instrumentation import (
+                _func_counters,
+                _func_error_counters,
+                _func_histograms,
+                is_debug_mode,
+                is_trace_enabled,
+            )
 
             functions = []
             for fqn, histogram in _func_histograms.items():
@@ -1918,66 +1892,35 @@ class PluginPageApi:
             pass
 
         imports = Imports()
-        try:
-            from ..webui.blueprints.config import (
-                DEPENDENCY_TIERS,
-                MANUAL_DEPENDENCY_INSTALL_SOURCE,
-                PIP_MIRROR_SOURCES,
-            )
-            from ..webui.dependencies import get_container
-            from ..webui.services.bug_report_service import BugReportService
-            from ..webui.services.config_service import ConfigService
-            from ..webui.services.data_management_service import DataManagementService
-            from ..webui.services.emotion_board_service import EmotionBoardService
-            from ..webui.services.graph_service import GraphService
-            from ..webui.services.graph_share_service import GraphShareService
-            from ..webui.services.integration_service import IntegrationService
-            from ..webui.services.jargon_service import JargonService
-            from ..webui.services.learning_content_service import LearningContentService
-            from ..webui.services.learning_service import LearningService
-            from ..webui.services.metrics_service import (
-                MetricsService,
-                compute_learning_efficiency,
-                summarize_llm_call_statistics,
-            )
-            from ..webui.services.persona_backup_service import PersonaBackupService
-            from ..webui.services.persona_review_service import PersonaReviewService
-            from ..webui.services.persona_service import PersonaService
-            from ..webui.services.social_service import SocialService
-            from ..services.integration.maibot_learning_importer import MaiBotLearningImporter
-            from ..services.integration.qq_chat_history_importer import QQChatHistoryImporter
-            from ..services.integration.worldbook_importer import WorldBookImporter
-            from ..services.shadow_mode import ShadowModeService
-        except ImportError:
-            from webui.blueprints.config import (
-                DEPENDENCY_TIERS,
-                MANUAL_DEPENDENCY_INSTALL_SOURCE,
-                PIP_MIRROR_SOURCES,
-            )
-            from webui.dependencies import get_container
-            from webui.services.bug_report_service import BugReportService
-            from webui.services.config_service import ConfigService
-            from webui.services.data_management_service import DataManagementService
-            from webui.services.emotion_board_service import EmotionBoardService
-            from webui.services.graph_service import GraphService
-            from webui.services.graph_share_service import GraphShareService
-            from webui.services.integration_service import IntegrationService
-            from webui.services.jargon_service import JargonService
-            from webui.services.learning_content_service import LearningContentService
-            from webui.services.learning_service import LearningService
-            from webui.services.metrics_service import (
-                MetricsService,
-                compute_learning_efficiency,
-                summarize_llm_call_statistics,
-            )
-            from webui.services.persona_backup_service import PersonaBackupService
-            from webui.services.persona_review_service import PersonaReviewService
-            from webui.services.persona_service import PersonaService
-            from webui.services.social_service import SocialService
-            from services.integration.maibot_learning_importer import MaiBotLearningImporter
-            from services.integration.qq_chat_history_importer import QQChatHistoryImporter
-            from services.integration.worldbook_importer import WorldBookImporter
-            from services.shadow_mode import ShadowModeService
+        from ..webui.blueprints.config import (
+            DEPENDENCY_TIERS,
+            MANUAL_DEPENDENCY_INSTALL_SOURCE,
+            PIP_MIRROR_SOURCES,
+        )
+        from ..webui.dependencies import get_container
+        from ..webui.services.bug_report_service import BugReportService
+        from ..webui.services.config_service import ConfigService
+        from ..webui.services.data_management_service import DataManagementService
+        from ..webui.services.emotion_board_service import EmotionBoardService
+        from ..webui.services.graph_service import GraphService
+        from ..webui.services.graph_share_service import GraphShareService
+        from ..webui.services.integration_service import IntegrationService
+        from ..webui.services.jargon_service import JargonService
+        from ..webui.services.learning_content_service import LearningContentService
+        from ..webui.services.learning_service import LearningService
+        from ..webui.services.metrics_service import (
+            MetricsService,
+            compute_learning_efficiency,
+            summarize_llm_call_statistics,
+        )
+        from ..webui.services.persona_backup_service import PersonaBackupService
+        from ..webui.services.persona_review_service import PersonaReviewService
+        from ..webui.services.persona_service import PersonaService
+        from ..webui.services.social_service import SocialService
+        from ..services.integration.maibot_learning_importer import MaiBotLearningImporter
+        from ..services.integration.qq_chat_history_importer import QQChatHistoryImporter
+        from ..services.integration.worldbook_importer import WorldBookImporter
+        from ..services.shadow_mode import ShadowModeService
 
         imports.get_container = get_container
         imports.BugReportService = BugReportService

@@ -8,14 +8,8 @@ from typing import List, Dict, Any, Optional
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-try:
-    from ..utils.persona_selection import normalize_persona_scope
-except ImportError:
-    from utils.persona_selection import normalize_persona_scope
-try:
-    from ..models.orm import ExpressionPattern
-except ImportError:
-    from models.orm import ExpressionPattern
+from ..utils.persona_selection import normalize_persona_scope
+from ..models.orm import ExpressionPattern
 
 
 class ExpressionPatternRepository(BaseRepository[ExpressionPattern]):

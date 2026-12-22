@@ -5,10 +5,17 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-import webui.blueprints.graphs as graphs_module
-from webui.blueprints.graphs import graphs_bp
+import astrbot_plugin_self_learning.webui.blueprints.graphs as graphs_module
+from astrbot_plugin_self_learning.webui.blueprints.graphs import graphs_bp
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.fixture

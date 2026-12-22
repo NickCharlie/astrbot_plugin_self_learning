@@ -4,12 +4,19 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from config import PluginConfig
-from models.orm.message import RawMessage
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-from services.shadow_mode import ShadowModeService
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.message import RawMessage
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.services.shadow_mode import ShadowModeService
 from astrbot_plugin_self_learning.services.hooks.llm_hook_handler import LLMHookHandler
-from repositories import RawMessageRepository, ShadowProfileRepository
+from astrbot_plugin_self_learning.repositories import RawMessageRepository, ShadowProfileRepository
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 async def _add_messages(manager, *, imported=False, sender_id="10001", sender_name="小明"):

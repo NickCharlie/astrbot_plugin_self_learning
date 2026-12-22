@@ -261,10 +261,7 @@ class WorldBookImporter:
     async def import_history(self, *, limit: int = 20, offset: int = 0) -> dict[str, Any]:
         if not self.database_manager:
             raise RuntimeError("数据库管理器不可用，无法读取世界书导入历史")
-        try:
-            from ...models.orm.learning import PersonaLearningReview
-        except ImportError:
-            from models.orm.learning import PersonaLearningReview
+        from ...models.orm.learning import PersonaLearningReview
 
         safe_limit = max(1, min(int(limit or 20), 100))
         safe_offset = max(0, int(offset or 0))
@@ -465,10 +462,7 @@ class WorldBookImporter:
         entry: WorldBookEntry,
         group_id: str,
     ) -> bool:
-        try:
-            from ...models.orm.learning import PersonaLearningReview
-        except ImportError:
-            from models.orm.learning import PersonaLearningReview
+        from ...models.orm.learning import PersonaLearningReview
 
         stmt = select(PersonaLearningReview.id).where(
             and_(
@@ -494,10 +488,7 @@ class WorldBookImporter:
         now: float,
         import_id: str,
     ) -> None:
-        try:
-            from ...models.orm.learning import PersonaLearningReview
-        except ImportError:
-            from models.orm.learning import PersonaLearningReview
+        from ...models.orm.learning import PersonaLearningReview
 
         session.add(
             PersonaLearningReview(
@@ -527,10 +518,7 @@ class WorldBookImporter:
         now: float,
         import_id: str,
     ) -> int:
-        try:
-            from ...models.orm.jargon import Jargon
-        except ImportError:
-            from models.orm.jargon import Jargon
+        from ...models.orm.jargon import Jargon
 
         imported = 0
         now_int = int(now)
@@ -587,10 +575,7 @@ class WorldBookImporter:
         group_id: str,
         now: float,
     ) -> tuple[int, int]:
-        try:
-            from ...models.orm.knowledge_graph import KGEntity, KGRelation
-        except ImportError:
-            from models.orm.knowledge_graph import KGEntity, KGRelation
+        from ...models.orm.knowledge_graph import KGEntity, KGRelation
 
         entities_imported = 0
         relations_imported = 0

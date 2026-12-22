@@ -9,18 +9,11 @@ from astrbot.api import logger
 import time
 
 from .base_repository import BaseRepository
-try:
-    from ..models.orm import (
-        PersonaDiversityScore,
-        PersonaAttributeWeight,
-        PersonaEvolutionSnapshot
-    )
-except ImportError:
-    from models.orm import (
-        PersonaDiversityScore,
-        PersonaAttributeWeight,
-        PersonaEvolutionSnapshot
-    )
+from ..models.orm import (
+    PersonaDiversityScore,
+    PersonaAttributeWeight,
+    PersonaEvolutionSnapshot
+)
 
 
 class PersonaAttributeWeightRepository(BaseRepository[PersonaAttributeWeight]):

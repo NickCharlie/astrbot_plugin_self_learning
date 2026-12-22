@@ -7,20 +7,12 @@ from typing import Optional, List, Dict
 from astrbot.api import logger
 
 from .base_repository import BaseRepository
-try:
-    from ..models.orm import (
-        UserAffection,
-        AffectionInteraction,
-        UserConversationHistory,
-        UserDiversity
-    )
-except ImportError:
-    from models.orm import (
-        UserAffection,
-        AffectionInteraction,
-        UserConversationHistory,
-        UserDiversity
-    )
+from ..models.orm import (
+    UserAffection,
+    AffectionInteraction,
+    UserConversationHistory,
+    UserDiversity
+)
 
 
 class AffectionRepository(BaseRepository[UserAffection]):

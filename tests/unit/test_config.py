@@ -14,7 +14,7 @@ import tempfile
 import pytest
 from unittest.mock import patch, MagicMock
 
-from config import (
+from astrbot_plugin_self_learning.config import (
     DEFAULT_DATA_DIR,
     DEFAULT_DB_TYPE,
     PLUGIN_NAME,
@@ -24,6 +24,13 @@ from config import (
     normalize_db_type,
 )
 from astrbot.api.star import StarTools
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

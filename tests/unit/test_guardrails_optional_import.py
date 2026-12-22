@@ -18,7 +18,7 @@ def test_optional_guardrails_import_uses_pydantic_fallback(monkeypatch, error_ty
 
     monkeypatch.setattr(builtins, "__import__", import_with_unavailable_guardrails)
     module_path = Path(__file__).resolve().parents[2] / "utils/guardrails_manager.py"
-    spec = importlib.util.spec_from_file_location("utils._guardrails_optional_test", module_path)
+    spec = importlib.util.spec_from_file_location("astrbot_plugin_self_learning.utils._guardrails_optional_test", module_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
@@ -49,7 +49,7 @@ def test_successful_optional_guardrails_import_keeps_original_class(monkeypatch)
 
     monkeypatch.setattr(builtins, "__import__", import_with_available_guardrails)
     module_path = Path(__file__).resolve().parents[2] / "utils/guardrails_manager.py"
-    spec = importlib.util.spec_from_file_location("utils._guardrails_available_test", module_path)
+    spec = importlib.util.spec_from_file_location("astrbot_plugin_self_learning.utils._guardrails_available_test", module_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.Guard is AvailableGuard

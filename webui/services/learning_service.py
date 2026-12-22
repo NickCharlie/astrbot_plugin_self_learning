@@ -255,10 +255,7 @@ class LearningService:
     def _parse_few_shot_pairs(content: Any) -> List[Dict[str, str]]:
         if not content:
             return []
-        try:
-            from ...utils.style_samples import decode_style_samples
-        except ImportError:
-            from utils.style_samples import decode_style_samples
+        from ...utils.style_samples import decode_style_samples
 
         structured_pairs = decode_style_samples(content)
         if structured_pairs is not None:
@@ -432,10 +429,7 @@ class LearningService:
         from datetime import datetime
         from sqlalchemy import select
 
-        try:
-            from ...models.orm import StyleLearningReview
-        except ImportError:
-            from models.orm import StyleLearningReview
+        from ...models.orm import StyleLearningReview
 
         async with self.database_manager.get_session() as session:
             result = await session.execute(

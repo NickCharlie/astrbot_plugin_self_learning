@@ -8,28 +8,16 @@ from typing import Dict, List, Optional, Any
 
 from ._base import BaseFacade
 from sqlalchemy import desc, func, select
-try:
-    from ....utils.persona_selection import normalize_persona_scope
-    from ....repositories.style_profile_repository import StyleProfileRepository
-    from ....models.orm.expression import (
-        ExpressionPattern,
-        LanguageStylePattern,
-        StyleLearningRecord,
-        StyleProfile,
-    )
-    from ....models.orm.learning import StyleLearningReview
-    from ....repositories.expression_repository import ExpressionPatternRepository
-except ImportError:
-    from utils.persona_selection import normalize_persona_scope
-    from repositories.style_profile_repository import StyleProfileRepository
-    from models.orm.expression import (
-        ExpressionPattern,
-        LanguageStylePattern,
-        StyleLearningRecord,
-        StyleProfile,
-    )
-    from models.orm.learning import StyleLearningReview
-    from repositories.expression_repository import ExpressionPatternRepository
+from ....utils.persona_selection import normalize_persona_scope
+from ....repositories.style_profile_repository import StyleProfileRepository
+from ....models.orm.expression import (
+    ExpressionPattern,
+    LanguageStylePattern,
+    StyleLearningRecord,
+    StyleProfile,
+)
+from ....models.orm.learning import StyleLearningReview
+from ....repositories.expression_repository import ExpressionPatternRepository
 
 
 class ExpressionFacade(BaseFacade):

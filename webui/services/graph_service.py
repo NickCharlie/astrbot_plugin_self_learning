@@ -324,10 +324,7 @@ class GraphService:
             context = getattr(service_factory, "context", None)
             if not context:
                 return None
-            try:
-                from ...core.feature_delegation import FeatureDelegation
-            except ImportError:
-                from core.feature_delegation import FeatureDelegation
+            from ...core.feature_delegation import FeatureDelegation
 
             delegation = FeatureDelegation(config, context)
             self.container.feature_delegation = delegation
@@ -607,10 +604,7 @@ class GraphService:
         limit: int,
     ) -> None:
         try:
-            try:
-                from ...services.state import EnhancedMemoryGraphManager
-            except ImportError:
-                from services.state import EnhancedMemoryGraphManager
+            from ...services.state import EnhancedMemoryGraphManager
 
             manager = EnhancedMemoryGraphManager.get_instance()
             memory_graphs = getattr(manager, "memory_graphs", {}) or {}
@@ -764,10 +758,7 @@ class GraphService:
         try:
             from sqlalchemy import desc, select
 
-            try:
-                from ...models.orm import Memory
-            except ImportError:
-                from models.orm import Memory
+            from ...models.orm import Memory
 
             async with self.database_manager.get_session() as session:
                 stmt = select(Memory).order_by(
@@ -869,10 +860,7 @@ class GraphService:
             try:
                 from sqlalchemy import desc, select
 
-                try:
-                    from ...models.orm import KGEntity, KGRelation
-                except ImportError:
-                    from models.orm import KGEntity, KGRelation
+                from ...models.orm import KGEntity, KGRelation
 
                 async with self.database_manager.get_session() as session:
                     entity_stmt = select(KGEntity).order_by(

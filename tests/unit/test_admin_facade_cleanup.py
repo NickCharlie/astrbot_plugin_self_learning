@@ -1,25 +1,32 @@
 import pytest
 
-from config import PluginConfig
-from models.orm.affection import AffectionInteraction, UserAffection
-from models.orm.conversation_goal import ConversationGoal
-from models.orm.expression import ExpressionGenerationResult, ExpressionPattern
-from models.orm.exemplar import Exemplar
-from models.orm.jargon import Jargon, JargonUsageFrequency
-from models.orm.knowledge_graph import KGEntity, KGParagraphHash, KGRelation
-from models.orm.learning import (
+from astrbot_plugin_self_learning.config import PluginConfig
+from astrbot_plugin_self_learning.models.orm.affection import AffectionInteraction, UserAffection
+from astrbot_plugin_self_learning.models.orm.conversation_goal import ConversationGoal
+from astrbot_plugin_self_learning.models.orm.expression import ExpressionGenerationResult, ExpressionPattern
+from astrbot_plugin_self_learning.models.orm.exemplar import Exemplar
+from astrbot_plugin_self_learning.models.orm.jargon import Jargon, JargonUsageFrequency
+from astrbot_plugin_self_learning.models.orm.knowledge_graph import KGEntity, KGParagraphHash, KGRelation
+from astrbot_plugin_self_learning.models.orm.learning import (
     InteractionRecord,
     LearningBatch,
     PersonaLearningReview,
 )
-from models.orm.memory import Memory, MemoryEmbedding, MemorySummary
-from models.orm.psychological import (
+from astrbot_plugin_self_learning.models.orm.memory import Memory, MemoryEmbedding, MemorySummary
+from astrbot_plugin_self_learning.models.orm.psychological import (
     PersonaAttributeWeight,
     PersonaBackup,
     PersonaDiversityScore,
     PersonaEvolutionSnapshot,
 )
-from services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.asyncio

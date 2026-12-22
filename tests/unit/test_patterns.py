@@ -14,12 +14,12 @@ import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 from datetime import datetime
 
-from core.interfaces import (
+from astrbot_plugin_self_learning.core.interfaces import (
     ServiceLifecycle,
     LearningStrategyType,
     MessageData,
 )
-from core.patterns import (
+from astrbot_plugin_self_learning.core.patterns import (
     AsyncServiceBase,
     LearningContext,
     LearningContextBuilder,
@@ -29,6 +29,13 @@ from core.patterns import (
     ServiceRegistry,
     SingletonABCMeta,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.unit

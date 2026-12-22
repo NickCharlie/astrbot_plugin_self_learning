@@ -14,13 +14,20 @@ import time
 import pytest
 from unittest.mock import AsyncMock, patch
 
-from core.interfaces import MessageData
-from services.quality.tiered_learning_trigger import (
+from astrbot_plugin_self_learning.core.interfaces import MessageData
+from astrbot_plugin_self_learning.services.quality.tiered_learning_trigger import (
     TieredLearningTrigger,
     BatchTriggerPolicy,
     TriggerResult,
     _GroupTriggerState,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _make_message(text: str = "test message", group_id: str = "g1") -> MessageData:
@@ -341,7 +348,7 @@ class TestTier2Execution:
             "optional", optional_batch,
             BatchTriggerPolicy(message_threshold=3 if ready_by == "count" else 100, cooldown_seconds=30),
         )
-        with patch("services.quality.tiered_learning_trigger.time.time", return_value=1000) as clock:
+        with patch("astrbot_plugin_self_learning.services.quality.tiered_learning_trigger.time.time", return_value=1000) as clock:
             state = trigger._get_state("g1")
             state.message_count = 2 if ready_by == "count" else 0
             original_last_run = 1000 if ready_by == "count" else 970
@@ -374,7 +381,7 @@ class TestTier2Execution:
         policy = BatchTriggerPolicy(message_threshold=1, cooldown_seconds=30)
         trigger.register_tier2("disabled", disabled_batch, policy)
         trigger.register_tier2("completed", completed_batch, policy)
-        with patch("services.quality.tiered_learning_trigger.time.time", return_value=1000) as clock:
+        with patch("astrbot_plugin_self_learning.services.quality.tiered_learning_trigger.time.time", return_value=1000) as clock:
             state = trigger._get_state("g1")
             clock.return_value = 1001
             result = await trigger.process_message(_make_message(), "g1")

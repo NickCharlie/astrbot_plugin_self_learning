@@ -17,8 +17,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-import utils.guardrails_manager as guardrails_module
-from utils.guardrails_manager import (
+import astrbot_plugin_self_learning.utils.guardrails_manager as guardrails_module
+from astrbot_plugin_self_learning.utils.guardrails_manager import (
     GuardrailsManager,
     GoalAnalysisResult,
     ConversationIntentAnalysis,
@@ -26,6 +26,12 @@ from utils.guardrails_manager import (
 
 # 测试经由 junction 包名导入，保证包内相对导入（from ..response 等）可解析
 from astrbot_plugin_self_learning.services.quality.conversation_goal_manager import ConversationGoalManager
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 JSON_REPAIR_AVAILABLE = importlib.util.find_spec("json_repair") is not None
 

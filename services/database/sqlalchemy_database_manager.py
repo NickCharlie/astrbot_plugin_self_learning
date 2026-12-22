@@ -14,12 +14,8 @@ from contextlib import asynccontextmanager
 from astrbot.api import logger
 from sqlalchemy.engine import URL
 
-try:
-    from ...config import DEFAULT_DB_TYPE, PluginConfig, normalize_db_type
-    from ...core.database.engine import DatabaseEngine
-except ImportError:
-    from config import DEFAULT_DB_TYPE, PluginConfig, normalize_db_type
-    from core.database.engine import DatabaseEngine
+from ...config import DEFAULT_DB_TYPE, PluginConfig, normalize_db_type
+from ...core.database.engine import DatabaseEngine
 
 
 # 好感度按用户统一存储时使用的固定分组标识

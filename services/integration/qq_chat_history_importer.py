@@ -23,12 +23,8 @@ from typing import Any, Iterator, Mapping, Optional
 from astrbot.api import logger
 from sqlalchemy import select
 
-try:
-    from ...models.orm.message import RawMessage
-    from ...utils.text_utils import clean_db_text, truncate_for_db
-except ImportError:
-    from models.orm.message import RawMessage
-    from utils.text_utils import clean_db_text, truncate_for_db
+from ...models.orm.message import RawMessage
+from ...utils.text_utils import clean_db_text, truncate_for_db
 
 
 QQ_HISTORY_EXPORT_VERSION = 1

@@ -8,8 +8,15 @@ Tests the persona review service including:
 """
 import pytest
 from unittest.mock import Mock, AsyncMock
-from webui.services import persona_review_service as persona_review_module
-from webui.services.persona_review_service import PersonaReviewService
+from astrbot_plugin_self_learning.webui.services import persona_review_service as persona_review_module
+from astrbot_plugin_self_learning.webui.services.persona_review_service import PersonaReviewService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class TestPersonaReviewService:

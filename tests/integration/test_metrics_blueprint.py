@@ -3,10 +3,17 @@
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-import webui.blueprints.metrics as metrics_module
-from webui.blueprints.metrics import metrics_bp
+import astrbot_plugin_self_learning.webui.blueprints.metrics as metrics_module
+from astrbot_plugin_self_learning.webui.blueprints.metrics import metrics_bp
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class DummyDatabaseManager:
@@ -90,7 +97,7 @@ async def test_metrics_api_returns_cache_hit_rates_directly(client):
 
 @pytest.mark.asyncio
 async def test_webui_dynamic_responses_disable_caching():
-    import webui.app as app_module
+    import astrbot_plugin_self_learning.webui.app as app_module
 
     app = Quart(__name__)
     app.config["TESTING"] = True

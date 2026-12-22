@@ -21,20 +21,12 @@ from typing import Any, Dict, List, Optional
 
 from astrbot.api import logger
 
-try:
-    from ...models.orm import (
-        ExpressionGenerationResult,
-        ExpressionPattern,
-        Jargon,
-        JargonUsageFrequency,
-    )
-except ImportError:
-    from models.orm import (
-        ExpressionGenerationResult,
-        ExpressionPattern,
-        Jargon,
-        JargonUsageFrequency,
-    )
+from ...models.orm import (
+    ExpressionGenerationResult,
+    ExpressionPattern,
+    Jargon,
+    JargonUsageFrequency,
+)
 
 STAGES = (0, 1, 2, 3)
 STAGE_LABELS = {0: "新鲜", 1: "遗忘观察一期", 2: "遗忘观察二期", 3: "待删除"}

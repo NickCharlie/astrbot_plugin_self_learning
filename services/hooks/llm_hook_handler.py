@@ -20,18 +20,9 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 
 from ..monitoring.instrumentation import monitored
-try:
-    from ...config import CACHE_FRIENDLY_LLM_HOOK_TARGET, LEGACY_LLM_HOOK_TARGETS
-except ImportError:
-    from config import CACHE_FRIENDLY_LLM_HOOK_TARGET, LEGACY_LLM_HOOK_TARGETS
-try:
-    from ...utils.persona_selection import get_event_persona_scope
-except ImportError:
-    from utils.persona_selection import get_event_persona_scope
-try:
-    from ...services.commands.command_filter import CommandFilter
-except ImportError:
-    from services.commands.command_filter import CommandFilter
+from ...config import CACHE_FRIENDLY_LLM_HOOK_TARGET, LEGACY_LLM_HOOK_TARGETS
+from ...utils.persona_selection import get_event_persona_scope
+from ...services.commands.command_filter import CommandFilter
 
 try:
     from astrbot.core.agent.message import TextPart

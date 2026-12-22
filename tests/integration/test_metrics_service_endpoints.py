@@ -9,11 +9,18 @@ return zeroed fallback data with a logged AttributeError.
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-import webui.blueprints.metrics as metrics_module
-from webui.blueprints.metrics import metrics_bp
-from webui.services.metrics_service import MetricsService
+import astrbot_plugin_self_learning.webui.blueprints.metrics as metrics_module
+from astrbot_plugin_self_learning.webui.blueprints.metrics import metrics_bp
+from astrbot_plugin_self_learning.webui.services.metrics_service import MetricsService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 class DummyDatabaseManager:

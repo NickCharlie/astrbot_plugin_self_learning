@@ -1,7 +1,14 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from webui.services.data_management_service import DataManagementService
+from astrbot_plugin_self_learning.webui.services.data_management_service import DataManagementService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def test_clear_learning_file_artifacts_removes_file_backed_learning_data(

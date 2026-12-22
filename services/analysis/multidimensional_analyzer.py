@@ -167,10 +167,7 @@ class MultidimensionalAnalyzer:
                 logger.warning(f"从数据库加载社交关系失败: {e}")
             
             # 初始化分析缓存(使用TTLCache替代无界dict，防止内存泄漏)
-            try:
-                from ...utils.cache_manager import TTLCache as _TTLCache
-            except ImportError:
-                from utils.cache_manager import TTLCache as _TTLCache
+            from ...utils.cache_manager import TTLCache as _TTLCache
             self._emotional_cache = _TTLCache(maxsize=2000, ttl=900)
             self._style_cache = _TTLCache(maxsize=2000, ttl=1800)
 

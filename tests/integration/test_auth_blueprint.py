@@ -6,10 +6,17 @@ Tests the auth blueprint routes with mock dependencies
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
-from webui.blueprints.auth import auth_bp
-from webui.dependencies import get_container
-from webui.services.auth_service import INITIAL_WEBUI_PASSWORD_ENV_VAR
+from astrbot_plugin_self_learning.webui.compat import Quart
+from astrbot_plugin_self_learning.webui.blueprints.auth import auth_bp
+from astrbot_plugin_self_learning.webui.dependencies import get_container
+from astrbot_plugin_self_learning.webui.services.auth_service import INITIAL_WEBUI_PASSWORD_ENV_VAR
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def assert_no_store_headers(response):

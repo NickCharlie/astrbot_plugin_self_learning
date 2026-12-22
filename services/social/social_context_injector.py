@@ -16,14 +16,8 @@ from astrbot.api import logger
 from ..monitoring.instrumentation import monitored
 from ...utils.style_samples import encode_style_samples
 
-try:
-    from ...utils.cache_manager import TTLCache
-except ImportError:
-    from utils.cache_manager import TTLCache
-try:
-    from ...utils.persona_selection import normalize_persona_scope
-except ImportError:
-    from utils.persona_selection import normalize_persona_scope
+from ...utils.cache_manager import TTLCache
+from ...utils.persona_selection import normalize_persona_scope
 
 
 class SocialContextInjector:

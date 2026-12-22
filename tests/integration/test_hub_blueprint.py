@@ -6,13 +6,20 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 
 import pytest
-from webui.compat import Quart
+from astrbot_plugin_self_learning.webui.compat import Quart
 
-import webui.blueprints.hub as hub_module
-import webui.middleware.hub_aspects as hub_aspects_module
-from webui.blueprints.hub import hub_bp
-from webui.middleware.hub_aspects import HubApiError
-from webui.services.hub_service import HubService
+import astrbot_plugin_self_learning.webui.blueprints.hub as hub_module
+import astrbot_plugin_self_learning.webui.middleware.hub_aspects as hub_aspects_module
+from astrbot_plugin_self_learning.webui.blueprints.hub import hub_bp
+from astrbot_plugin_self_learning.webui.middleware.hub_aspects import HubApiError
+from astrbot_plugin_self_learning.webui.services.hub_service import HubService
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def assert_no_store_headers(response):
@@ -140,7 +147,7 @@ async def app(monkeypatch):
     monkeypatch.setattr(hub_module, "get_container", lambda: container)
     monkeypatch.setattr(hub_aspects_module, "get_container", lambda: container)
     monkeypatch.setattr(
-        "webui.services.hub_service.PersonaReviewService",
+        "astrbot_plugin_self_learning.webui.services.hub_service.PersonaReviewService",
         lambda _container: review_service,
     )
     def _integration_factory(_container):
@@ -150,7 +157,7 @@ async def app(monkeypatch):
         return SimpleNamespace(get_status=_get_status)
 
     monkeypatch.setattr(
-        "webui.services.hub_service.IntegrationService",
+        "astrbot_plugin_self_learning.webui.services.hub_service.IntegrationService",
         _integration_factory,
     )
 

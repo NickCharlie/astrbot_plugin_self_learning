@@ -79,3 +79,61 @@ def test_all_relative_model_imports_match_directory_depth():
                         f"（{dots} 个点，应为 {depth + 1}）"
                     )
     assert not offenders, "models 相对导入层级错误:\n" + "\n".join(offenders)
+
+
+def test_no_absolute_import_fallbacks_for_plugin_modules():
+    """禁止 ``try: 相对导入 / except ImportError: 同名绝对导入`` 的双路径写法。
+
+    4.4.0 事故的成因：相对层级写错时 fallback 的顶层绝对导入恰好在
+    某些环境可解析，把 bug 掩盖到真实 AstrBot 部署才炸。插件内部模块
+    只有包路径这一条合法导入路径；可选第三方依赖与框架内部路径的
+    降级 guard 不在此列（它们的 fallback 不是同名符号重导入）。
+    """
+    import ast
+
+    plugin_roots = {
+        "models", "repositories", "services", "core", "utils", "webui",
+        "statics", "config", "constants", "exceptions", "main",
+        "affection_query", "persona_web_manager", "service_protocol",
+    }
+    offenders = []
+    for path in PACKAGE_ROOT.rglob("*.py"):
+        parts = path.relative_to(PACKAGE_ROOT).parts
+        if "__pycache__" in parts or parts[0] in {"tests", "web_src", "node_modules"}:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Try):
+                continue
+            rel = [
+                x for x in node.body
+                if isinstance(x, ast.ImportFrom) and x.level > 0
+            ]
+            if not rel:
+                continue
+            rel_names = {a.name for x in rel for a in x.names}
+            for handler in node.handlers:
+                exc = handler.type
+                name = exc.id if isinstance(exc, ast.Name) else (
+                    ast.unparse(exc) if exc else ""
+                )
+                if "ImportError" not in name and "ModuleNotFound" not in name:
+                    continue
+                for stmt in handler.body:
+                    if not isinstance(stmt, ast.ImportFrom) or stmt.level:
+                        continue
+                    root = (stmt.module or "").split(".")[0]
+                    if root not in plugin_roots:
+                        continue
+                    if rel_names & {a.name for a in stmt.names}:
+                        offenders.append(
+                            f"{path.relative_to(PACKAGE_ROOT)}:{node.lineno} "
+                            f"fallback 绝对导入 {stmt.module}"
+                        )
+    assert not offenders, (
+        "插件内部模块不得使用绝对导入 fallback（会掩盖相对层级错误）:\n"
+        + "\n".join(offenders)
+    )

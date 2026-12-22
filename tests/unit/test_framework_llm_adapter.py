@@ -7,8 +7,15 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from astrbot.core.provider.entities import ProviderType
 
-import core.framework_llm_adapter as adapter_module
-from core.framework_llm_adapter import FrameworkLLMAdapter
+import astrbot_plugin_self_learning.core.framework_llm_adapter as adapter_module
+from astrbot_plugin_self_learning.core.framework_llm_adapter import FrameworkLLMAdapter
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 def _chat_provider(provider_id: str, model: str):

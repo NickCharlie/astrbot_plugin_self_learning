@@ -3,12 +3,19 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from utils.persona_selection import (
+from astrbot_plugin_self_learning.utils.persona_selection import (
     _RECENT_WARNINGS,
     get_configured_persona_id,
     get_persona_identifier,
     resolve_target_persona,
 )
+import sys
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+PARENT = PACKAGE_ROOT.parent
+if str(PARENT) not in sys.path:
+    sys.path.insert(0, str(PARENT))
 
 
 @pytest.mark.asyncio

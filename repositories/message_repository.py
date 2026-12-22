@@ -9,20 +9,12 @@ from astrbot.api import logger
 import time
 
 from .base_repository import BaseRepository
-try:
-    from ..models.orm import (
-        ConversationContext,
-        ConversationTopicClustering,
-        ConversationQualityMetrics,
-        ContextSimilarityCache
-    )
-except ImportError:
-    from models.orm import (
-        ConversationContext,
-        ConversationTopicClustering,
-        ConversationQualityMetrics,
-        ContextSimilarityCache
-    )
+from ..models.orm import (
+    ConversationContext,
+    ConversationTopicClustering,
+    ConversationQualityMetrics,
+    ContextSimilarityCache
+)
 
 
 class ConversationTopicClusteringRepository(BaseRepository[ConversationTopicClustering]):

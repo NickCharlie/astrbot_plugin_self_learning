@@ -9,28 +9,16 @@ from astrbot.api import logger
 import time
 
 from .base_repository import BaseRepository
-try:
-    from ..models.orm import (
-        PersonaLearningReview,
-        StyleLearningReview,
-        StyleLearningPattern,
-        InteractionRecord,
-        LearningBatch,
-        LearningSession,
-        LearningReinforcementFeedback,
-        LearningOptimizationLog
-    )
-except ImportError:
-    from models.orm import (
-        PersonaLearningReview,
-        StyleLearningReview,
-        StyleLearningPattern,
-        InteractionRecord,
-        LearningBatch,
-        LearningSession,
-        LearningReinforcementFeedback,
-        LearningOptimizationLog
-    )
+from ..models.orm import (
+    PersonaLearningReview,
+    StyleLearningReview,
+    StyleLearningPattern,
+    InteractionRecord,
+    LearningBatch,
+    LearningSession,
+    LearningReinforcementFeedback,
+    LearningOptimizationLog
+)
 
 
 class PersonaLearningReviewRepository(BaseRepository[PersonaLearningReview]):

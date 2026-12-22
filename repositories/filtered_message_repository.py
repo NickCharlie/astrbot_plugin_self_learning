@@ -8,10 +8,7 @@ from typing import List, Optional, Dict, Any
 
 from astrbot.api import logger
 from .base_repository import BaseRepository
-try:
-    from ..models.orm.message import FilteredMessage
-except ImportError:
-    from models.orm.message import FilteredMessage
+from ..models.orm.message import FilteredMessage
 
 
 class FilteredMessageRepository(BaseRepository[FilteredMessage]):
