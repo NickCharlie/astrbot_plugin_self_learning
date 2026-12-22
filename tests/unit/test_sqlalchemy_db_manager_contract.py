@@ -1,53 +1,38 @@
+"""DomainRouter 人格审查/备份方法的调用契约。
+
+这些方法的参数顺序被 legacy 位置调用钉住（persona_updater 以
+``(limit, offset, status_filter)`` 位置传参，persona_backup_service 以
+``(backup_id, group_id=...)`` 传参）。契约直接断言真实实现的签名，
+不再读源码文本——文本比对会把格式变动误报成契约破坏。
+"""
 from inspect import signature
-from pathlib import Path
 
-from astrbot_plugin_self_learning.services.sqlalchemy_database_manager import SQLAlchemyDatabaseManager
-import sys
-
-PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-PARENT = PACKAGE_ROOT.parent
-if str(PARENT) not in sys.path:
-    sys.path.insert(0, str(PARENT))
-
-
-SQLALCHEMY_DB_MANAGER_PATH = (
-    Path(__file__).resolve().parents[2] / "services" / "sqlalchemy_database_manager.py"
+from astrbot_plugin_self_learning.services.database.sqlalchemy_database_manager import (
+    SQLAlchemyDatabaseManager,
 )
 
 
-def _read_source() -> str:
-    return SQLALCHEMY_DB_MANAGER_PATH.read_text(encoding="utf-8")
+PERSONA_REVIEW_METHODS = (
+    "save_persona_update_record",
+    "update_persona_update_record_status",
+    "delete_persona_update_record",
+    "get_persona_update_record_by_id",
+)
 
 
 def test_persona_review_orm_methods_exist():
-    source = _read_source()
-
-    required_defs = [
-        "async def save_persona_update_record(",
-        "async def update_persona_update_record_status(",
-        "async def delete_persona_update_record(",
-        "async def get_persona_update_record_by_id(",
-    ]
-
-    for method_def in required_defs:
-        assert method_def in source, f"缺少 ORM 方法定义: {method_def}"
+    for name in PERSONA_REVIEW_METHODS:
+        method = getattr(SQLAlchemyDatabaseManager, name, None)
+        assert method is not None, f"缺少 ORM 方法定义: {name}"
 
 
 def test_reviewed_persona_updates_signature_matches_legacy_call_order():
-    source = _read_source()
-
-    expected_signature = (
-        "async def get_reviewed_persona_update_records(\n"
-        "        self,\n"
-        "        limit: int = 50,\n"
-        "        offset: int = 0,\n"
-        "        status_filter: Optional[str] = None\n"
-        "    ) -> List[Dict[str, Any]]:"
+    params = tuple(
+        signature(SQLAlchemyDatabaseManager.get_reviewed_persona_update_records).parameters
     )
-
-    assert expected_signature in source, (
+    assert params == ("self", "limit", "offset", "status_filter"), (
         "签名顺序必须兼容 legacy 调用: "
-        "get_reviewed_persona_update_records(limit, offset, status_filter)"
+        f"get_reviewed_persona_update_records(limit, offset, status_filter)，实际 {params}"
     )
 
 
