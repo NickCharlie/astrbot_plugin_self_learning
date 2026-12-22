@@ -401,38 +401,6 @@ class PersonaReviewService:
             logger.debug(f"读取人格变更快照失败: {e}")
             return None
 
-    async def _persona_learning_preview(
-        self,
-        group_id: str,
-        incremental_content: str,
-    ) -> Optional[Dict[str, Any]]:
-        try:
-            return await self._build_change_preview(
-                review_id='',
-                review_source='persona_learning',
-                group_id=group_id,
-                proposed_content=incremental_content,
-            )
-        except Exception as e:
-            logger.debug(f"生成人格学习预览失败: {e}")
-            return None
-
-    async def _traditional_preview(
-        self,
-        group_id: str,
-        new_content: str,
-    ) -> Optional[Dict[str, Any]]:
-        try:
-            return await self._build_change_preview(
-                review_id='',
-                review_source='traditional',
-                group_id=group_id,
-                proposed_content=new_content,
-            )
-        except Exception as e:
-            logger.debug(f"生成传统人格预览失败: {e}")
-            return None
-
     async def _style_preview(
         self,
         group_id: str,

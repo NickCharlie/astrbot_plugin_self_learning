@@ -78,27 +78,6 @@ class SocialContextInjector:
         """设置缓存 (使用TTLCache自动管理过期)"""
         self._cache[key] = data
 
-    def invalidate_user_cache(self, group_id: str, user_id: str = None):
-        """主动失效指定群组/用户的缓存条目
-
-        在好感度或社交关系等数据发生变更时调用，确保下次LLM请求使用最新数据。
-
-        Args:
-            group_id: 群组ID
-            user_id: 用户ID，为None时失效该群组所有缓存
-        """
-        keys_to_remove = [
-            key for key in list(self._cache.keys())
-            if group_id in str(key) and (user_id is None or user_id in str(key))
-        ]
-        for key in keys_to_remove:
-            self._cache.pop(key, None)
-        if keys_to_remove:
-            logger.debug(
-                f"[社交上下文] 已失效 {len(keys_to_remove)} 条缓存 "
-                f"(group={group_id}, user={user_id or 'all'})"
-            )
-
     @monitored
     async def format_complete_context(
         self,

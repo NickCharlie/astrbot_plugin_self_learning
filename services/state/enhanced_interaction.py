@@ -98,40 +98,6 @@ class EnhancedInteractionService(AsyncServiceBase):
         await self._save_group_interests()
         return True
     
-    async def _analyze_text_emotion(self, text: str) -> Dict[str, Any]:
-        """分析文本情感（简化版本）"""
-        # 简单的情感词典分析
-        positive_words = ['开心', '快乐', '哈哈', '笑', '好', '棒', '赞']
-        negative_words = ['难过', '生气', '哭', '糟糕', '差', '恨']
-        humorous_words = ['哈哈', '嘻嘻', '搞笑', '有趣', '逗', '搞怪']
-        
-        positive_count = sum(1 for word in positive_words if word in text)
-        negative_count = sum(1 for word in negative_words if word in text)
-        humorous_count = sum(1 for word in humorous_words if word in text)
-        
-        # 简单的情感分类
-        if humorous_count > 0:
-            emotion_type = 'humorous'
-            intensity = min(1.0, humorous_count / 3)
-        elif positive_count > negative_count:
-            emotion_type = 'positive'
-            intensity = min(1.0, positive_count / 3)
-        elif negative_count > positive_count:
-            emotion_type = 'negative'
-            intensity = min(1.0, negative_count / 3)
-        else:
-            emotion_type = 'neutral'
-            intensity = 0.0
-        
-        return {
-            'emotion_type': emotion_type,
-            'expression_intensity': intensity,
-            'humor_level': min(1.0, humorous_count / 2)
-        }
-    
-    
-    
-    
     async def update_conversation_context(self, group_id: str, sender_id: str, message_text: str):
         """更新对话上下文 - main.py调用的接口方法"""
         message_data = {
@@ -309,58 +275,6 @@ class EnhancedInteractionService(AsyncServiceBase):
         
         return emotions
     
-    async def manage_cross_group_memory(self, user_id: str, group_id: str, 
-                                      message_data: Dict) -> CrossGroupMemory:
-        """管理跨群记忆"""
-        try:
-            # 获取或创建跨群记忆
-            if user_id not in self.cross_group_memories:
-                self.cross_group_memories[user_id] = CrossGroupMemory(
-                    user_id=user_id,
-                    global_profile={},
-                    group_behaviors={},
-                    cross_group_relationships=[],
-                    last_updated=time.time()
-                )
-            
-            memory = self.cross_group_memories[user_id]
-            
-            # 更新群组行为数据
-            if group_id not in memory.group_behaviors:
-                memory.group_behaviors[group_id] = {
-                    'message_count': 0,
-                    'avg_message_length': 0,
-                    'activity_times': [],
-                    'interaction_partners': set(),
-                    'topics_discussed': set()
-                }
-            
-            group_behavior = memory.group_behaviors[group_id]
-            
-            # 更新统计数据
-            group_behavior['message_count'] += 1
-            
-            message_length = len(message_data.get('message', ''))
-            prev_avg = group_behavior['avg_message_length']
-            count = group_behavior['message_count']
-            group_behavior['avg_message_length'] = (prev_avg * (count - 1) + message_length) / count
-            
-            # 记录活动时间
-            group_behavior['activity_times'].append(time.time())
-            if len(group_behavior['activity_times']) > 100:  # 保持合理大小
-                group_behavior['activity_times'] = group_behavior['activity_times'][-100:]
-            
-            # 更新全局档案
-            await self._update_global_user_profile(memory, group_id, message_data)
-            
-            memory.last_updated = time.time()
-            
-            return memory
-            
-        except Exception as e:
-            self._logger.error(f"跨群记忆管理失败: {e}")
-            return self.cross_group_memories.get(user_id)
-    
     async def _update_global_user_profile(self, memory: CrossGroupMemory, 
                                         group_id: str, message_data: Dict):
         """更新全局用户档案"""
@@ -412,40 +326,6 @@ class EnhancedInteractionService(AsyncServiceBase):
             'message_length': length_consistency,
             'activity_pattern': activity_consistency
         }
-    
-    async def suggest_proactive_topics(self, group_id: str) -> Optional[str]:
-        """主动话题引导"""
-        try:
-            current_time = time.time()
-            last_guidance = self.last_topic_guidance.get(group_id, 0)
-            
-            # 检查是否需要主动引导（避免过于频繁）
-            if current_time - last_guidance < 1800:  # 30分钟内不重复引导
-                return None
-            
-            # 检查群组是否沉寂
-            context = self.conversation_contexts.get(group_id)
-            if context and (current_time - context.last_activity) < 300:  # 5分钟内有活动
-                return None
-            
-            # 获取群组兴趣数据
-            group_interests = self.group_interests.get(group_id, {})
-            
-            if not group_interests:
-                return None
-            
-            # 选择合适的话题
-            topic_suggestion = await self._select_engaging_topic(group_id, group_interests)
-            
-            if topic_suggestion:
-                self.last_topic_guidance[group_id] = current_time
-                return topic_suggestion
-            
-            return None
-            
-        except Exception as e:
-            self._logger.error(f"话题引导失败: {e}")
-            return None
     
     async def _select_engaging_topic(self, group_id: str, interests: Dict) -> Optional[str]:
         """选择吸引人的话题"""
@@ -600,16 +480,3 @@ class EnhancedInteractionService(AsyncServiceBase):
                 json.dump(dict(self.group_interests), f, ensure_ascii=False, indent=2)
         except Exception as e:
             self._logger.error(f"保存群组兴趣失败: {e}")
-    
-    async def get_interaction_status(self, group_id: str) -> Dict[str, Any]:
-        """获取交互状态"""
-        context = self.conversation_contexts.get(group_id)
-        
-        return {
-            'has_active_context': context is not None,
-            'participants_count': len(context.participants) if context else 0,
-            'current_topic': context.current_topic if context else None,
-            'last_activity': context.last_activity if context else 0,
-            'cross_group_users': len(self.cross_group_memories),
-            'group_interests_count': len(self.group_interests.get(group_id, {}))
-        }

@@ -267,18 +267,6 @@ class DatabaseEngine:
                     logger.debug(f"[DatabaseEngine] 为引擎 {engine_id} 创建会话工厂")
         return self._loop_session_factories[engine_id]
 
-    def _create_session_factory(self):
-        """创建主会话工厂（保持向后兼容）"""
-        if not self.session_factory:
-            self.session_factory = async_sessionmaker(
-                self.engine,
-                class_=AsyncSession,
-                expire_on_commit=False,
-                autoflush=False,
-                autocommit=False,
-            )
-            logger.debug("[DatabaseEngine] 会话工厂创建成功")
-
     async def create_tables(self, enable_auto_migration: bool = False):
         """
         创建所有表并补齐缺失列

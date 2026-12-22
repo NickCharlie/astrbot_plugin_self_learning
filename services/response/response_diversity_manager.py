@@ -3,7 +3,7 @@
 """
 import random
 import time
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, Optional, Any, Tuple
 
 from astrbot.api import logger
 
@@ -92,21 +92,6 @@ class ResponseDiversityManager:
                 logger.warning(f"加载提示词保护服务失败: {e}")
                 self._enable_protection = False
         return self._prompt_protection
-
-    def _wrap_diversity_content(self, content: str) -> str:
-        """
-        使用元指令包装多样性注入内容
-
-        Args:
-            content: 原始多样性注入内容
-
-        Returns:
-            包装后的内容
-        """
-        protection = self._get_prompt_protection()
-        if protection:
-            return protection.wrap_prompt(content, register_for_filter=True)
-        return content
 
     def sanitize_llm_response(self, response: str) -> Tuple[str, Dict[str, Any]]:
         """
@@ -338,170 +323,6 @@ class ResponseDiversityManager:
         except Exception as e:
             logger.error(f"构建多样性Prompt注入失败: {e}")
             return base_prompt
-
-    async def select_diverse_few_shots(self, group_id: str, count: int = 5) -> List[Dict[str, str]]:
-        """
-        从表达模式库中选择多样化的Few Shots示例
-
-        Args:
-            group_id: 群组ID
-            count: 选择数量
-
-        Returns:
-            List[Dict]: Few Shots示例列表
-        """
-        try:
-            # 从数据库获取所有可用的表达模式
-            all_patterns = await self.db_manager.get_all_expression_patterns(group_id)
-
-            if not all_patterns or len(all_patterns) < count:
-                logger.warning(f"表达模式数量不足: {len(all_patterns) if all_patterns else 0} < {count}")
-                return []
-
-            # 随机打乱顺序
-            random.shuffle(all_patterns)
-
-            # 选择前N个（确保多样性）
-            selected = all_patterns[:count]
-
-            # 转换为Few Shots格式
-            few_shots = []
-            for pattern in selected:
-                few_shots.append({
-                    'context': pattern.get('context', ''),
-                    'expression': pattern.get('expression', ''),
-                    'quality_score': pattern.get('quality_score', 0.5)
-                })
-
-            logger.info(f"为群组 {group_id} 选择了 {len(few_shots)} 个多样化Few Shots")
-            return few_shots
-
-        except Exception as e:
-            logger.error(f"选择多样化Few Shots失败: {e}")
-            return []
-
-    def get_sampling_parameters(self, diversity_level: str = 'medium') -> Dict[str, Any]:
-        """
-        获取LLM采样参数（temperature, top_p, top_k等）
-
-        Args:
-            diversity_level: 多样性级别 ('low', 'medium', 'high')
-
-        Returns:
-            Dict: 采样参数
-        """
-        try:
-            if diversity_level == 'low':
-                params = {
-                    'temperature': 0.5,
-                    'top_p': 0.8,
-                    'top_k': 40,
-                    'frequency_penalty': 0.0,
-                    'presence_penalty': 0.0
-                }
-            elif diversity_level == 'high':
-                params = {
-                    'temperature': 1.0,
-                    'top_p': 0.95,
-                    'top_k': 100,
-                    'frequency_penalty': 0.8,
-                    'presence_penalty': 0.6
-                }
-            else: # medium
-                params = {
-                    'temperature': 0.7,
-                    'top_p': 0.9,
-                    'top_k': 60,
-                    'frequency_penalty': 0.5,
-                    'presence_penalty': 0.3
-                }
-
-            logger.debug(f"采样参数 (多样性: {diversity_level}): {params}")
-            return params
-
-        except Exception as e:
-            logger.error(f"获取采样参数失败: {e}")
-            return {
-                'temperature': 0.7,
-                'top_p': 0.9,
-                'top_k': 60,
-                'frequency_penalty': 0.0,
-                'presence_penalty': 0.0
-            }
-
-    async def analyze_recent_responses(self, group_id: str, limit: int = 10) -> Dict[str, Any]:
-        """
-        分析最近的回复，检测同质化程度
-
-        Args:
-            group_id: 群组ID
-            limit: 分析最近N条回复
-
-        Returns:
-            Dict: 同质化分析结果
-        """
-        try:
-            # 从数据库获取最近的回复记录
-            recent_responses = await self.db_manager.get_recent_bot_responses(group_id, limit)
-
-            if not recent_responses:
-                return {
-                    'homogeneity_score': 0.0,
-                    'warning': 'insufficient_data',
-                    'suggestion': '数据不足，无法分析'
-                }
-
-            # 简单的同质化检测：检查开头和结尾的重复
-            openings = [resp[:10] for resp in recent_responses]
-            endings = [resp[-10:] for resp in recent_responses]
-
-            # 计算重复率
-            opening_unique_ratio = len(set(openings)) / len(openings)
-            ending_unique_ratio = len(set(endings)) / len(endings)
-
-            # 同质化得分 (0=完全多样, 1=完全同质)
-            homogeneity_score = 1.0 - (opening_unique_ratio + ending_unique_ratio) / 2
-
-            analysis = {
-                'homogeneity_score': round(homogeneity_score, 2),
-                'opening_diversity': round(opening_unique_ratio, 2),
-                'ending_diversity': round(ending_unique_ratio, 2),
-                'sample_size': len(recent_responses)
-            }
-
-            # 生成建议
-            if homogeneity_score > 0.7:
-                analysis['warning'] = 'high_homogeneity'
-                analysis['suggestion'] = '检测到高度同质化，建议增加Temperature和启用多样性增强'
-            elif homogeneity_score > 0.4:
-                analysis['warning'] = 'medium_homogeneity'
-                analysis['suggestion'] = '存在一定同质化，建议启用语言风格轮换'
-            else:
-                analysis['warning'] = 'low_homogeneity'
-                analysis['suggestion'] = '多样性良好，保持当前设置'
-
-            logger.info(f"群组 {group_id} 同质化分析: {analysis}")
-            return analysis
-
-        except Exception as e:
-            logger.error(f"分析回复同质化失败: {e}")
-            return {
-                'homogeneity_score': 0.0,
-                'warning': 'analysis_error',
-                'suggestion': '分析失败'
-            }
-
-    def create_anti_repetition_instruction(self) -> str:
-        """创建反重复指令（添加到System Prompt中）"""
-        instruction = """
-【防止回复重复的重要指示】
-- 每次回复都要有新鲜感，避免使用固定模板
-- 开场白和结尾要多样化，不要总是"好的"、"明白了"、"那么"等
-- 同样的意思，尝试用不同的表达方式
-- 避免重复使用相同的句式结构和逻辑顺序
-- 允许语言中的不完美和口语化，更像真人
-        """
-        return instruction.strip()
 
     def get_current_style(self) -> Optional[str]:
         """

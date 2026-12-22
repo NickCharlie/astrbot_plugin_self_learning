@@ -720,19 +720,6 @@ class ProgressiveLearningService:
         except Exception as e:
             logger.error(f"后台学习批次执行失败: {e}", exc_info=True)
 
-    async def _execute_reinforcement_learning_background(self, group_id: str, filtered_messages, current_persona):
-        """在后台执行强化学习"""
-        if not self.config.enable_ml_analysis:
-            return {}
-        
-        try:
-            return await self.ml_analyzer.reinforcement_memory_replay(
-                group_id, filtered_messages, current_persona
-            )
-        except Exception as e:
-            logger.error(f"后台强化学习失败: {e}")
-            return {}
-
     @monitored
     async def _execute_style_analysis_background(self, group_id: str, filtered_messages):
         """在后台执行风格分析"""
@@ -742,16 +729,6 @@ class ProgressiveLearningService:
         except Exception as e:
             logger.error(f"后台风格分析失败: {e}")
             return AnalysisResult(success=False, confidence=0.0, data={}, error=str(e))
-
-    async def _execute_incremental_tuning_background(self, group_id: str, base_persona, incremental_updates):
-        """在后台执行增量微调"""
-        try:
-            return await self.ml_analyzer.reinforcement_incremental_tuning(
-                group_id, base_persona, incremental_updates
-            )
-        except Exception as e:
-            logger.error(f"后台增量微调失败: {e}")
-            return {}
 
     async def _finalize_learning_batch(self, group_id: str, current_persona, updated_persona,
                                      filtered_messages, unprocessed_messages, batch_start_time, style_analysis=None):
@@ -933,14 +910,6 @@ class ProgressiveLearningService:
         """获取当前人格设置 (针对特定群组，兼容转发)"""
         return await self._get_persona_learning_module().get_current_persona(group_id)
 
-    async def _generate_updated_persona(self, group_id: str, current_persona: Dict[str, Any], style_analysis: Dict[str, Any]) -> Dict[str, Any]:
-        """生成更新后的人格 - 直接在原有文本后面追加增量学习内容（兼容转发）"""
-        return await self._get_persona_learning_module().generate_updated_persona(
-            group_id,
-            current_persona,
-            style_analysis,
-        )
-
     @monitored
     async def _apply_learning_updates(self, group_id: str, style_analysis: Dict[str, Any], messages: List[Dict[str, Any]],
                                      current_persona: Dict[str, Any] = None, updated_persona: Dict[str, Any] = None,
@@ -1092,26 +1061,6 @@ class ProgressiveLearningService:
             messages,
             quality_metrics,
             persona_id=persona_id,
-        )
-
-    @staticmethod
-    def _filter_expression_patterns(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Remove command/system-derived pairs before saving style samples."""
-        return ExpressionLearningModule.filter_expression_patterns(patterns)
-
-    def _build_few_shots_from_patterns(self, patterns: List[Dict[str, Any]]) -> str:
-        """从表达模式构建 few-shots 内容。"""
-        return self._get_expression_learning_module().build_few_shots_from_patterns(
-            patterns
-        )
-
-    async def _merge_bot_messages_for_pairs(
-        self, group_id: str, user_messages: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
-        """Compatibility wrapper; no bot messages are added to style samples."""
-        return await self._get_expression_learning_module().merge_bot_messages_for_pairs(
-            group_id,
-            user_messages,
         )
 
     @staticmethod

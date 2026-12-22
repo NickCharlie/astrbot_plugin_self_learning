@@ -430,4 +430,3 @@ class AnalysisType(Enum):
 
 
 # 异常类型 (从 exceptions.py 导入，避免重复定义)；core.__init__ 经此再导出
-from ..exceptions import ServiceError  # noqa: F401

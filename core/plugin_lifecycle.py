@@ -777,30 +777,3 @@ class PluginLifecycle:
                     logger.info("V2 Provider 延迟绑定刷新完成")
         except Exception as e:
             logger.error(f"延迟重新初始化提供商配置失败: {e}")
-
-    async def _delayed_start_learning(self, group_id: str) -> None:
-        """延迟启动学习服务"""
-        p = self._plugin
-        try:
-            await asyncio.sleep(3)
-            feature_delegation = getattr(p, "feature_delegation", None)
-            if feature_delegation:
-                feature_delegation.log_status()
-            skip_responder = bool(
-                feature_delegation and feature_delegation.should_delegate_reply()
-            )
-            await p.service_factory.initialize_all_services(
-                skip_intelligent_responder=skip_responder
-            )
-            await p.progressive_learning.start_learning(group_id)
-            logger.info(
-                StatusMessages.AUTO_LEARNING_SCHEDULER_STARTED.format(
-                    group_id=group_id
-                )
-            )
-        except Exception as e:
-            logger.error(
-                StatusMessages.LEARNING_SERVICE_START_FAILED.format(
-                    group_id=group_id, error=e
-                )
-            )

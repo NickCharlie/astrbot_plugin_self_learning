@@ -512,39 +512,6 @@ class PersonaUpdater(IPersonaUpdater):
         else: # 低重叠，合并
             return f"{original}\n\n补充风格特征：{enhancement}"
     
-    async def _update_mood_imitation_dialogs(self, persona: Personality, filtered_messages: List[Dict[str, Any]]):
-        """更新对话风格模仿 - 只使用经过验证的真实消息特征"""
-        try:
-            current_dialogs = persona.get('mood_imitation_dialogs', [])
-            
-            # 从过滤后的消息中提取高质量对话特征（不是原始对话）
-            new_features = []
-            for msg in filtered_messages[-10:]: # 取最近10条
-                message_text = msg.get('message', '').strip()
-                if message_text and len(message_text) > self.config.message_min_length:
-                    if self._is_authentic_message(message_text) and message_text not in current_dialogs:
-                        # 提取语言特征而不是保存原始对话
-                        feature = f"风格特征: {message_text[:30]}..." if len(message_text) > 30 else f"风格特征: {message_text}"
-                        new_features.append(feature)
-            
-            if new_features:
-                # 过滤现有对话中的虚假内容
-                validated_current = [d for d in current_dialogs if self._is_authentic_message(d)]
-                
-                # 保持对话列表长度合理
-                max_dialogs = self.config.max_mood_imitation_dialogs or 20
-                all_features = validated_current + new_features
-                
-                if len(all_features) > max_dialogs:
-                    # 保留最新的特征
-                    all_features = all_features[-max_dialogs:]
-                
-                persona['mood_imitation_dialogs'] = all_features
-                self._logger.info(f"更新对话风格模仿，新增{len(new_features)}条验证后特征，总计{len(all_features)}条")
-            
-        except Exception as e:
-            self._logger.error(f"更新对话风格模仿失败: {e}")
-    
     def _is_authentic_message(self, text: str) -> bool:
         """验证消息是否为真实消息（非虚假对话）"""
         if not text or len(text.strip()) < 3:
@@ -755,37 +722,6 @@ class PersonaUpdater(IPersonaUpdater):
                 data={},
                 error=str(e)
             )
-
-    async def _apply_persona_manager_update(self, group_id: str, update_content: str) -> bool:
-        """使用PersonaManager应用增量更新"""
-        try:
-            if not self.persona_manager_updater.is_available():
-                self._logger.warning("PersonaManager不可用")
-                return False
-            
-            # 如果启用备份，先创建备份persona
-            if getattr(self.config, 'auto_backup_enabled', False):
-                await self._create_backup_persona_with_manager(group_id)
-            
-            # 应用增量更新
-            success = await self.persona_manager_updater.apply_incremental_update(group_id, update_content)
-            
-            if success:
-                self._logger.info(f"群组 {group_id} PersonaManager增量更新成功")
-                
-                # 如果启用自动应用且是自动学习模式
-                if self.config.auto_apply_persona_updates:
-                    # 清理旧版本（保留最近5个）
-                    await self.persona_manager_updater.cleanup_old_personas(group_id, keep_count=5)
-                
-                return True
-            else:
-                self._logger.error(f"群组 {group_id} PersonaManager增量更新失败")
-                return False
-                
-        except Exception as e:
-            self._logger.error(f"PersonaManager更新失败: {e}")
-            return False
 
     async def _create_backup_persona_with_manager(self, group_id: str) -> bool:
         """使用PersonaManager创建备份persona，格式：原人格名_年月日时间_备份人格"""

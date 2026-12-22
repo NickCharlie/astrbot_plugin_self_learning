@@ -615,19 +615,6 @@ class ConfigService:
                 continue
         return None
 
-    @staticmethod
-    def _field_group_index(schema_definition: Dict[str, Any]) -> Dict[str, str]:
-        field_to_group: Dict[str, str] = {}
-        for group_key, group_definition in schema_definition.items():
-            if not isinstance(group_definition, dict):
-                continue
-            items = group_definition.get("items", {})
-            if not isinstance(items, dict):
-                continue
-            for field_key in items:
-                field_to_group[field_key] = group_key
-        return field_to_group
-
     def _sync_astrbot_group_config(
         self,
         validated_config: Any,

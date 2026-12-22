@@ -265,16 +265,3 @@ class ProfileSession:
         return result
 
     # -- Cleanup ------------------------------------------------------------
-
-    def cleanup_all(self) -> None:
-        """Stop all active profiling sessions."""
-        for sid in list(self._cpu_sessions.keys()):
-            try:
-                self.stop_cpu_profile(sid)
-            except Exception:
-                pass
-        for sid in list(self._memory_sessions.keys()):
-            try:
-                self.stop_memory_trace(sid)
-            except Exception:
-                pass

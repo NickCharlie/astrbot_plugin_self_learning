@@ -11,7 +11,6 @@ from astrbot.api import logger
 from ...core.interfaces import MessageData, ServiceLifecycle
 from ...core.framework_llm_adapter import FrameworkLLMAdapter
 from ...config import PluginConfig
-from ...exceptions import SelfLearningError
 from ..database import DatabaseManager
 from ..analysis import ExpressionPatternLearner
 from ..state.enhanced_memory_graph_manager import MemoryGraphManager
@@ -360,74 +359,6 @@ class MaiBotEnhancedLearningManager:
             logger.error(f"触发知识更新失败: {e}")
             return False
     
-    async def force_learning_for_group(self, group_id: str) -> Dict[str, Any]:
-        """
-        强制触发群组的全面学习
-        
-        Args:
-            group_id: 群组ID
-            
-        Returns:
-            学习结果统计
-        """
-        try:
-            logger.info(f"开始强制学习，群组: {group_id}")
-            
-            results = {
-                'expression_learning': False,
-                'memory_save': False,
-                'time_decay': (0, 0),
-                'statistics': {}
-            }
-            
-            # 1. 强制表达学习
-            recent_messages = self.message_buffers.get(group_id, [])
-            if recent_messages and self.expression_learner:
-                results['expression_learning'] = await self.expression_learner.trigger_learning_for_group(group_id, recent_messages)
-            
-            # 2. 保存记忆图
-            if self.memory_graph_manager:
-                await self.memory_graph_manager.save_memory_graph(group_id)
-                results['memory_save'] = True
-            
-            # 3. 应用时间衰减
-            if self.time_decay_manager:
-                decay_results = await self.time_decay_manager.apply_decay_to_all_tables(group_id)
-                total_updated = sum(r[0] for r in decay_results.values())
-                total_deleted = sum(r[1] for r in decay_results.values())
-                results['time_decay'] = (total_updated, total_deleted)
-            
-            # 4. 收集统计信息
-            if self.expression_learner:
-                patterns = await self.expression_learner.get_expression_patterns(group_id, limit=10)
-                results['statistics']['expression_patterns_count'] = len(patterns)
-            
-            if self.memory_graph_manager:
-                memory_stats = await self.memory_graph_manager.get_memory_graph_statistics(group_id)
-                results['statistics']['memory_graph'] = memory_stats
-            
-            if self.knowledge_graph_manager:
-                kg_stats = await self.knowledge_graph_manager.get_knowledge_graph_statistics(group_id)
-                results['statistics']['knowledge_graph'] = kg_stats
-            
-            # 更新学习状态
-            state = self._get_group_learning_state(group_id)
-            current_time = time.time()
-            state.update({
-                'last_learning_time': current_time,
-                'last_expression_learning': current_time,
-                'last_memory_update': current_time,
-                'last_knowledge_update': current_time,
-                'message_count_since_last_learning': 0
-            })
-            
-            logger.info(f"强制学习完成，群组: {group_id}，结果: {results}")
-            return results
-            
-        except Exception as e:
-            logger.error(f"强制学习失败: {e}")
-            raise SelfLearningError(f"强制学习失败: {e}")
-    
     async def get_learning_status(self, group_id: str) -> Dict[str, Any]:
         """获取学习状态"""
         try:
@@ -463,64 +394,6 @@ class MaiBotEnhancedLearningManager:
         except Exception as e:
             logger.error(f"获取学习状态失败: {e}")
             return {'error': str(e)}
-    
-    async def get_enhanced_context_for_response(self, query: str, group_id: str) -> Dict[str, Any]:
-        """
-        获取增强的上下文信息用于响应生成
-        
-        Args:
-            query: 查询内容
-            group_id: 群组ID
-            
-        Returns:
-            增强的上下文信息
-        """
-        try:
-            context = {
-                'expression_patterns': '',
-                'related_memories': [],
-                'knowledge_graph_context': ''
-            }
-
-            # Keep the legacy response context on the same approval gate as hooks.
-            if self.expression_learner:
-                patterns_text = await self.expression_learner.format_expression_patterns_for_prompt(group_id)
-                context['expression_patterns'] = patterns_text
-
-            # 2. V2 context (knowledge, memory, few-shot, social graph)
-            v2_context_ok = False
-            if self.v2_integration:
-                try:
-                    v2_ctx = await self.v2_integration.get_enhanced_context(query, group_id)
-                    v2_context_ok = True
-                    if 'knowledge_context' in v2_ctx:
-                        context['knowledge_graph_context'] = v2_ctx['knowledge_context']
-                    if 'related_memories' in v2_ctx:
-                        context['related_memories'] = v2_ctx['related_memories']
-                    if 'few_shot_examples' in v2_ctx:
-                        context['few_shot_examples'] = v2_ctx['few_shot_examples']
-                    if 'graph_stats' in v2_ctx:
-                        context['graph_stats'] = v2_ctx['graph_stats']
-                except Exception as exc:
-                    logger.warning(f"V2 context retrieval failed, falling through to legacy: {exc}")
-
-            # 3. Legacy fallbacks (when v2 not active, not handling this engine, or v2 failed)
-            if not (self.v2_integration and v2_context_ok and self.config.memory_engine != "legacy"):
-                if self.memory_graph_manager:
-                    memories = await self.memory_graph_manager.get_related_memories(query, group_id)
-                    context['related_memories'] = memories
-
-            if not (self.v2_integration and v2_context_ok and self.config.knowledge_engine != "legacy"):
-                if self.knowledge_graph_manager:
-                    kg_answer = await self.knowledge_graph_manager.answer_question_with_knowledge_graph(query, group_id)
-                    if kg_answer and kg_answer != "我不知道":
-                        context['knowledge_graph_context'] = kg_answer
-
-            return context
-            
-        except Exception as e:
-            logger.error(f"获取增强上下文失败: {e}")
-            return {}
     
     async def _periodic_maintenance(self):
         """定期维护任务"""

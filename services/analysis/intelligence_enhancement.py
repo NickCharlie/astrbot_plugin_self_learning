@@ -211,99 +211,6 @@ class IntelligenceEnhancementService(AsyncServiceBase):
             'topic_tag': re.compile(r'#(\w+)')
         }
     
-    async def analyze_emotional_intelligence(self, group_id: str, user_id: str, 
-                                           message: str, context_messages: List[Dict]) -> Dict[str, Any]:
-        """分析和提升情感智能"""
-        try:
-            # 分析当前消息的情感
-            current_emotions = await self._analyze_message_emotions(message)
-            
-            # 分析上下文情感
-            context_emotions = await self._analyze_context_emotions(context_messages)
-            
-            # 获取或创建用户情感档案
-            profile_key = f"{group_id}_{user_id}"
-            if profile_key not in self.emotion_profiles:
-                # 尝试从数据库加载现有档案
-                existing_profile = await self.db_manager.load_emotion_profile(group_id, user_id)
-                
-                if existing_profile:
-                    # 从数据库重建情感档案对象
-                    self.emotion_profiles[profile_key] = EmotionProfile(
-                        user_id=user_id,
-                        group_id=group_id,
-                        emotion_history=[],  # 历史记录暂时为空，可以根据需要实现
-                        dominant_emotions=existing_profile['dominant_emotions'],
-                        emotion_patterns=existing_profile['emotion_patterns'],
-                        empathy_level=existing_profile['empathy_level'],
-                        emotional_stability=existing_profile['emotional_stability'],
-                        last_updated=existing_profile['last_updated']
-                    )
-                else:
-                    # 创建新的情感档案
-                    self.emotion_profiles[profile_key] = EmotionProfile(
-                        user_id=user_id,
-                        group_id=group_id,
-                        emotion_history=[],
-                        dominant_emotions={},
-                        emotion_patterns={},
-                        empathy_level=0.5,
-                        emotional_stability=0.5,
-                        last_updated=time.time()
-                    )
-            
-            profile = self.emotion_profiles[profile_key]
-            
-            # 更新情感历史
-            emotion_record = {
-                'timestamp': time.time(),
-                'emotions': current_emotions,
-                'context_emotions': context_emotions,
-                'message': message[:100]  # 保存消息片段
-            }
-            profile.emotion_history.append(emotion_record)
-            
-            # 保持历史记录大小
-            if len(profile.emotion_history) > 100:
-                profile.emotion_history = profile.emotion_history[-100:]
-            
-            # 更新主导情感
-            await self._update_dominant_emotions(profile)
-            
-            # 分析情感模式
-            await self._analyze_emotion_patterns(profile)
-            
-            # 计算共情水平
-            empathy_score = await self._calculate_empathy_level(
-                current_emotions, context_emotions, profile
-            )
-            profile.empathy_level = empathy_score
-            
-            # 计算情感稳定性
-            stability_score = self._calculate_emotional_stability(profile)
-            profile.emotional_stability = stability_score
-            
-            profile.last_updated = time.time()
-            
-            # 生成情感智能回应建议
-            emotional_response = await self._generate_emotional_response_suggestion(
-                current_emotions, context_emotions, profile
-            )
-            
-            return {
-                'success': True,
-                'current_emotions': current_emotions,
-                'context_emotions': context_emotions,
-                'empathy_level': empathy_score,
-                'emotional_stability': stability_score,
-                'dominant_emotions': profile.dominant_emotions,
-                'emotional_response_suggestion': emotional_response
-            }
-            
-        except Exception as e:
-            self._logger.error(f"情感智能分析失败: {e}")
-            return {'success': False, 'error': str(e)}
-    
     async def _analyze_message_emotions(self, message: str) -> Dict[str, float]:
 
         try:
@@ -543,42 +450,6 @@ class IntelligenceEnhancementService(AsyncServiceBase):
             self._logger.error(f"情感回应建议生成失败: {e}")
             return ""
     
-    async def extract_knowledge_entities(self, group_id: str, messages: List[Dict]) -> Dict[str, Any]:
-        """提取知识实体并构建知识图谱"""
-        try:
-            extracted_entities = []
-            
-            for message in messages:
-                content = message.get('message', '')
-                sender_id = message.get('sender_id', '')
-                timestamp = message.get('timestamp', time.time())
-                
-                # 提取不同类型的实体
-                entities = await self._extract_entities_from_message(content, sender_id, timestamp)
-                extracted_entities.extend(entities)
-            
-            # 更新知识图谱
-            await self._update_knowledge_graph(group_id, extracted_entities)
-            
-            # 发现实体关系
-            relationships = await self._discover_entity_relationships(group_id, extracted_entities)
-            
-            # 更新知识实体
-            for entity_data in extracted_entities:
-                await self._update_knowledge_entity(entity_data)
-            
-            return {
-                'success': True,
-                'entities_extracted': len(extracted_entities),
-                'relationships_discovered': len(relationships),
-                'graph_nodes': self.knowledge_graph.number_of_nodes(),
-                'graph_edges': self.knowledge_graph.number_of_edges()
-            }
-            
-        except Exception as e:
-            self._logger.error(f"知识实体提取失败: {e}")
-            return {'success': False, 'error': str(e)}
-    
     async def _extract_entities_from_message(self, content: str, sender_id: str, timestamp: float) -> List[Dict]:
         """从消息中提取实体"""
         entities = []
@@ -710,57 +581,6 @@ class IntelligenceEnhancementService(AsyncServiceBase):
                 last_mentioned=entity_data.get('timestamp', time.time())
             )
             self.knowledge_entities[entity_id] = entity
-    
-    async def generate_personalized_recommendations(self, group_id: str, user_id: str, 
-                                                  context_data: Dict) -> List[PersonalizedRecommendation]:
-        """生成个性化推荐"""
-        try:
-            recommendations = []
-            
-            # 获取用户偏好，优先从数据库加载
-            user_key = f"{group_id}_{user_id}"
-            if user_key not in self.user_preferences:
-                # 尝试从数据库加载
-                db_preferences = await self.db_manager.load_user_preferences(group_id, user_id)
-                if db_preferences:
-                    self.user_preferences[user_key] = db_preferences
-                else:
-                    self.user_preferences[user_key] = {}
-            
-            user_preferences = self.user_preferences.get(user_key, {})
-            
-            # 基于情感状态的推荐
-            emotion_recommendations = await self._generate_emotion_based_recommendations(
-                group_id, user_id, context_data, user_preferences
-            )
-            recommendations.extend(emotion_recommendations)
-            
-            # 基于话题兴趣的推荐
-            topic_recommendations = await self._generate_topic_based_recommendations(
-                group_id, user_id, context_data, user_preferences
-            )
-            recommendations.extend(topic_recommendations)
-            
-            # 基于知识图谱的推荐
-            knowledge_recommendations = await self._generate_knowledge_based_recommendations(
-                group_id, user_id, context_data, user_preferences
-            )
-            recommendations.extend(knowledge_recommendations)
-            
-            # 根据自适应学习率调整推荐
-            adaptive_rate = self.adaptive_learning_rates.get(user_key, 0.5)
-            filtered_recommendations = self._filter_recommendations_by_rate(
-                recommendations, adaptive_rate
-            )
-            
-            # 缓存推荐结果
-            self.recommendation_cache[user_key] = filtered_recommendations
-            
-            return filtered_recommendations
-            
-        except Exception as e:
-            self._logger.error(f"个性化推荐生成失败: {e}")
-            return []
     
     async def _generate_emotion_based_recommendations(self, group_id: str, user_id: str,
                                                     context_data: Dict, preferences: Dict) -> List[PersonalizedRecommendation]:
@@ -932,24 +752,6 @@ class IntelligenceEnhancementService(AsyncServiceBase):
         filtered.sort(key=lambda x: x.confidence, reverse=True)
         return filtered[:max_recommendations]
     
-    async def update_adaptive_learning_rate(self, group_id: str, user_id: str, 
-                                          feedback_data: Dict):
-        """更新自适应学习速率"""
-        user_key = f"{group_id}_{user_id}"
-        current_rate = self.adaptive_learning_rates.get(user_key, 0.5)
-        
-        # 根据反馈调整学习率
-        feedback_score = feedback_data.get('success_rate', 0.5)
-        user_activity = feedback_data.get('activity_level', 0.5)
-        data_quality = feedback_data.get('data_quality', 0.5)
-        
-        # 计算新的学习率
-        adjustment = (feedback_score + user_activity + data_quality) / 3
-        new_rate = (current_rate + adjustment) / 2  # 平滑调整
-        
-        # 限制在合理范围内
-        self.adaptive_learning_rates[user_key] = max(0.1, min(1.0, new_rate))
-    
     async def _periodic_knowledge_update(self):
         """定期更新知识图谱"""
         try:
@@ -1100,15 +902,3 @@ class IntelligenceEnhancementService(AsyncServiceBase):
                     
         except Exception as e:
             self._logger.error(f"保存用户偏好失败: {e}")
-    
-    async def get_intelligence_status(self, group_id: str) -> Dict[str, Any]:
-        """获取智能化状态"""
-        return {
-            'emotion_profiles_count': len(self.emotion_profiles),
-            'knowledge_entities_count': len(self.knowledge_entities),
-            'knowledge_graph_nodes': self.knowledge_graph.number_of_nodes(),
-            'knowledge_graph_edges': self.knowledge_graph.number_of_edges(),
-            'user_preferences_count': len(self.user_preferences),
-            'cached_recommendations': len(self.recommendation_cache),
-            'adaptive_learning_rates': dict(self.adaptive_learning_rates)
-        }

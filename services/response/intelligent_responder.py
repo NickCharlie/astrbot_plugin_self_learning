@@ -95,26 +95,6 @@ class IntelligentResponder:
             return False
 
 
-    async def _get_social_strength(self, group_id: str, user_id: str) -> float:
-        """获取用户的社交强度"""
-        try:
-            social_relations = await self.db_manager.load_social_graph(group_id)
-            
-            total_strength = 0.0
-            relation_count = 0
-            
-            for relation in social_relations:
-                if relation['from_user'] == user_id or relation['to_user'] == user_id:
-                    total_strength += relation['strength']
-                    relation_count += 1
-            if relation_count == 0:
-                return 0.0
-            return total_strength / relation_count
-            
-        except Exception as e:
-            logger.error(f"获取社交强度失败: {e}")
-            return 0.0
-
     @monitored
     async def generate_intelligent_response_text(self, event: AstrMessageEvent) -> Optional[str]:
         """生成自学习可能需要用到的的智能回复文本（修改版 - 增量更新在SYSTEM_PROMPT中）"""
