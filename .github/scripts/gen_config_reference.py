@@ -6,8 +6,8 @@
 --check 模式校验，schema 改了而文档没重新生成时 CI 直接失败。
 
 用法：
-    python .github/.github/scripts/gen_config_reference.py          # 重新生成并写回文档
-    python .github/.github/scripts/gen_config_reference.py --check  # 只校验，不一致时退出码 1
+    python .github/scripts/gen_config_reference.py          # 重新生成并写回文档
+    python .github/scripts/gen_config_reference.py --check  # 只校验，不一致时退出码 1
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def main(argv: list[str]) -> int:
     expected = updated_document(doc, render(schema))
     if "--check" in argv:
         if expected != doc:
-            print("docs/configuration.md 的配置参考与 _conf_schema.json 不一致，请运行 python .github/.github/scripts/gen_config_reference.py")
+            print("docs/configuration.md 的配置参考与 _conf_schema.json 不一致，请运行 python .github/scripts/gen_config_reference.py")
             return 1
         print("docs/configuration.md 配置参考与 schema 一致")
         return 0

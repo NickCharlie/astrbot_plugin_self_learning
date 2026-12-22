@@ -16,9 +16,9 @@ Thank you for your interest in contributing! This guide will help you get starte
 
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/<your-username>/astrbot_plugin_self_learning.git`
-3. Create a feature branch from `develop`: `git checkout -b feat/your-feature develop`
+3. Create a feature branch from `main`: `git checkout -b feat/your-feature main`
 4. Make your changes
-5. Push and open a Pull Request to `develop`
+5. Push and open a Pull Request to `main`
 
 ## Development Setup
 
@@ -104,9 +104,9 @@ the configured time window. Decay rate is configurable via the
 | `fix/*`   | Bug fixes                        |
 | `docs/*`  | Documentation changes            |
 
-- Always branch from `develop`
-- Always open PRs targeting `develop`
-- `main` is updated via PR from `develop` by maintainers only
+- Always branch from `main`
+- Always open PRs targeting `main`
+- Releases are tagged on `main` by maintainers
 
 ## Pull Request Process
 
@@ -115,8 +115,8 @@ the configured time window. Decay rate is configurable via the
 3. Fill out the PR template completely
 4. Verify your changes:
    - [ ] No new warnings or errors
-   - [ ] Tested on SQLite mode
-   - [ ] Tested on MySQL mode (if applicable)
+   - [ ] Tested on PostgreSQL mode (default)
+   - [ ] Tested on SQLite / MySQL mode (if applicable)
    - [ ] Self-reviewed the code changes
 5. Wait for maintainer review
 
@@ -132,7 +132,7 @@ fix(db): resolve connection pool leak
 ## Code Style
 
 - **Indentation**: 4 spaces for Python, 2 spaces for YAML/JSON/HTML
-- **Line length**: 120 characters max
+- **Line length**: 100 characters max (enforced by `ruff.toml`; CI runs `ruff check .`)
 - **Encoding**: UTF-8
 - **Line endings**: LF (Unix-style)
 - **Naming**: `snake_case` for functions/variables, `PascalCase` for classes

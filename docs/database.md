@@ -135,9 +135,9 @@ await engine.create_tables(enable_auto_migration=True)
 
 ## DomainRouter 和 Facade
 
-`SQLAlchemyDatabaseManager` 保持旧接口兼容，实际委托到以下 Facade:
+`SQLAlchemyDatabaseManager`（`services/database/sqlalchemy_database_manager.py`）是 DomainRouter，保持旧接口兼容，实际委托到 `services/database/facades/` 下的 Facade:
 
-| Facade | 文件 | 职责 |
+| Facade | 文件（均在 `services/database/facades/`） | 职责 |
 | --- | --- | --- |
 | `AffectionFacade` | `affection_facade.py` | 好感度、Bot 情绪 |
 | `MessageFacade` | `message_facade.py` | 原始消息、筛选消息、Bot 消息、统计 |
@@ -152,6 +152,8 @@ await engine.create_tables(enable_auto_migration=True)
 | `AdminFacade` | `admin_facade.py` | 数据清理和导出 |
 
 新增数据库方法时优先加到对应 Facade，再在 `SQLAlchemyDatabaseManager` 增加同名委托方法。
+
+Repository 层（`repositories/`）只保留 Facade 实际实例化的类；Facade 直接写 SQL 的领域不再保留空转的 Repository 包装。ORM 表定义全部保留，建表与迁移能力不受 Repository 精简影响。
 
 ## ORM 模型分组
 
@@ -173,6 +175,8 @@ await engine.create_tables(enable_auto_migration=True)
 | `performance.py` | `LearningPerformanceHistory` |
 | `social_analysis.py` | `SocialRelationAnalysisResult`, `SocialNetworkNode`, `SocialNetworkEdge` |
 | `exemplar.py` | `Exemplar` |
+| `shadow.py` | `ShadowProfile`（影子模式档案） |
+| `emotion.py` | `LearningGateDailyStat`（情绪学习闸门日统计） |
 
 ## 关键数据流
 

@@ -26,5 +26,5 @@
 - [ ] Code follows the project's coding style
 - [ ] Self-reviewed the code changes
 - [ ] No new warnings or errors introduced
-- [ ] Tested on SQLite mode
-- [ ] Tested on MySQL mode (if applicable)
+- [ ] Tested on PostgreSQL mode (default)
+- [ ] Tested on SQLite / MySQL mode (if applicable)

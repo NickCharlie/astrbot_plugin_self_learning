@@ -160,7 +160,7 @@ astrbot.example.com {
 
 ## WebUI 密码设置
 
-独立 WebUI 的密码在插件配置 `服务器与安全`（Server_Settings）组：
+独立 WebUI 的开关与密码都在插件配置 `基础学习设置`（`Self_Learning_Basic`）组：
 
 | 配置项 | 说明 |
 | --- | --- |
@@ -170,7 +170,7 @@ astrbot.example.com {
 | `enable_webui_password` | 开启后访问 WebUI 需登录密码 |
 | `webui_initial_password` | 一次性初始密码；保存后写入哈希并清空，不回显 |
 
-也可以用环境变量 `ASTRBOT_WEBUI_INITIAL_PASSWORD` 提供初始密码。免密模式的访问限制：只有"客户端来源为回环 **且** Host 头指向本机"的请求可用（SSH 隧道满足；公网/局域网直连、同机反代均不满足）。修改 host/port 后需重启插件。
+也可以用环境变量 `ASTRBOT_WEBUI_INITIAL_PASSWORD` 提供初始密码。免密模式的访问限制：只有"客户端来源为回环 **且** Host 头指向本机"的请求可用（SSH 隧道满足；公网/局域网直连、同机反代均不满足）。修改 host/port 后 WebUI 会热同步（停旧 server 再按新值重建），不需要重启插件。
 
 ## 常见问题排查
 

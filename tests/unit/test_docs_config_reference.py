@@ -1,6 +1,6 @@
 """回归测试：文档与事实源保持一致。
 
-- docs/configuration.md 的「完整配置参考」由 scripts/gen_config_reference.py
+- docs/configuration.md 的「完整配置参考」由 .github/scripts/gen_config_reference.py
   从 _conf_schema.json 生成；schema 改动而文档未重新生成时此测试失败。
 - docs/README.md 声明的元数据版本必须与 metadata.yaml 一致。
 """

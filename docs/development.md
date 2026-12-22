@@ -1,6 +1,6 @@
 # 开发指南
 
-本文面向维护者。修改前先确认当前分支和工作区，不要提交 `coverage.xml`、`data/`、`vendor/`、`.agents/`、`skills-lock.json`。
+本文面向维护者。修改前先确认当前分支和工作区，不要提交 `coverage.xml`、`.coverage`、`htmlcov/`、`data/` 等测试与覆盖率产物。
 
 ## 环境
 
@@ -97,7 +97,7 @@ python -m pytest tests/integration/test_package_imports.py
 
 - 成功用 `jsonify(...)`。
 - 错误用 `webui/utils/response.py::error_response()`。
-- 需要鉴权的路由加 `@require_auth`，即使当前免密，也保留装饰器用于未来恢复鉴权。
+- 需要鉴权的路由加 `@require_auth`：免密模式放行（另有本机限制），开启 `enable_webui_password` 后按 session 拦截。
 
 ## 添加 companion 插件融合
 
@@ -194,14 +194,17 @@ POST /api/dependencies/install
 
 ## WebUI 静态资源
 
-Dashboard 静态文件在:
+Dashboard 是 Solid.js SPA，源码在 `web_src/`，`pnpm build` 产出部署到:
 
 ```text
-web_res/static/html/
+web_res/static/dashboard/   # SPA 入口 index.html + assets/（构建产物，须提交）
+web_res/static/html/        # login / change_password / graph_share 三个独立页面
 web_res/static/vendor/
 web_res/static/img/
 web_res/static/fonts/
 ```
+
+改 `web_src/` 后必须本地 `pnpm build` 并提交产物，否则插件页拿到的是旧面板。
 
 当前集成测试要求前端资源不要依赖外部 CDN:
 

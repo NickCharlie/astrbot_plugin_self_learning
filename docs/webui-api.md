@@ -1,6 +1,11 @@
 # WebUI API
 
-WebUI 使用 Quart 蓝图，静态页面在 `web_res/static/html`，静态资源在 `web_res/static`。当前认证中间件直接放行，Dashboard 打开后免密访问。
+WebUI 基于 FastAPI，经 `webui/compat.py` 提供 Quart 风格蓝图 API。Dashboard 是 Solid.js SPA，入口 `web_res/static/dashboard/index.html`（源码在 `web_src/`，`pnpm build` 产出）；`web_res/static/html/` 只剩 login / change_password / graph_share 三个独立页面。
+
+认证分两种模式，由 `enable_webui_password` 决定：
+
+- **免密（默认）**：`require_auth` 直接放行，但 `webui/middleware/local_guard.py` 限制仅本机可访问（回环 IP + Host 头双重校验，防 DNS 重绑定），跨站 Origin 一并拒绝。
+- **开启密码**：`require_auth` 校验 session，未认证时 GET `/api/`、`/api/index` 重定向到登录页，其余请求返回 401。
 
 ## 应用创建
 
@@ -29,20 +34,22 @@ GET /api/
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/` | Dashboard 入口 |
-| GET | `/api/login` | 登录页，当前免密 |
-| POST | `/api/login` | 免密登录兼容接口 |
+| GET | `/api/` | Dashboard 入口（SPA） |
+| GET | `/api/login` | 登录页 |
+| POST | `/api/login` | 校验密码，失败 401，超限 429 |
 | GET | `/api/index` | Dashboard 页面 |
-| GET | `/api/plugin_change_password` | 修改密码页兼容入口 |
-| POST | `/api/plugin_change_password` | 当前返回无需修改密码 |
-| POST | `/api/logout` | 登出兼容接口 |
+| GET | `/api/plugin_change_password` | 修改密码页 |
+| POST | `/api/plugin_change_password` | 开启密码时真正改密并失效会话；免密模式返回 410 |
+| POST | `/api/webui_password/setup` | 首次设置 WebUI 密码 |
+| GET | `/api/password_status` | 查询密码启用状态 |
+| POST | `/api/logout` | 登出 |
 
 认证实现:
 
 - `webui/services/auth_service.py`
 - `webui/middleware/auth.py`
 
-当前 `require_auth` 不做拦截，`is_authenticated()` 恒为 `True`。
+免密模式下 `require_auth` 放行、`is_authenticated()` 恒为 `True`；开启 `enable_webui_password` 后两者按 session 判定。免密模式的本机限制见 `webui/middleware/local_guard.py`。
 
 ## 配置和依赖
 
@@ -437,11 +444,11 @@ Hub 会优先复用插件运行态的 `message_collector`，否则回退到数�
 | GET | `/api/monitoring/functions` | 函数级性能 |
 | GET | `/api/monitoring/profile/backends` | profiling 后端 |
 | POST | `/api/monitoring/profile/start` | 开始 profiling |
+| GET | `/api/monitoring/profile/<session_id>` | 获取 profiling 会话 |
+| DELETE | `/api/monitoring/profile/<session_id>` | 停止 profiling |
 
 `/api/metrics` 会直接返回 `cache_hit_rates` 和 `cache_hit_summary`，数据来自
 `CacheManager.get_hit_rates()`，前端无需从 Prometheus hits/misses 样本自行测算缓存命中率。
-| GET | `/api/monitoring/profile/<session_id>` | 获取 profiling 会话 |
-| DELETE | `/api/monitoring/profile/<session_id>` | 停止 profiling |
 
 ## 数据管理
 

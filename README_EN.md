@@ -214,6 +214,7 @@ More configuration options are available in the WebUI settings page.
 | `/stop_learning` | Stop automatic learning |
 | `/force_learning` | Force execute one learning cycle |
 | `/remember <context> => <example>` | Manually remember conversation context and link it to expression/few-shot examples |
+| `/clean_rag_cache [group]` | Clear the LightRAG LLM response cache (all groups when omitted) |
 | `/affection_status` | View affection leaderboard |
 | `/set_mood <type>` | Set bot mood |
 

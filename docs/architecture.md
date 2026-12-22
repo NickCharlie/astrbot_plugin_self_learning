@@ -145,6 +145,7 @@ AstrBot 完成 handler 绑定后调用 `initialize()`，它委托给 `PluginLife
 | `/stop_learning` | ADMIN | `PluginCommandHandlers.stop_learning` |
 | `/force_learning` | ADMIN | `PluginCommandHandlers.force_learning` |
 | `/remember` | ADMIN | `PluginCommandHandlers.remember` |
+| `/clean_rag_cache` | ADMIN | `PluginCommandHandlers.clean_rag_cache` |
 | `/affection_status` | ADMIN | `PluginCommandHandlers.affection_status` |
 | `/set_mood` | ADMIN | `PluginCommandHandlers.set_mood` |
 

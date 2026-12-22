@@ -8,11 +8,11 @@ AstrBot 自主学习插件的实现文档和使用文档。
 - 展示名: `self-learning`
 - 当前元数据版本: `5.0.5`
 - 最低 AstrBot 版本: `4.11.4`
-- 已验证的 AstrBot 版本: `4.30.0`（兼容策略见 [development.md](development.md)）
+- 已验证的 AstrBot 版本: `4.30.4`（插件间服务与 provider 选择器要求此版本；兼容策略见 [development.md](development.md)）
 - 主要入口: `main.py`
 - 配置入口: `_conf_schema.json`, `config.py`
 - WebUI 默认端口: `7833`
-- 当前代码的 WebUI 认证策略: 免密访问
+- 当前代码的 WebUI 认证策略: 默认免密（仅本机可访问），可开启 `enable_webui_password` 要求登录
 
 ## 文档列表
 
@@ -82,10 +82,8 @@ flowchart TD
 
 ## 不纳入文档维护范围
 
-- `coverage.xml`
-- `data/`
-- `vendor/`
-- `.agents/`
-- `skills-lock.json`
+- `coverage.xml` / `htmlcov/` / `.coverage`（覆盖率产物）
+- `data/`（测试与运行时残留）
+- `web_res/static/dashboard/assets/`（前端构建产物，须提交但不手写文档）
 
-这些文件不是主线源码文档的一部分。
+这些不是主线源码文档的一部分。
