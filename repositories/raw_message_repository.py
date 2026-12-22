@@ -94,59 +94,6 @@ class RawMessageRepository(BaseRepository[RawMessage]):
             logger.error(f"[RawMessageRepository] 获取未处理消息失败: {e}")
             return []
 
-    async def get_unprocessed_by_group(
-        self,
-        group_id: str,
-        limit: int = 100,
-        excluded_sender_ids: Optional[List[str]] = None,
-        excluded_group_ids: Optional[List[str]] = None,
-    ) -> List[RawMessage]:
-        """获取指定群组的未处理消息（按时间升序）。"""
-        try:
-            stmt = (
-                select(RawMessage)
-                .where(
-                    RawMessage.processed == False,  # noqa: E712
-                    RawMessage.group_id == group_id,
-                    RawMessage.is_style_context.is_(False),
-                )
-            )
-            stmt = self._apply_exclusions(
-                stmt,
-                excluded_sender_ids=excluded_sender_ids,
-                excluded_group_ids=excluded_group_ids,
-            )
-            stmt = stmt.order_by(RawMessage.timestamp.asc(), RawMessage.id.asc()).limit(limit)
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-        except Exception as e:
-            logger.error(f"[RawMessageRepository] 获取群组未处理消息失败: {e}")
-            return []
-
-    async def mark_processed(self, message_id: int) -> bool:
-        """
-        将消息标记为已处理
-
-        Args:
-            message_id: 消息 ID
-
-        Returns:
-            bool: 是否成功
-        """
-        try:
-            stmt = (
-                update(RawMessage)
-                .where(RawMessage.id == message_id)
-                .values(processed=True)
-            )
-            await self.session.execute(stmt)
-            await self.session.commit()
-            return True
-        except Exception as e:
-            await self.session.rollback()
-            logger.error(f"[RawMessageRepository] 标记消息已处理失败: {e}")
-            return False
-
     async def mark_batch_processed(self, message_ids: List[int]) -> int:
         """
         批量标记消息为已处理
@@ -266,48 +213,6 @@ class RawMessageRepository(BaseRepository[RawMessage]):
         stmt = stmt.order_by(desc(RawMessage.timestamp), desc(RawMessage.id)).limit(limit)
         result = await self.session.execute(stmt)
         return list(reversed(result.scalars().all()))
-
-    async def count_all(self, group_id: Optional[str] = None) -> int:
-        """
-        统计消息总数
-
-        Args:
-            group_id: 群组 ID（为 None 时统计全部）
-
-        Returns:
-            int: 消息数量
-        """
-        try:
-            stmt = select(func.count()).select_from(RawMessage).where(
-                RawMessage.is_style_context.is_(False)
-            )
-            if group_id:
-                stmt = stmt.where(RawMessage.group_id == group_id)
-            result = await self.session.execute(stmt)
-            return result.scalar() or 0
-        except Exception as e:
-            logger.error(f"[RawMessageRepository] 统计消息失败: {e}")
-            return 0
-
-    async def delete_by_group(self, group_id: str) -> int:
-        """
-        删除指定群组的所有消息
-
-        Args:
-            group_id: 群组 ID
-
-        Returns:
-            int: 删除的行数
-        """
-        try:
-            stmt = delete(RawMessage).where(RawMessage.group_id == group_id)
-            result = await self.session.execute(stmt)
-            await self.session.commit()
-            return result.rowcount
-        except Exception as e:
-            await self.session.rollback()
-            logger.error(f"[RawMessageRepository] 删除群组消息失败: {e}")
-            return 0
 
     async def get_sender_statistics(
         self,

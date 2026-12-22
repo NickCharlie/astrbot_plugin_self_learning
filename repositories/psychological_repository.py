@@ -58,39 +58,6 @@ class PsychologicalStateRepository(BaseRepository[CompositePsychologicalState]):
 
         return state
 
-    async def update_state(
-        self,
-        group_id: str,
-        user_id: str,
-        overall_state: str = None,
-        state_intensity: float = None
-    ) -> Optional[CompositePsychologicalState]:
-        """
-        更新心理状态
-
-        Args:
-            group_id: 群组 ID
-            user_id: 用户 ID
-            overall_state: 总体状态
-            state_intensity: 状态强度
-
-        Returns:
-            Optional[CompositePsychologicalState]: 更新后的状态
-        """
-        state = await self.get_or_create(group_id, user_id)
-
-        if overall_state is not None and overall_state != state.overall_state:
-            state.overall_state = overall_state
-            state.last_transition_time = int(time.time())
-
-        if state_intensity is not None:
-            state.state_intensity = state_intensity
-
-        state.last_updated = int(time.time())
-
-        return await self.update(state)
-
-
 class PsychologicalComponentRepository(BaseRepository[PsychologicalStateComponent]):
     """心理状态组件 Repository"""
 
@@ -201,68 +168,3 @@ class PsychologicalHistoryRepository(BaseRepository[PsychologicalStateHistory]):
             change_reason=trigger_event,
             timestamp=int(time.time())
         )
-
-    async def get_recent_history(
-        self,
-        state_id: int,
-        limit: int = 20
-    ) -> List[PsychologicalStateHistory]:
-        """
-        获取最近的历史记录
-
-        Args:
-            state_id: 状态 ID
-            limit: 返回数量
-
-        Returns:
-            List[PsychologicalStateHistory]: 历史记录列表
-        """
-        try:
-            stmt = select(PsychologicalStateHistory).where(
-                PsychologicalStateHistory.state_id == state_id
-            ).order_by(
-                PsychologicalStateHistory.timestamp.desc()
-            ).limit(limit)
-
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-
-        except Exception as e:
-            logger.error(f"[PsychologicalHistoryRepository] 获取历史记录失败: {e}")
-            return []
-
-    async def clean_old_history(
-        self,
-        state_id: int,
-        days: int = 30
-    ) -> int:
-        """
-        清理旧历史记录
-
-        Args:
-            state_id: 状态 ID
-            days: 保留天数
-
-        Returns:
-            int: 删除的记录数
-        """
-        try:
-            from sqlalchemy import delete
-
-            cutoff_time = int(time.time()) - (days * 24 * 3600)
-
-            stmt = delete(PsychologicalStateHistory).where(
-                and_(
-                    PsychologicalStateHistory.state_id == state_id,
-                    PsychologicalStateHistory.timestamp < cutoff_time
-                )
-            )
-
-            result = await self.session.execute(stmt)
-            await self.session.commit()
-            return result.rowcount
-
-        except Exception as e:
-            await self.session.rollback()
-            logger.error(f"[PsychologicalHistoryRepository] 清理历史记录失败: {e}")
-            return 0

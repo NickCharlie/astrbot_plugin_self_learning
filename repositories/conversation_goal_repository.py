@@ -248,59 +248,6 @@ class ConversationGoalRepository:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
-    async def get_goals_by_user(
-        self,
-        user_id: str,
-        limit: int = 10
-    ) -> List[ConversationGoal]:
-        """
-        获取用户的对话目标历史
-
-        Args:
-            user_id: 用户ID
-            limit: 返回数量限制
-
-        Returns:
-            ConversationGoal列表
-        """
-        stmt = select(ConversationGoal).where(
-            ConversationGoal.user_id == user_id
-        ).order_by(ConversationGoal.created_at.desc()).limit(limit)
-
-        result = await self.session.execute(stmt)
-        return list(result.scalars().all())
-
-    async def cleanup_expired_goals(self, hours: int = 24) -> int:
-        """
-        清理过期的对话目标
-
-        Args:
-            hours: 过期时间(小时)
-
-        Returns:
-            清理的数量
-        """
-        cutoff_time = int((datetime.now() - timedelta(hours=hours)).timestamp() * 1000)
-
-        stmt = delete(ConversationGoal).where(
-            or_(
-                ConversationGoal.created_at < cutoff_time,
-                and_(
-                    ConversationGoal.status == 'completed',
-                    ConversationGoal.last_updated < cutoff_time
-                )
-            )
-        )
-
-        result = await self.session.execute(stmt)
-        await self.session.flush()
-
-        count = result.rowcount
-        if count > 0:
-            logger.info(f"清理过期对话目标: {count}个")
-
-        return count
-
     async def get_goal_statistics(self) -> dict:
         """
         获取对话目标统计信息

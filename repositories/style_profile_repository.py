@@ -77,24 +77,6 @@ class StyleProfileRepository(BaseRepository[StyleProfile]):
             logger.error(f"[StyleProfileRepository] 保存风格画像失败: {e}")
             return None
 
-    async def get_all_profiles(self, limit: int = 100) -> List[StyleProfile]:
-        """
-        获取所有风格画像
-
-        Args:
-            limit: 最大返回数量
-
-        Returns:
-            List[StyleProfile]: 画像列表
-        """
-        try:
-            stmt = select(StyleProfile).limit(limit)
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-        except Exception as e:
-            logger.error(f"[StyleProfileRepository] 获取所有画像失败: {e}")
-            return []
-
     async def delete_profile(self, profile_name: str) -> bool:
         """
         删除风格画像
@@ -116,18 +98,3 @@ class StyleProfileRepository(BaseRepository[StyleProfile]):
             await self.session.rollback()
             logger.error(f"[StyleProfileRepository] 删除画像失败: {e}")
             return False
-
-    async def count_all(self) -> int:
-        """
-        统计风格画像总数
-
-        Returns:
-            int: 画像数量
-        """
-        try:
-            stmt = select(func.count()).select_from(StyleProfile)
-            result = await self.session.execute(stmt)
-            return result.scalar() or 0
-        except Exception as e:
-            logger.error(f"[StyleProfileRepository] 统计画像失败: {e}")
-            return 0

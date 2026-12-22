@@ -78,39 +78,6 @@ class UserProfileRepository(BaseRepository[UserProfile]):
             logger.error(f"[UserProfileRepository] 保存用户画像失败: {e}")
             return None
 
-    async def get_all_profiles(self, limit: int = 100) -> List[UserProfile]:
-        """
-        获取所有用户画像
-
-        Args:
-            limit: 最大返回数量
-
-        Returns:
-            List[UserProfile]: 画像列表
-        """
-        try:
-            stmt = select(UserProfile).limit(limit)
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-        except Exception as e:
-            logger.error(f"[UserProfileRepository] 获取所有画像失败: {e}")
-            return []
-
-    async def count_all(self) -> int:
-        """
-        统计用户画像总数
-
-        Returns:
-            int: 画像数量
-        """
-        try:
-            stmt = select(func.count()).select_from(UserProfile)
-            result = await self.session.execute(stmt)
-            return result.scalar() or 0
-        except Exception as e:
-            logger.error(f"[UserProfileRepository] 统计画像失败: {e}")
-            return 0
-
     async def delete_profile(self, qq_id: str) -> bool:
         """
         删除用户画像

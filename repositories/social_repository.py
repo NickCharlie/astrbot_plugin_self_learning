@@ -85,36 +85,6 @@ class SocialProfileRepository(BaseRepository[UserSocialProfile]):
 
         return await self.update(profile)
 
-    async def get_top_relations(
-        self,
-        group_id: str,
-        limit: int = 10
-    ) -> List[UserSocialProfile]:
-        """
-        获取关系值最高的用户
-
-        Args:
-            group_id: 群组 ID
-            limit: 返回数量
-
-        Returns:
-            List[UserSocialProfile]: 社交档案列表
-        """
-        try:
-            stmt = select(UserSocialProfile).where(
-                UserSocialProfile.group_id == group_id
-            ).order_by(
-                UserSocialProfile.total_relation_value.desc()
-            ).limit(limit)
-
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-
-        except Exception as e:
-            logger.error(f"[SocialProfileRepository] 获取关系排行失败: {e}")
-            return []
-
-
 class SocialRelationComponentRepository(BaseRepository[UserSocialRelationComponent]):
     """社交关系组件 Repository"""
 
@@ -175,20 +145,6 @@ class SocialRelationComponentRepository(BaseRepository[UserSocialRelationCompone
                 updated_at=int(time.time())
             )
 
-    async def get_weighted_sum(self, profile_id: int) -> float:
-        """
-        计算加权总和
-
-        Args:
-            profile_id: 档案 ID
-
-        Returns:
-            float: 加权总和
-        """
-        components = await self.get_components(profile_id)
-        return sum(c.value * c.weight for c in components)
-
-
 class SocialRelationHistoryRepository(BaseRepository[SocialRelationHistory]):
     """社交关系历史 Repository"""
 
@@ -221,35 +177,6 @@ class SocialRelationHistoryRepository(BaseRepository[SocialRelationHistory]):
             context=context,
             timestamp=int(time.time())
         )
-
-    async def get_recent_history(
-        self,
-        profile_id: int,
-        limit: int = 50
-    ) -> List[SocialRelationHistory]:
-        """
-        获取最近的历史记录
-
-        Args:
-            profile_id: 档案 ID
-            limit: 返回数量
-
-        Returns:
-            List[SocialRelationHistory]: 历史记录列表
-        """
-        try:
-            stmt = select(SocialRelationHistory).where(
-                SocialRelationHistory.profile_id == profile_id
-            ).order_by(
-                SocialRelationHistory.timestamp.desc()
-            ).limit(limit)
-
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-
-        except Exception as e:
-            logger.error(f"[SocialRelationHistoryRepository] 获取历史记录失败: {e}")
-            return []
 
     async def get_statistics(
         self,

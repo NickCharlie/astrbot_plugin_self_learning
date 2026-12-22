@@ -86,35 +86,6 @@ class AffectionRepository(BaseRepository[UserAffection]):
                 updated_at=int(time.time())
             )
 
-    async def get_top_users(
-        self,
-        group_id: str,
-        limit: int = 10
-    ) -> List[UserAffection]:
-        """
-        获取好感度最高的用户
-
-        Args:
-            group_id: 群组 ID
-            limit: 返回数量
-
-        Returns:
-            List[UserAffection]: 好感度列表
-        """
-        try:
-            stmt = select(UserAffection).where(
-                UserAffection.group_id == group_id
-            ).order_by(
-                UserAffection.affection_level.desc()
-            ).limit(limit)
-
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-
-        except Exception as e:
-            logger.error(f"[AffectionRepository] 获取好感度排行失败: {e}")
-            return []
-
     async def get_total_affection(self, group_id: str) -> int:
         """
         获取群组总好感度
@@ -176,41 +147,3 @@ class DiversityRepository(BaseRepository[UserDiversity]):
             )
 
         return diversity
-
-    async def update_diversity(
-        self,
-        group_id: str,
-        user_id: str,
-        topic_diversity: float = None,
-        emotion_diversity: float = None,
-        last_topics: str = None,
-        last_emotions: str = None
-    ) -> Optional[UserDiversity]:
-        """
-        更新多样性数据
-
-        Args:
-            group_id: 群组 ID
-            user_id: 用户 ID
-            topic_diversity: 话题多样性
-            emotion_diversity: 情感多样性
-            last_topics: 最近话题 JSON
-            last_emotions: 最近情感 JSON
-
-        Returns:
-            Optional[UserDiversity]: 更新后的多样性对象
-        """
-        diversity = await self.get_or_create(group_id, user_id)
-
-        if topic_diversity is not None:
-            diversity.topic_diversity = topic_diversity
-        if emotion_diversity is not None:
-            diversity.emotion_diversity = emotion_diversity
-        if last_topics is not None:
-            diversity.last_topics = last_topics
-        if last_emotions is not None:
-            diversity.last_emotions = last_emotions
-
-        diversity.updated_at = int(time.time())
-
-        return await self.update(diversity)

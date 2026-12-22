@@ -62,35 +62,6 @@ class ExpressionPatternRepository(BaseRepository[ExpressionPattern]):
             logger.error(f"[ExpressionPatternRepository] 获取群组表达模式失败: {e}")
             return []
 
-    async def get_all_patterns(self) -> Dict[str, List[ExpressionPattern]]:
-        """
-        获取所有群组的表达模式
-
-        Returns:
-            Dict[str, List[ExpressionPattern]]: 群组ID -> 表达模式列表的映射
-        """
-        try:
-            stmt = select(ExpressionPattern).order_by(
-                ExpressionPattern.group_id,
-                desc(ExpressionPattern.weight)
-            )
-
-            result = await self.session.execute(stmt)
-            all_patterns = list(result.scalars().all())
-
-            # 按群组ID分组
-            patterns_by_group = {}
-            for pattern in all_patterns:
-                if pattern.group_id not in patterns_by_group:
-                    patterns_by_group[pattern.group_id] = []
-                patterns_by_group[pattern.group_id].append(pattern)
-
-            return patterns_by_group
-
-        except Exception as e:
-            logger.error(f"[ExpressionPatternRepository] 获取所有表达模式失败: {e}")
-            return {}
-
     async def get_statistics(self) -> Dict[str, Any]:
         """
         获取表达模式统计信息
@@ -134,25 +105,3 @@ class ExpressionPatternRepository(BaseRepository[ExpressionPattern]):
                 'group_count': 0,
                 'latest_time': 0
             }
-
-    async def get_top_patterns(self, limit: int = 10) -> List[ExpressionPattern]:
-        """
-        获取权重最高的表达模式
-
-        Args:
-            limit: 最大返回数量
-
-        Returns:
-            List[ExpressionPattern]: 表达模式列表
-        """
-        try:
-            stmt = select(ExpressionPattern).order_by(
-                desc(ExpressionPattern.weight)
-            ).limit(limit)
-
-            result = await self.session.execute(stmt)
-            return list(result.scalars().all())
-
-        except Exception as e:
-            logger.error(f"[ExpressionPatternRepository] 获取最佳表达模式失败: {e}")
-            return []
