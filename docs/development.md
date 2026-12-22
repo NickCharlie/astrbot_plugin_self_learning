@@ -57,19 +57,12 @@ python -m pytest tests/integration/test_package_imports.py
 
 ## 代码入口
 
-新增功能时优先从这些入口定位:
+入口清单见 [文档索引](README.md#关键源码入口)。按改动类型补充定位:
 
-- 插件 hook: `main.py`
-- 服务初始化: `core/plugin_lifecycle.py`
-- 服务创建: `core/factory.py`
-- 学习流水线: `services/learning/message_pipeline.py`
-- 实时表达学习: `services/learning/realtime_processor.py`
-- 批量学习: `services/core_learning/progressive_learning.py`
-- 数据库: `services/database/sqlalchemy_database_manager.py`
-- ORM: `models/orm/`
-- WebUI API: `webui/blueprints/`
-- WebUI 服务层: `webui/services/`
-- 功能融合: `core/feature_delegation.py`, `webui/services/integration_service.py`
+- ORM 表: `models/orm/`（新增表后建表与轻量迁移自动覆盖）
+- WebUI API: `webui/blueprints/`；业务逻辑: `webui/services/`
+- 内嵌插件页: `pages/` + `core/page_api.py`（只读 `webui/dependencies.py` 的服务容器）
+- 前端源码: `web_src/`（改后须 `pnpm build` 并提交 `web_res/static/dashboard/` 产物）
 
 ## 添加服务
 

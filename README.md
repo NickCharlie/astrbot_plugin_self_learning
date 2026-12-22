@@ -103,8 +103,8 @@ flowchart TB
     end
 
     subgraph WebUI["WebUI"]
-        Quart["Quart API"]
-        Dashboard["Dashboard 静态页面"]
+        Quart["FastAPI + Quart 风格蓝图"]
+        Dashboard["Dashboard SPA"]
         Graphs["图谱与审查界面"]
     end
 
@@ -190,19 +190,9 @@ git clone https://github.com/NickCharlie/astrbot_plugin_self_learning.git astrbo
 
 ### 依赖安装
 
-AstrBot 4.25 起会在导入插件前安装 `requirements.txt` 中缺少的运行依赖。需要外部数据库、监控或 V2 引擎等功能时，可在 Self Learning 面板的全量设置页按需安装对应依赖。
+AstrBot 4.25 起会在导入插件前安装 `requirements.txt` 中缺少的运行依赖。需要外部数据库、监控或 V2 引擎等功能时，在 Self Learning 面板的全量设置页按需安装「基础能力依赖」或「全能力依赖」。
 
-依赖安装接口只接受 WebUI 明确确认后的请求：
-
-```json
-{"manual_confirmed": true, "source": "webui_settings"}
-```
-
-如果部署环境禁止 WebUI 安装依赖：
-
-```powershell
-$env:ASTRBOT_ENABLE_WEB_DEP_INSTALL="false"
-```
+档位划分、确认机制与禁用开关见 [使用指南](docs/usage.md#依赖安装)。
 
 ### 访问 WebUI
 
@@ -235,7 +225,7 @@ Provider 未配置时插件仍可加载，但 LLM 相关功能会降级并写入
 插件提供**两套视觉与功能一致**的管理界面（endfield 设计语言：纸白/炭墨底、信号黄动作标记、方角工程面板，支持亮/暗主题与 reduced-motion）：
 
 - **独立 WebUI**：`http://127.0.0.1:7833`（可在配置中改端口/监听地址/登录密码）
-- **内嵌插件页**：AstrBot 插件管理页直接打开，经官方 `page/*` 桥接通信，无需额外端口。自 2026-11 起与独立版逐路由对齐——同文案、同功能、同交互；差异仅限平台固有限制（内嵌无图标字体、图表用简化条形图、WebUI 密码与自定义 CSS 仅独立版有意义）
+- **内嵌插件页**：AstrBot 插件管理页直接打开，经官方 `page/*` 桥接通信，无需额外端口。与独立版逐路由对齐（同文案、同功能、同交互），差异仅限平台固有限制——详见 [文档索引](docs/README.md#文档列表)
 
 **模块入口首页**（①顶栏刷新/主题/设置 ②十四模块导航 ③指挥台与快捷入口 ④学习模块卡 ⑤系统入口卡实时读数）：
 
@@ -365,17 +355,7 @@ Provider 未配置时插件仍可加载，但 LLM 相关功能会降级并写入
 - [使用指南](docs/usage.md)
 - [开发指南](docs/development.md)
 
-关键源码入口：
-
-- `main.py`
-- `core/plugin_lifecycle.py`
-- `core/factory.py`
-- `services/learning/message_pipeline.py`
-- `services/core_learning/progressive_learning.py`
-- `services/hooks/llm_hook_handler.py`
-- `services/database/sqlalchemy_database_manager.py`
-- `core/database/engine.py`
-- `webui/manager.py`, `webui/server.py`, `webui/app.py`
+关键源码入口见 [文档索引](docs/README.md#关键源码入口)（单一清单，含各入口职责）。
 
 ---
 

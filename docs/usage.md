@@ -25,10 +25,12 @@ AstrBot 4.25 起在导入插件前安装 `requirements.txt` 中缺少的运行�
 
 依赖档位:
 
-| 档位 | 用途 |
-| --- | --- |
-| 基础能力依赖 | WebUI、SQLite/PostgreSQL、人格审查、黑话学习、表达方式学习 |
-| 全能力依赖 | 基础能力 + MySQL、监控指标、图谱、LightRAG、mem0 |
+| 档位 | `tier` | 用途 |
+| --- | --- | --- |
+| 基础能力依赖 | `basic` | WebUI（FastAPI/uvicorn）、SQLite/PostgreSQL、黑话分词、人格审查、表达方式学习 |
+| 全能力依赖 | `full` | 基础能力 + MySQL、监控指标、图谱与 ML 分析、LightRAG、mem0 |
+
+包清单的权威定义在 `webui/blueprints/config.py::DEPENDENCY_TIERS`。
 
 依赖安装接口只接受 WebUI 明确确认后的请求:
 
@@ -184,7 +186,7 @@ MySQL:
 
 ## Dashboard 使用
 
-Dashboard 共 14 个路由（模块入口 / 总览 / AI 巡检 / 运行监控 / 审查队列 / 黑话学习 / 表达学习 / 人格学习 / 影子模式 / 情绪中枢 / 学习内容 / 图谱 / 功能融合 / 设置），**独立 WebUI 与 AstrBot 内嵌插件页逐路由一致**（同文案、同功能、同快捷键与确认流程），任选其一使用即可。带功能区标注的界面截图见 [README](../README.md#webui-dashboard)。
+Dashboard 共 14 个路由（模块入口 / 总览 / AI 巡检 / 运行监控 / 审查队列 / 黑话学习 / 表达学习 / 人格学习 / 影子模式 / 情绪中枢 / 学习内容 / 图谱 / 功能融合 / 设置），**独立 WebUI 与 AstrBot 内嵌插件页逐路由一致**，任选其一使用即可（平台固有限制见 [文档索引](README.md#文档列表)）。带功能区标注的界面截图见 [README](../README.md#webui-dashboard)。
 
 ### 模块入口与总览
 

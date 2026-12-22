@@ -13,7 +13,7 @@ WebUI 基于 FastAPI，经 `webui/compat.py` 提供 Quart 风格蓝图 API。Das
 
 - `webui/manager.py`: 生命周期管理。
 - `webui/server.py`: Hypercorn 守护线程。
-- `webui/app.py`: Quart app factory。
+- `webui/app.py`: FastAPI app factory（经 `compat.py` 注册 Quart 风格蓝图）。
 - `webui/dependencies.py`: WebUI 服务容器。
 
 根路径:
@@ -62,22 +62,7 @@ GET /api/
 | POST | `/api/config` | 更新配置 |
 | POST | `/api/dependencies/install` | 手动安装插件依赖 |
 
-依赖安装必须由 WebUI Dashboard 手动确认:
-
-```json
-{"manual_confirmed": true, "source": "webui_settings", "tier": "full"}
-```
-
-`tier`:
-
-- `basic`: 基础能力依赖。
-- `full`: 全能力依赖。
-
-可通过环境变量关闭:
-
-```powershell
-$env:ASTRBOT_ENABLE_WEB_DEP_INSTALL="false"
-```
+依赖安装必须由 WebUI Dashboard 手动确认（`manual_confirmed: true` + `source: "webui_settings"`），`tier` 取 `basic` / `full`。档位内容与禁用开关见 [使用指南](usage.md#依赖安装)。
 
 ## 功能融合
 

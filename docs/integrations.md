@@ -33,23 +33,20 @@ except ServiceUnavailableError:
 | few-shot 注入 | Self Learning | 保持不变 |
 | 长期记忆写入 | Self Learning | 后台学习跳过本地写入；`remember`/Hub 显式记忆改由 LivingMemory `MemoryEngine.add_memory` 写入 |
 | 长期记忆注入 | Self Learning | LivingMemory 已加载时跳过本地 V2 记忆注入 |
-| 回复决策 | Self Learning 兼容回复器 | Group Chat Plus 委托生效时跳过本地回复器；或 LivingHello 已加载且显式开启委托时跳过本地回复器 |
-| 回复生成 | Self Learning 兼容回复器 | Group Chat Plus 委托生效时跳过本地回复器；LivingHello 不生成回复，交给宿主默认对话链路 |
+| 回复决策 | 宿主 AstrBot / companion 插件 | Group Chat Plus 委托生效时由它接管；否则 LivingHello 已加载且显式开启委托时由 LivingHello 接管接话判定 |
+| 回复生成 | 宿主 AstrBot / Group Chat Plus | Group Chat Plus 委托生效时由它生成；LivingHello 不生成回复，交给宿主默认对话链路。本插件不含本地回复器 |
 
 ## 配置
 
-配置组: `Integration_Settings`
+配置组: `Integration_Settings`。字段、默认值与取值说明见
+[配置参考](configuration.md#完整配置参考)（由 `_conf_schema.json` 生成，单一事实源）。
 
-| 字段 | 默认值 | 说明 |
-| --- | --- | --- |
-| `delegate_memory_to_livingmemory` | `true` | 允许把长期记忆委托给 LivingMemory |
-| `livingmemory_plugin_name` | `LivingMemory` | LivingMemory 检测名 |
-| `disable_local_memory_when_delegated` | `true` | 委托生效时禁用本地长期记忆写入和注入 |
-| `delegate_reply_to_group_chat_plus` | `true` | 允许把回复决策和生成委托给 Group Chat Plus。关闭后可由已开启委托的 LivingHello 接管 |
-| `group_chat_plus_plugin_name` | `astrbot_plugin_group_chat_plus` | Group Chat Plus 检测名 |
-| `delegate_reply_to_livinghello` | `false` | 允许把回复决策委托给 LivingHello。默认关闭，避免升级后静默改变现有行为 |
-| `livinghello_plugin_name` | `LivingHello` | LivingHello 检测名 |
-| `disable_local_reply_when_delegated` | `true` | 委托生效时禁用本地回复器 |
+行为要点:
+
+- `delegate_reply_to_livinghello` 默认关闭，避免升级后静默改变现有行为。
+- 两个回复目标都开启时 Group Chat Plus 优先。
+- `disable_local_reply_when_delegated` 是历史保留项：本插件已不含本地回复器，
+  该开关现在只影响委托状态判定与面板展示。
 
 兼容基线（2026-11 实测）:
 
@@ -104,7 +101,7 @@ feature_delegation.should_delegate_reply()
 
 调用点:
 
-- `core/plugin_lifecycle.py`: 跳过本地 `IntelligentResponder` 创建和启动。
+- `core/plugin_lifecycle.py`: 记录委托目标；本插件不含本地回复器，回复链路始终由宿主与 companion 插件承担。
 
 ## Dashboard
 
@@ -203,47 +200,26 @@ GET /api/hub/v1/status
 
 ### Hub API
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/hub/v1/manifest` | Hub 契约、能力列表、MVC/AOP 说明和请求示例 |
-| GET | `/api/hub/v1/status` | 健康状态、数据库降级状态、集成状态和可用能力 |
-| POST | `/api/hub/v1/context` | 构建 prompt-ready 上下文 |
-| POST | `/api/hub/v1/memories/remember` | 写入用户显式选择的记忆，并链入表达方式和示例样本 |
-| POST | `/api/hub/v1/messages/ingest` | 接收外部插件标准化消息，进入学习管道 |
-| POST | `/api/hub/v1/learning/trigger` | 触发指定群组学习 |
-| GET | `/api/hub/v1/reviews` | 获取待审队列 |
-| POST | `/api/hub/v1/reviews/<review_id>/decision` | 提交审查决定 |
-| GET | `/api/hub/v1/graphs/memory` | 读取记忆图 |
-| GET | `/api/hub/v1/graphs/knowledge` | 读取知识图 |
-| GET | `/api/hub/v1/metrics` | 读取 Hub 级指标 |
+11 条路由的方法、路径、鉴权与返回语义见 [WebUI API 文档](webui-api.md#self-learning-hub-api)。本文只描述委托行为，不重复路由表。
 
 ## Companion API 列表
 
 ### Self Learning
 
+Hub 的 11 条 `/api/hub/v1/*` 路由见 [WebUI API](webui-api.md#self-learning-hub-api)。此外向 companion 插件开放的接口:
+
 - `GET /api/integrations/status`
 - `POST /api/integrations/worldbook/preview`
 - `POST /api/integrations/worldbook/import`
 - `GET /api/integrations/worldbook/imports`
-- `GET /api/hub/v1/manifest`
-- `GET /api/hub/v1/status`
-- `POST /api/hub/v1/context`
-- `POST /api/hub/v1/memories/remember`
-- `POST /api/hub/v1/messages/ingest`
-- `POST /api/hub/v1/learning/trigger`
-- `GET /api/hub/v1/reviews`
-- `POST /api/hub/v1/reviews/<review_id>/decision`
-- `GET /api/hub/v1/graphs/memory`
-- `GET /api/hub/v1/graphs/knowledge`
-- `GET /api/hub/v1/metrics`
-- `GET /api/config/schema`
-- `POST /api/config`
+- `GET /api/config/schema` / `POST /api/config`
 - `GET /api/metrics`
-- `GET /api/graphs/memory`
-- `GET /api/graphs/knowledge`
+- `GET /api/graphs/memory` / `GET /api/graphs/knowledge`
 - `GET /api/persona_updates`
 - `GET /api/jargon/list`
 - `GET /api/style_learning/content_text`
+
+完整路由与返回字段见 [WebUI API](webui-api.md)。
 
 ## SillyTavern 世界书导入
 
@@ -320,7 +296,7 @@ LivingMemory `2.8.x` 新增 `get_full_graph_snapshot`（取消固定节点截断
 | Dashboard 显示未委托 | 目标插件是否已加载、启用、名称是否匹配 |
 | LivingMemory 已安装但仍写入本地记忆 | `delegate_memory_to_livingmemory` 和 `disable_local_memory_when_delegated` 是否为 `true`；`remember` 会在 `memory_engine` 未就绪时回退本地并记录 debug 日志 |
 | 纯图片/引用图片消息被学成表达 | 检查日志中的样本过滤；`services/learning/sample_filter.py` 会剥离 `[图片]` / `[CQ:image,...]` / `[引用 >>> ...: [图片]]` 占位，纯媒体消息不进入学习 |
-| Group Chat Plus 已安装但仍创建本地回复器 | `delegate_reply_to_group_chat_plus` 和 `disable_local_reply_when_delegated` 是否为 `true` |
+| Group Chat Plus 已安装但面板未显示已委托 | `delegate_reply_to_group_chat_plus` 和 `disable_local_reply_when_delegated` 是否为 `true`，以及目标插件是否已激活 |
 | 面板入口为空 | 目标插件 Web 面板是否开启；LivingMemory 2.6.0+ 由集成服务自动探测其官方插件页（`pages/` 目录 + AstrBot 主配置 `dashboard` 段），图谱模块仍可通过本插件 `/api/graphs/*` 查看 |
 | Group Chat Plus 嵌入壳显示"面板禁止内嵌" | 该面板自 v1.2.x 起返回 `X-Frame-Options: DENY`，无法被 iframe 嵌入，属预期行为；集成服务会探测响应头并自动改用新窗口入口 |
 | LivingMemory 嵌入壳显示"面板禁止内嵌" | AstrBot 官方插件页固定返回 `X-Frame-Options: SAMEORIGIN` 且资产需 JWT 换取，iframe 内无法携带凭据，属预期行为；请用嵌入壳或功能融合页的「官方面板」新窗口打开 |

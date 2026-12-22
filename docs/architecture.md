@@ -17,7 +17,7 @@
 | 黑话 | `services/jargon/` | 统计预筛、候选挖掘、含义推断、查询注入 |
 | LLM Hook | `services/hooks/` | 并行拉取上下文并注入 LLM 请求 |
 | 数据库 | `services/database/`, `core/database/`, `models/orm/` | SQLAlchemy async engine、ORM、Facade 路由 |
-| WebUI | `webui/`, `web_res/` | Quart API、Dashboard 静态资源、服务容器 |
+| WebUI | `webui/`, `web_res/`, `web_src/` | FastAPI + Quart 风格蓝图（`compat.py`）、Solid.js Dashboard 构建产物、服务容器 |
 | 测试 | `tests/unit/`, `tests/integration/` | 单元测试、蓝图集成测试、启动导入回归测试 |
 
 ## 启动流程
@@ -46,9 +46,7 @@
 - `LightweightMLAnalyzer`
 - `PersonaManagerService`
 - `ResponseDiversityManager`
-- `AdvancedLearningService`
 - `EnhancedInteractionService`
-- `IntelligenceEnhancementService`
 - `AffectionManager`
 - `SocialContextInjector`
 - `JargonQueryService`
@@ -67,7 +65,7 @@
 
 Provider 初始化是宽容的。没有可用 Provider 时，`FrameworkLLMAdapter` 不会让插件加载失败，会标记为延迟初始化。
 
-如果检测到 LivingMemory 已加载，`V2LearningIntegration` 和 `LLMHookHandler` 会跳过本插件本地长期记忆写入与注入，保留知识图谱、few-shot 和风格上下文。若 Group Chat Plus 委托生效，`PluginLifecycle` 会跳过本地 `IntelligentResponder`，让回复决策和生成由 Group Chat Plus 处理；若 Group Chat Plus 委托关闭且 LivingHello 委托开启，则由 LivingHello 接管接话判定，回复正文仍由宿主默认对话链路生成。
+如果检测到 LivingMemory 已加载，`V2LearningIntegration` 和 `LLMHookHandler` 会跳过本插件本地长期记忆写入与注入，保留知识图谱、few-shot 和风格上下文。回复链路始终由宿主 AstrBot 与 companion 插件承担：Group Chat Plus 委托生效时由它做回复决策和生成；Group Chat Plus 委托关闭且 LivingHello 委托开启时由 LivingHello 接管接话判定，回复正文仍走宿主默认对话链路。本插件只负责学习、审查与上下文注入，不含本地回复器。
 
 功能融合的完整配置、API 和排查见 [功能融合](integrations.md)。
 
@@ -138,16 +136,11 @@ AstrBot 完成 handler 绑定后调用 `initialize()`，它委托给 `PluginLife
 
 ## 管理命令
 
-| 命令 | 权限 | 实现 |
-| --- | --- | --- |
-| `/learning_status` | ADMIN | `PluginCommandHandlers.learning_status` |
-| `/start_learning` | ADMIN | `PluginCommandHandlers.start_learning` |
-| `/stop_learning` | ADMIN | `PluginCommandHandlers.stop_learning` |
-| `/force_learning` | ADMIN | `PluginCommandHandlers.force_learning` |
-| `/remember` | ADMIN | `PluginCommandHandlers.remember` |
-| `/clean_rag_cache` | ADMIN | `PluginCommandHandlers.clean_rag_cache` |
-| `/affection_status` | ADMIN | `PluginCommandHandlers.affection_status` |
-| `/set_mood` | ADMIN | `PluginCommandHandlers.set_mood` |
+命令清单与用法见 [使用指南](usage.md#管理命令)。实现侧统一收口在
+`services/commands/handlers.py::PluginCommandHandlers`，`main.py` 的
+`@filter.command` 只做权限声明与转发；命令名白名单在
+`services/commands/command_filter.py`（决定哪些输入算命令、不参与学习）。
+全部命令均为 ADMIN 权限。
 
 ## 服务创建规则
 
@@ -164,21 +157,4 @@ WebUI 使用 Hypercorn 跑在独立守护线程。数据库层必须支持跨事
 
 ## 依赖策略
 
-当前代码不会在插件安装或加载阶段自动安装依赖。依赖安装只通过 WebUI Dashboard 的手动确认接口触发:
-
-```http
-POST /api/dependencies/install
-```
-
-请求必须包含:
-
-```json
-{"manual_confirmed": true, "source": "webui_settings", "tier": "basic"}
-```
-
-`tier` 可选:
-
-- `basic`: 人格审查、黑话、表达方式学习、SQLite、WebUI 基础能力。
-- `full`: 基础能力 + MySQL/PostgreSQL、监控、图谱、V2 记忆/知识引擎。
-
-插件通过 `requirements.txt` 将运行依赖交给 AstrBot 安装，面板提供可选功能的按需安装入口。
+插件不在安装或加载阶段自动装依赖：运行依赖由 `requirements.txt` 交给 AstrBot，可选功能依赖只经 WebUI Dashboard 手动确认的 `POST /api/dependencies/install` 触发。确认机制、档位与禁用开关见 [使用指南](usage.md#依赖安装)。
