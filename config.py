@@ -12,6 +12,10 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 FULL_LEARNING_TARGET_MARKERS = {"*", "all", "all_users", "all_groups", "全部", "全量", "全体", "所有"}
 PLUGIN_NAME = "astrbot_plugin_self_learning"
 DEFAULT_DATA_DIR = "./data/plugin_data/astrbot_plugin_self_learning"
+# 历史默认数据目录：插件更名/迁移时的旧写入目标，仅用于识别与迁移，不再写入
+LEGACY_DEFAULT_DATA_DIRS = (
+    "./data/plugin_data/astrbot_plugin_self_learning",
+)
 DEFAULT_DB_TYPE = "postgresql"
 SUPPORTED_DB_TYPES = {"sqlite", "mysql", "postgresql"}
 POSTGRESQL_DB_TYPE_ALIASES = {"postgres", "pg", "pgsql"}
@@ -39,11 +43,15 @@ LIGHTRAG_LIVINGMEMORY_COST_WARNING = (
 
 
 def uses_default_data_dir(configured_dir: str | None) -> bool:
-    """Recognize the empty setting and the default path saved by prior versions."""
+    """Recognize the empty setting and default paths saved by prior versions."""
     path = (configured_dir or "").strip()
-    return not path or os.path.normcase(os.path.normpath(path)) == os.path.normcase(
-        os.path.normpath(DEFAULT_DATA_DIR)
-    )
+    if not path:
+        return True
+    normalized = os.path.normcase(os.path.normpath(path))
+    defaults = {DEFAULT_DATA_DIR, *LEGACY_DEFAULT_DATA_DIRS}
+    return normalized in {
+        os.path.normcase(os.path.normpath(d)) for d in defaults
+    }
 
 
 def resolve_plugin_data_dir(configured_dir: str | None) -> str:

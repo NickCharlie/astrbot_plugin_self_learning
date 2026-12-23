@@ -144,3 +144,46 @@ def test_legacy_default_data_is_copied_to_host_directory(monkeypatch, tmp_path):
     (target / "messages.db").write_bytes(b"new data")
     plugin_main._migrate_legacy_data_dir(str(target))
     assert (target / "messages.db").read_bytes() == b"new data"
+
+
+def test_plugin_name_matches_metadata_and_default_data_dir():
+    """PLUGIN_NAME/DEFAULT_DATA_DIR 必须与 metadata.yaml 的 name 一致（6.0.1 审查 finding 回归）。"""
+    import yaml
+    import astrbot_plugin_self_learning.main as plugin_main
+    from astrbot_plugin_self_learning import config as plugin_config
+    from astrbot_plugin_self_learning.core import page_api
+
+    metadata = yaml.safe_load(
+        (PACKAGE_ROOT / "metadata.yaml").read_text(encoding="utf-8")
+    )
+    name = metadata["name"]
+    assert plugin_config.PLUGIN_NAME == name
+    assert plugin_config.DEFAULT_DATA_DIR == f"./data/plugin_data/{name}"
+    assert plugin_main.PLUGIN_NAME == name
+    assert page_api.PLUGIN_NAME == name
+    assert page_api.PAGE_API_PREFIX == f"/{name}/page"
+
+
+def test_legacy_default_paths_are_recognized_and_migrated(monkeypatch, tmp_path):
+    """历史默认路径写进配置时识别为默认值；宿主旧目录数据迁移且不覆盖新数据。"""
+    import astrbot_plugin_self_learning.main as plugin_main
+    from astrbot_plugin_self_learning import config as plugin_config
+
+    for legacy in plugin_config.LEGACY_DEFAULT_DATA_DIRS:
+        assert plugin_config.uses_default_data_dir(legacy)
+
+    monkeypatch.chdir(tmp_path)
+    host = tmp_path / "host" / "data"
+    legacy = host / "plugin_data" / plugin_config.PLUGIN_NAME
+    legacy.mkdir(parents=True)
+    (legacy / "messages.db").write_bytes(b"legacy data")
+    # target 的 parent.parent 即推导出的 AstrBot 数据根，宿主旧目录须在其下
+    target = tmp_path / "host" / "data" / "plugin_data" / "renamed_target"
+
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"legacy data"
+    assert (legacy / "messages.db").read_bytes() == b"legacy data"
+
+    (target / "messages.db").write_bytes(b"new data")
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"new data"

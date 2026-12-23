@@ -2,6 +2,18 @@
 
 所有重要更改都将记录在此文件中。
 
+## [6.0.1] - 2026-12-23
+
+### 修复：数据目录识别与迁移的更名健壮性（市场审查回归）
+
+6.0.0 市场审查发现：插件更名后 PLUGIN_NAME/DEFAULT_DATA_DIR 与 metadata.name 可能不一致，持久化数据会落到旧名目录。主仓库名称本身一致，此版把审查中验证过的健壮性增强落回主线：
+
+- `uses_default_data_dir` 改为识别一组历史默认路径（`LEGACY_DEFAULT_DATA_DIRS`），旧配置里写着的默认路径仍被视为默认值，落到当前宿主目录。
+- `_migrate_legacy_data_dir` 候选加入宿主 `plugin_data/<PLUGIN_NAME>` 与全部历史默认目录；目标目录非空时不覆盖，迁移经临时目录原子落位。
+- 新增回归：PLUGIN_NAME/DEFAULT_DATA_DIR/内嵌页前缀与 metadata.name 一致性；历史默认路径识别与旧目录迁移不覆盖新数据。
+
+审查过程在独立 fork（astrbot_plugin_self_learning_review）完成，6.0.1 已通过市场审核。
+
 ## [6.0.0] - 2026-12-22
 
 ### 架构重构：清除死代码与双路径导入（能力零变更）
